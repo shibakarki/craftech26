@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      builds: {
+        Row: {
+          categories: string[] | null
+          created_at: string
+          description: string | null
+          id: string
+          schematic_file_url: string | null
+          tags: string[] | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          world_file_url: string | null
+          youtube_link: string | null
+        }
+        Insert: {
+          categories?: string[] | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          schematic_file_url?: string | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          world_file_url?: string | null
+          youtube_link?: string | null
+        }
+        Update: {
+          categories?: string[] | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          schematic_file_url?: string | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          world_file_url?: string | null
+          youtube_link?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
