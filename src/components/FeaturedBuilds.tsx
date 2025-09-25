@@ -1,43 +1,70 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Download, Play, Heart } from "lucide-react";
+import BuildCard from './BuildCard';
+import CommentsSection from './CommentsSection';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+interface Build {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail_url?: string;
+  world_file_url?: string;
+  schematic_file_url?: string;
+  youtube_link?: string;
+  categories: string[];
+  tags: string[];
+  created_at: string;
+}
 
 const FeaturedBuilds = () => {
-  const builds = [
-    {
-      id: 1,
-      title: "Mega Redstone Farm Complex",
-      description: "Fully automated farm system with multiple crop types and efficient item sorting.",
-      image: "/placeholder.svg",
-      category: "Redstone",
-      likes: 1247,
-      downloads: 892,
-      youtubeLink: "#",
-    },
-    {
-      id: 2,
-      title: "Medieval Castle & Village",
-      description: "Detailed medieval build with custom terrain and interior decorations.",
-      image: "/placeholder.svg",
-      category: "Architecture",
-      likes: 2156,
-      downloads: 1340,
-      youtubeLink: "#",
-    },
-    {
-      id: 3,
-      title: "Modern City District",
-      description: "Contemporary cityscape with skyscrapers, roads, and urban planning.",
-      image: "/placeholder.svg",
-      category: "Modern",
-      likes: 983,
-      downloads: 567,
-      youtubeLink: "#",
-    },
-  ];
+  const [builds, setBuilds] = useState<Build[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const { toast } = useToast();
 
   const categories = ["All", "Redstone", "Architecture", "Modern", "Farms", "Decorations"];
+
+  useEffect(() => {
+    fetchBuilds();
+  }, []);
+
+  const fetchBuilds = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('builds')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(6);
+
+      if (error) throw error;
+      setBuilds(data || []);
+    } catch (error) {
+      console.error('Error fetching builds:', error);
+      toast({
+        title: "Error loading builds",
+        description: "Failed to load featured builds. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenComments = (buildId: string) => {
+    setSelectedBuildId(buildId);
+  };
+
+  const handleCloseComments = () => {
+    setSelectedBuildId(null);
+  };
+
+  const filteredBuilds = selectedCategory === 'All' 
+    ? builds 
+    : builds.filter(build => build.categories.includes(selectedCategory));
 
   return (
     <section id="builds" className="py-20 bg-muted/30">
@@ -56,8 +83,9 @@ const FeaturedBuilds = () => {
           {categories.map((category) => (
             <Button
               key={category}
-              variant={category === "All" ? "default" : "outline"}
+              variant={category === selectedCategory ? "default" : "outline"}
               className="rounded-block hover-lift"
+              onClick={() => setSelectedCategory(category)}
             >
               {category}
             </Button>
@@ -65,81 +93,52 @@ const FeaturedBuilds = () => {
         </div>
 
         {/* Builds Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {builds.map((build) => (
-            <Card 
-              key={build.id} 
-              className="overflow-hidden hover-lift block-shadow border-0 bg-card-pattern"
-            >
-              {/* Build Image */}
-              <div className="relative h-48 bg-muted">
-                <img
-                  src={build.image}
-                  alt={build.title}
-                  className="w-full h-full object-cover pixelated"
-                />
-                <div className="absolute top-3 left-3">
-                  <Badge variant="secondary" className="rounded-block font-bold">
-                    {build.category}
-                  </Badge>
-                </div>
-                <div className="absolute top-3 right-3 flex gap-2">
-                  <div className="flex items-center gap-1 bg-background/80 backdrop-blur-sm px-2 py-1 rounded-block text-sm">
-                    <Heart className="h-3 w-3 text-destructive" />
-                    <span className="font-medium">{build.likes}</span>
-                  </div>
-                </div>
-              </div>
-
-              <CardHeader>
-                <CardTitle className="font-minecraft text-lg">{build.title}</CardTitle>
-                <CardDescription className="text-sm leading-relaxed">
-                  {build.description}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent>
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Download className="h-4 w-4" />
-                      {build.downloads} downloads
-                    </span>
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    <Button 
-                      size="sm" 
-                      className="flex-1 bg-accent hover:bg-accent/90 rounded-block"
-                    >
-                      <Play className="mr-1 h-4 w-4" />
-                      Watch
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="flex-1 rounded-block hover:bg-primary hover:text-primary-foreground"
-                    >
-                      <Download className="mr-1 h-4 w-4" />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center text-muted-foreground">
+            Loading featured builds...
+          </div>
+        ) : filteredBuilds.length === 0 ? (
+          <div className="text-center text-muted-foreground">
+            {selectedCategory === 'All' 
+              ? "No builds available yet. Check back soon!" 
+              : `No builds found in the "${selectedCategory}" category.`
+            }
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredBuilds.map((build) => (
+              <BuildCard 
+                key={build.id} 
+                build={build} 
+                onOpenComments={handleOpenComments}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="text-center mt-12">
           <Button 
             size="lg" 
             variant="outline" 
             className="border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-block font-bold px-8"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             View All Builds
           </Button>
         </div>
       </div>
+
+      {/* Comments Dialog */}
+      <Dialog open={!!selectedBuildId} onOpenChange={handleCloseComments}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Build Comments</DialogTitle>
+          </DialogHeader>
+          {selectedBuildId && (
+            <CommentsSection buildId={selectedBuildId} />
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };

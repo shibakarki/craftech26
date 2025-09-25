@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import AuthButton from "./AuthButton";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -34,12 +35,7 @@ const Navigation = () => {
                 {item.name}
               </a>
             ))}
-            <Button 
-              variant="outline" 
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-block"
-            >
-              Join Community
-            </Button>
+            <AuthButton />
           </div>
 
           {/* Mobile Menu Button */}
@@ -69,12 +65,7 @@ const Navigation = () => {
                   {item.name}
                 </a>
               ))}
-              <Button 
-                variant="outline" 
-                className="border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-block w-fit"
-              >
-                Join Community
-              </Button>
+              <AuthButton />
             </div>
           </div>
         )}
