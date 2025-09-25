@@ -1,0 +1,130 @@
+import { Button } from "@/components/ui/button";
+import { Youtube, Twitter, MessageCircle, Github } from "lucide-react";
+
+const Footer = () => {
+  const footerLinks = [
+    {
+      title: "Builds",
+      links: [
+        { name: "Featured Builds", href: "#builds" },
+        { name: "Redstone Creations", href: "#redstone" },
+        { name: "Architecture", href: "#architecture" },
+        { name: "Modern Builds", href: "#modern" },
+      ],
+    },
+    {
+      title: "Resources",
+      links: [
+        { name: "Litematica Guide", href: "#guide" },
+        { name: "Video Tutorials", href: "#tutorials" },
+        { name: "Download Center", href: "#downloads" },
+        { name: "Build Requests", href: "#requests" },
+      ],
+    },
+    {
+      title: "Community",
+      links: [
+        { name: "Showcase", href: "#community" },
+        { name: "Submit Build", href: "#submit" },
+        { name: "Discord Server", href: "#discord" },
+        { name: "Build Contest", href: "#contest" },
+      ],
+    },
+  ];
+
+  const socialLinks = [
+    { name: "YouTube", icon: Youtube, href: "#youtube" },
+    { name: "Discord", icon: MessageCircle, href: "#discord" },
+    { name: "Twitter", icon: Twitter, href: "#twitter" },
+    { name: "GitHub", icon: Github, href: "#github" },
+  ];
+
+  return (
+    <footer className="bg-primary text-primary-foreground">
+      <div className="container mx-auto px-4 py-12">
+        {/* Main Footer Content */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+          {/* Brand Section */}
+          <div className="lg:col-span-1">
+            <h3 className="text-2xl font-bold font-minecraft mb-4">CRAFT & BUILD</h3>
+            <p className="text-primary-foreground/80 mb-6 leading-relaxed">
+              Your ultimate destination for Minecraft builds, tutorials, and community creations. 
+              Building amazing worlds, one block at a time.
+            </p>
+            <div className="flex gap-3">
+              {socialLinks.map((social) => (
+                <Button
+                  key={social.name}
+                  variant="outline"
+                  size="sm"
+                  className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-block p-2"
+                >
+                  <social.icon className="h-4 w-4" />
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Links Sections */}
+          {footerLinks.map((section) => (
+            <div key={section.title}>
+              <h4 className="font-bold font-minecraft mb-4 text-lg">{section.title}</h4>
+              <ul className="space-y-2">
+                {section.links.map((link) => (
+                  <li key={link.name}>
+                    <a
+                      href={link.href}
+                      className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+                    >
+                      {link.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Newsletter Section */}
+        <div className="border-t border-primary-foreground/20 pt-8 mb-8">
+          <div className="max-w-md">
+            <h4 className="font-bold font-minecraft mb-2">Stay Updated</h4>
+            <p className="text-primary-foreground/70 text-sm mb-4">
+              Get notified when new builds and tutorials are released.
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                className="flex-1 px-3 py-2 bg-primary-foreground/10 border border-primary-foreground/20 rounded-block text-primary-foreground placeholder:text-primary-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary-foreground/50"
+              />
+              <Button 
+                className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block font-bold"
+              >
+                Subscribe
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="border-t border-primary-foreground/20 pt-6 flex flex-col sm:flex-row justify-between items-center text-sm text-primary-foreground/70">
+          <p>&copy; 2024 CRAFT & BUILD. All rights reserved.</p>
+          <div className="flex gap-6 mt-4 sm:mt-0">
+            <a href="#privacy" className="hover:text-primary-foreground transition-colors">
+              Privacy Policy
+            </a>
+            <a href="#terms" className="hover:text-primary-foreground transition-colors">
+              Terms of Service
+            </a>
+            <a href="#contact" className="hover:text-primary-foreground transition-colors">
+              Contact
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
