@@ -1,6 +1,6 @@
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
-import FeaturedBuilds from "@/components/FeaturedBuilds";
+import { EnhancedFeaturedBuilds } from "@/components/EnhancedFeaturedBuilds";
 import CommunityShowcase from "@/components/CommunityShowcase";
 import LitematicaGuide from "@/components/LitematicaGuide";
 import Footer from "@/components/Footer";
@@ -10,7 +10,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <Hero />
-      <FeaturedBuilds />
+      <EnhancedFeaturedBuilds />
       <CommunityShowcase />
       <LitematicaGuide />
       <Footer />
