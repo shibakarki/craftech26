@@ -20,12 +20,13 @@ export const useAdmin = () => {
           .from('profiles')
           .select('role')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (error) {
           console.error('Error checking admin status:', error);
           setIsAdmin(false);
         } else {
+          // Check if user has admin role, default to false if no role or not admin
           setIsAdmin(data?.role === 'admin');
         }
       } catch (error) {

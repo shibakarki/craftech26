@@ -3,7 +3,7 @@ import { Menu, X, Settings } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
-import { useAdmin } from "@/hooks/useAdmin";
+import { useAdmin } from "@/hooks/index";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
