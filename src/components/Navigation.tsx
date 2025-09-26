@@ -1,10 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Settings } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
+import { useAdmin } from "@/hooks/useAdmin";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isAdmin } = useAdmin();
 
   const navItems = [
     { name: "Builds", href: "#builds" },
@@ -35,6 +38,12 @@ const Navigation = () => {
                 {item.name}
               </a>
             ))}
+            {isAdmin && (
+              <Link to="/admin" className="text-foreground hover:text-primary transition-colors font-medium flex items-center gap-1">
+                <Settings className="h-4 w-4" />
+                Admin
+              </Link>
+            )}
             <AuthButton />
           </div>
 
@@ -65,6 +74,16 @@ const Navigation = () => {
                   {item.name}
                 </a>
               ))}
+              {isAdmin && (
+                <Link 
+                  to="/admin" 
+                  className="text-foreground hover:text-primary transition-colors font-medium py-2 flex items-center gap-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <Settings className="h-4 w-4" />
+                  Admin
+                </Link>
+              )}
               <AuthButton />
             </div>
           </div>
