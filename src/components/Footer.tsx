@@ -33,7 +33,7 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { name: "YouTube", icon: Youtube, href: "#youtube" },
+    { name: "YouTube", icon: Youtube, href: "https://www.youtube.com/@crafTech26" },
     { name: "Discord", icon: MessageCircle, href: "#discord" },
     { name: "Twitter", icon: Twitter, href: "#twitter" },
     { name: "GitHub", icon: Github, href: "#github" },
