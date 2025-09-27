@@ -154,6 +154,35 @@ export type Database = {
         }
         Relationships: []
       }
+      user_favorites: {
+        Row: {
+          build_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_user_favorites_build_id"
+            columns: ["build_id"]
+            isOneToOne: false
+            referencedRelation: "builds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

@@ -22,14 +22,15 @@ export const useFavorites = () => {
 
     try {
       setLoading(true);
-      const { data, error } = await supabase
+      // Use generic query until types are updated
+      const { data, error } = await (supabase as any)
         .from('user_favorites')
         .select('build_id')
         .eq('user_id', user.id);
 
       if (error) throw error;
       
-      setFavorites(data.map(fav => fav.build_id));
+      setFavorites(data?.map((fav: any) => fav.build_id) || []);
     } catch (error) {
       console.error('Error loading favorites:', error);
     } finally {
@@ -52,7 +53,7 @@ export const useFavorites = () => {
     try {
       if (isFavorited) {
         // Remove from favorites
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from('user_favorites')
           .delete()
           .eq('user_id', user.id)
@@ -67,7 +68,7 @@ export const useFavorites = () => {
         });
       } else {
         // Add to favorites
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from('user_favorites')
           .insert([{ user_id: user.id, build_id: buildId }]);
 
