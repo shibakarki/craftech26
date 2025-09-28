@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Youtube, Twitter, MessageCircle, Github } from "lucide-react";
+import AdminBuildUpload from './AdminBuildUpload';
 
 const Footer = () => {
   const footerLinks = [
@@ -110,7 +111,8 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-primary-foreground/20 pt-6 flex flex-col sm:flex-row justify-between items-center text-sm text-primary-foreground/70">
           <p>&copy; 2024 CRAFT & BUILD. All rights reserved.</p>
-          <div className="flex gap-6 mt-4 sm:mt-0">
+          <div className="flex items-center gap-6 mt-4 sm:mt-0">
+            <AdminBuildUpload />
             <a href="#privacy" className="hover:text-primary-foreground transition-colors">
               Privacy Policy
             </a>

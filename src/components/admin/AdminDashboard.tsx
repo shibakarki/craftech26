@@ -6,6 +6,7 @@ import { Building, Users, MessageCircle, Upload } from 'lucide-react';
 import { BuildManager } from './BuildManager';
 import { CommunityManager } from './CommunityManager';
 import { CommentsManager } from './CommentsManager';
+import BuildRequestsManager from './BuildRequestsManager';
 
 const AdminDashboard = () => {
   const [stats] = useState({
@@ -76,9 +77,12 @@ const AdminDashboard = () => {
 
       {/* Management Tabs */}
       <Tabs defaultValue="builds" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 bg-muted/30">
+        <TabsList className="grid w-full grid-cols-4 bg-muted/30">
           <TabsTrigger value="builds" className="font-medium">
             Build Management
+          </TabsTrigger>
+          <TabsTrigger value="requests" className="font-medium">
+            Build Requests
           </TabsTrigger>
           <TabsTrigger value="community" className="font-medium">
             Community Submissions
@@ -90,6 +94,10 @@ const AdminDashboard = () => {
 
         <TabsContent value="builds">
           <BuildManager />
+        </TabsContent>
+
+        <TabsContent value="requests">
+          <BuildRequestsManager />
         </TabsContent>
 
         <TabsContent value="community">
