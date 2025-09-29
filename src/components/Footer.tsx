@@ -113,10 +113,10 @@ const Footer = () => {
           <p>&copy; 2024 CRAFT & BUILD. All rights reserved.</p>
           <div className="flex items-center gap-6 mt-4 sm:mt-0">
             <AdminBuildUpload />
-            <a href="#privacy" className="hover:text-primary-foreground transition-colors">
+            <a href="/privacy" className="hover:text-primary-foreground transition-colors">
               Privacy Policy
             </a>
-            <a href="#terms" className="hover:text-primary-foreground transition-colors">
+            <a href="/terms" className="hover:text-primary-foreground transition-colors">
               Terms of Service
             </a>
             <a href="#contact" className="hover:text-primary-foreground transition-colors">
