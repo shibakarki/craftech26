@@ -1,7 +1,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Download, Play, MessageCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface Build {
   id: string;
@@ -22,6 +24,8 @@ interface BuildCardProps {
 }
 
 const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
+  const navigate = useNavigate();
+
   const handleDownload = (url: string, filename: string) => {
     const link = document.createElement('a');
     link.href = url;
@@ -31,16 +35,36 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
     document.body.removeChild(link);
   };
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Don't navigate if clicking on buttons or interactive elements
+    if ((e.target as HTMLElement).closest('button, [role="button"], a')) {
+      return;
+    }
+    navigate(`/build/${build.id}`);
+  };
+
   return (
-    <Card className="overflow-hidden border-border hover:shadow-lg transition-shadow">
+    <Card className="overflow-hidden border-border hover:shadow-lg transition-shadow cursor-pointer" onClick={handleCardClick}>
       {build.thumbnail_url && (
-        <div className="aspect-video overflow-hidden">
-          <img
-            src={build.thumbnail_url}
-            alt={build.title}
-            className="w-full h-full object-cover"
-          />
-        </div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <div className="aspect-video overflow-hidden cursor-pointer hover:opacity-90 transition-opacity">
+              <img
+                src={build.thumbnail_url}
+                alt={build.title}
+                className="w-full h-full object-cover"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          </DialogTrigger>
+          <DialogContent className="max-w-4xl">
+            <img
+              src={build.thumbnail_url}
+              alt={build.title}
+              className="w-full h-auto rounded-lg"
+            />
+          </DialogContent>
+        </Dialog>
       )}
       
       <CardHeader>
@@ -74,10 +98,13 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
           {build.youtube_link && (
             <Button
               size="sm"
-              onClick={() => window.open(build.youtube_link, '_blank')}
+              onClick={(e) => {
+                e.stopPropagation();
+                window.open(build.youtube_link, '_blank');
+              }}
               className="flex-1"
             >
-              <Play className="h-4 w-4 mr-2" />
+              <Play className="icon-hover h-4 w-4 mr-2" />
               Watch Tutorial
             </Button>
           )}
@@ -86,10 +113,13 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handleDownload(build.world_file_url!, `${build.title}_world.zip`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDownload(build.world_file_url!, `${build.title}_world.zip`);
+              }}
               className="flex-1"
             >
-              <Download className="h-4 w-4 mr-2" />
+              <Download className="icon-hover h-4 w-4 mr-2" />
               World
             </Button>
           )}
@@ -98,10 +128,13 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => handleDownload(build.schematic_file_url!, `${build.title}_schematic.litematic`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDownload(build.schematic_file_url!, `${build.title}_schematic.litematic`);
+              }}
               className="flex-1"
             >
-              <Download className="h-4 w-4 mr-2" />
+              <Download className="icon-hover h-4 w-4 mr-2" />
               Schematic
             </Button>
           )}
@@ -110,10 +143,13 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => onOpenComments(build.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenComments(build.id);
+              }}
               className="flex-1"
             >
-              <MessageCircle className="h-4 w-4 mr-2" />
+              <MessageCircle className="icon-hover h-4 w-4 mr-2" />
               Comments
             </Button>
           )}

@@ -151,6 +151,11 @@ All colors MUST be HSL. Inspired by Minecraft's earthy, blocky aesthetic.
     @apply transition-all duration-200 hover:translate-y-[-2px] hover:shadow-xl;
   }
 
+  /* Icon hover animations */
+  .icon-hover {
+    @apply transition-all duration-200 hover:scale-110 bg-white rounded-md p-1;
+  }
+
   .pixelated {
     image-rendering: pixelated;
     image-rendering: -moz-crisp-edges;
