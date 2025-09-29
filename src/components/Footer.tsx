@@ -59,6 +59,7 @@ const Footer = () => {
                   variant="outline"
                   size="sm"
                   className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-block p-2"
+                  onClick={() => window.open(social.href, '_blank')}
                 >
                   <social.icon className="h-4 w-4" />
                 </Button>
@@ -73,12 +74,19 @@ const Footer = () => {
               <ul className="space-y-2">
                 {section.links.map((link) => (
                   <li key={link.name}>
-                    <a
-                      href={link.href}
-                      className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+                    <button
+                      onClick={() => {
+                        if (link.href.startsWith('#')) {
+                          const element = document.getElementById(link.href.substring(1));
+                          element?.scrollIntoView({ behavior: 'smooth' });
+                        } else {
+                          window.open(link.href, '_blank');
+                        }
+                      }}
+                      className="text-primary-foreground/70 hover:text-primary-foreground transition-colors cursor-pointer bg-transparent border-none text-left"
                     >
                       {link.name}
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -101,6 +109,10 @@ const Footer = () => {
               />
               <Button 
                 className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block font-bold"
+                onClick={() => {
+                  // Add newsletter subscription logic here
+                  console.log('Newsletter subscription clicked');
+                }}
               >
                 Subscribe
               </Button>

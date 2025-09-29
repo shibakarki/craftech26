@@ -50,6 +50,7 @@ const Hero = () => {
               size="lg" 
               variant="outline" 
               className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary font-bold px-8 py-4 rounded-block hover-lift"
+              onClick={() => document.getElementById('builds')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <Download className="mr-2 h-5 w-5" />
               Browse Builds

@@ -117,7 +117,7 @@ export const EnhancedFeaturedBuilds = () => {
 
   if (loading) {
     return (
-      <section id="featured" className="py-20 bg-background">
+      <section id="builds" className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center text-muted-foreground">Loading builds...</div>
         </div>
@@ -126,7 +126,7 @@ export const EnhancedFeaturedBuilds = () => {
   }
 
   return (
-    <section id="featured" className="py-20 bg-background">
+    <section id="builds" className="py-20 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
