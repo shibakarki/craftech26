@@ -95,48 +95,62 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
       
       <CardContent>
         <div className="flex flex-wrap gap-2">
-          {build.youtube_link && (
-            <Button
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                window.open(build.youtube_link, '_blank');
-              }}
-              className="flex-1"
-            >
-              <Play className="icon-hover h-4 w-4 mr-2" />
-              Watch Tutorial
-            </Button>
+          {/* Show download buttons only if build has downloadable files */}
+          {(build.youtube_link || build.world_file_url || build.schematic_file_url) && (
+            <>
+              {build.youtube_link && (
+                <Button
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.open(build.youtube_link, '_blank');
+                  }}
+                  className="flex-1"
+                >
+                  <Play className="icon-hover h-4 w-4 mr-2" />
+                  Watch Tutorial
+                </Button>
+              )}
+              
+              {build.world_file_url && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDownload(build.world_file_url!, `${build.title}_world.zip`);
+                  }}
+                  className="flex-1"
+                >
+                  <Download className="icon-hover h-4 w-4 mr-2" />
+                  World
+                </Button>
+              )}
+              
+              {build.schematic_file_url && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDownload(build.schematic_file_url!, `${build.title}_schematic.litematic`);
+                  }}
+                  className="flex-1"
+                >
+                  <Download className="icon-hover h-4 w-4 mr-2" />
+                  Schematic
+                </Button>
+              )}
+            </>
           )}
           
-          {build.world_file_url && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDownload(build.world_file_url!, `${build.title}_world.zip`);
-              }}
-              className="flex-1"
-            >
-              <Download className="icon-hover h-4 w-4 mr-2" />
-              World
-            </Button>
-          )}
-          
-          {build.schematic_file_url && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDownload(build.schematic_file_url!, `${build.title}_schematic.litematic`);
-              }}
-              className="flex-1"
-            >
-              <Download className="icon-hover h-4 w-4 mr-2" />
-              Schematic
-            </Button>
+          {/* Show showcase label for builds without downloads */}
+          {!build.youtube_link && !build.world_file_url && !build.schematic_file_url && (
+            <div className="w-full text-center py-2">
+              <Badge variant="secondary" className="text-xs">
+                🏗️ Community Showcase
+              </Badge>
+            </div>
           )}
           
           {onOpenComments && (

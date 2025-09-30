@@ -226,58 +226,72 @@ const BuildDetails = () => {
 
               <Separator />
 
-              {/* Download Actions */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold">Download Files</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {build.schematic_file_url && (
-                    <Button
-                      className="h-auto p-4 flex-col items-start space-y-2"
-                      onClick={() => handleDownload(build.schematic_file_url!, `${build.title}.litematic`)}
-                    >
-                      <div className="flex items-center gap-2 w-full">
-                        <Download className="h-5 w-5" />
-                        <span className="font-medium">Schematic File</span>
-                      </div>
-                      <span className="text-xs text-primary-foreground/80">
-                        Download .litematic file for Litematica mod
-                      </span>
-                    </Button>
-                  )}
+              {/* Download Actions - Only show if build has downloadable files */}
+              {(build.schematic_file_url || build.world_file_url || build.youtube_link) && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Download Files</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {build.schematic_file_url && (
+                      <Button
+                        className="h-auto p-4 flex-col items-start space-y-2"
+                        onClick={() => handleDownload(build.schematic_file_url!, `${build.title}.litematic`)}
+                      >
+                        <div className="flex items-center gap-2 w-full">
+                          <Download className="h-5 w-5" />
+                          <span className="font-medium">Schematic File</span>
+                        </div>
+                        <span className="text-xs text-primary-foreground/80">
+                          Download .litematic file for Litematica mod
+                        </span>
+                      </Button>
+                    )}
 
-                  {build.world_file_url && (
-                    <Button
-                      variant="secondary"
-                      className="h-auto p-4 flex-col items-start space-y-2"
-                      onClick={() => handleDownload(build.world_file_url!, `${build.title}_world.zip`)}
-                    >
-                      <div className="flex items-center gap-2 w-full">
-                        <Download className="h-5 w-5" />
-                        <span className="font-medium">World File</span>
-                      </div>
-                      <span className="text-xs text-secondary-foreground/80">
-                        Download complete world save
-                      </span>
-                    </Button>
-                  )}
+                    {build.world_file_url && (
+                      <Button
+                        variant="secondary"
+                        className="h-auto p-4 flex-col items-start space-y-2"
+                        onClick={() => handleDownload(build.world_file_url!, `${build.title}_world.zip`)}
+                      >
+                        <div className="flex items-center gap-2 w-full">
+                          <Download className="h-5 w-5" />
+                          <span className="font-medium">World File</span>
+                        </div>
+                        <span className="text-xs text-secondary-foreground/80">
+                          Download complete world save
+                        </span>
+                      </Button>
+                    )}
 
-                  {build.youtube_link && (
-                    <Button
-                      variant="outline"
-                      className="h-auto p-4 flex-col items-start space-y-2"
-                      onClick={() => window.open(build.youtube_link!, '_blank')}
-                    >
-                      <div className="flex items-center gap-2 w-full">
-                        <Play className="h-5 w-5" />
-                        <span className="font-medium">Video Tutorial</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        Watch step-by-step build guide
-                      </span>
-                    </Button>
-                  )}
+                    {build.youtube_link && (
+                      <Button
+                        variant="outline"
+                        className="h-auto p-4 flex-col items-start space-y-2"
+                        onClick={() => window.open(build.youtube_link!, '_blank')}
+                      >
+                        <div className="flex items-center gap-2 w-full">
+                          <Play className="h-5 w-5" />
+                          <span className="font-medium">Video Tutorial</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          Watch step-by-step build guide
+                        </span>
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* Showcase Build Notice - Only show if no downloadable files */}
+              {!build.schematic_file_url && !build.world_file_url && !build.youtube_link && (
+                <div className="text-center py-6 bg-muted/30 rounded-lg border border-border/50">
+                  <div className="text-lg font-medium text-muted-foreground mb-2">
+                    🏗️ Community Showcase
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    This is a showcase build submitted by a community member for inspiration.
+                  </p>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
