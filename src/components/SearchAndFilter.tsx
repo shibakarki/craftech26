@@ -100,12 +100,12 @@ export const SearchAndFilter = ({
             {/* Category Filter */}
             <div>
               <label className="text-sm font-medium mb-2 block">Category</label>
-              <Select value={selectedCategory || ''} onValueChange={(value) => onCategoryFilter(value || null)}>
+              <Select value={selectedCategory || 'all'} onValueChange={(value) => onCategoryFilter(value === 'all' ? null : value)}>
                 <SelectTrigger className="rounded-block">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All categories</SelectItem>
+                  <SelectItem value="all">All categories</SelectItem>
                   {availableCategories.map((category) => (
                     <SelectItem key={category} value={category}>
                       {category}
