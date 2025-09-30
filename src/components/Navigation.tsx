@@ -22,9 +22,9 @@ const Navigation = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <h1 className="text-xl font-bold font-minecraft text-primary">
+            <Link to="/" className="text-xl font-bold font-minecraft text-primary hover:text-primary/80 transition-colors">
               CRAFT & BUILD
-            </h1>
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
