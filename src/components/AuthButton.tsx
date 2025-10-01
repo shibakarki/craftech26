@@ -18,9 +18,8 @@ const AuthButton = () => {
   if (user) {
     return (
       <Button
-        variant="ghost"
         onClick={() => signOut()}
-        className="text-primary-foreground hover:bg-white/10"
+        className="bg-accent hover:bg-accent/90 text-accent-foreground"
       >
         <LogOut className="h-4 w-4 mr-2" />
         Sign Out
@@ -31,8 +30,7 @@ const AuthButton = () => {
   return (
     <Link to="/auth">
       <Button
-        variant="ghost"
-        className="text-primary-foreground hover:bg-white/10"
+        className="bg-accent hover:bg-accent/90 text-accent-foreground"
       >
         <LogIn className="h-4 w-4 mr-2" />
         Sign In
