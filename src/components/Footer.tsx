@@ -34,10 +34,10 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { name: "YouTube", icon: Youtube, href: "https://www.youtube.com/@crafTech26" },
-    { name: "Discord", icon: MessageCircle, href: "#discord" },
-    { name: "Twitter", icon: Twitter, href: "#twitter" },
-    { name: "GitHub", icon: Github, href: "#github" },
+    { name: "YouTube", icon: Youtube, href: "https://www.youtube.com/@crafTech26", color: "bg-[hsl(var(--youtube))] hover:bg-[hsl(var(--youtube))]/90" },
+    { name: "Discord", icon: MessageCircle, href: "#discord", color: "bg-[hsl(var(--discord))] hover:bg-[hsl(var(--discord))]/90" },
+    { name: "Twitter", icon: Twitter, href: "#twitter", color: "bg-[hsl(var(--twitter))] hover:bg-[hsl(var(--twitter))]/90" },
+    { name: "GitHub", icon: Github, href: "#github", color: "bg-[hsl(var(--github))] hover:bg-[hsl(var(--github))]/90" },
   ];
 
   return (
@@ -56,9 +56,8 @@ const Footer = () => {
               {socialLinks.map((social) => (
                 <Button
                   key={social.name}
-                  variant="outline"
                   size="sm"
-                  className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-block p-2"
+                  className={`${social.color} text-white border-0 rounded-block p-2`}
                   onClick={() => window.open(social.href, '_blank')}
                 >
                   <social.icon className="h-4 w-4" />

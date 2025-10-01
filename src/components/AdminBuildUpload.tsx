@@ -27,8 +27,9 @@ const AdminBuildUpload = () => {
   const { uploadFile } = useFileUpload();
   const { toast } = useToast();
 
-  // Check if user is admin
-  const isAdmin = user?.email === 'shibakk888@gmail.com';
+  // Only allow the specific admin user (shibakarki547@gmail.com) to upload schematics and world files
+  const ADMIN_USER_ID = '326992a0-6d3c-4c6d-8818-e61ea274b876';
+  const canUploadSchematicsAndWorlds = user?.id === ADMIN_USER_ID;
 
   const resetForm = () => {
     setTitle('');
@@ -43,7 +44,7 @@ const AdminBuildUpload = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !isAdmin || !title.trim()) return;
+    if (!user || !canUploadSchematicsAndWorlds || !title.trim()) return;
 
     setUploading(true);
     try {
@@ -117,7 +118,7 @@ const AdminBuildUpload = () => {
     return null;
   }
 
-  if (!isAdmin) {
+  if (!canUploadSchematicsAndWorlds) {
     return (
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
@@ -128,15 +129,15 @@ const AdminBuildUpload = () => {
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Access Restricted</DialogTitle>
+            <DialogTitle>Upload Restriction</DialogTitle>
             <DialogDescription>
-              You cannot upload world files and schematics. You need permission from admin first.
+              Only the site administrator can upload world files and schematics.
             </DialogDescription>
           </DialogHeader>
           <div className="text-center py-4">
             <p className="text-muted-foreground">
-              Only authorized admins can upload complete builds with world files and schematics.
-              Please contact the administrator for access.
+              Regular users can share screenshots through the Community Showcase section.
+              Please contact the administrator if you need to upload complete builds.
             </p>
           </div>
         </DialogContent>
