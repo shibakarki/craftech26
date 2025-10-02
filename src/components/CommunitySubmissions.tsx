@@ -28,18 +28,31 @@ const CommunitySubmissions = () => {
 
   const fetchSubmissions = async () => {
     try {
-      const { data, error } = await supabase
+      const { data: submissionsData, error: submissionsError } = await supabase
         .from('community_submissions')
-        .select(`
-          *,
-          profiles!community_submissions_user_id_fkey (username)
-        `)
+        .select('*')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
         .limit(6);
 
-      if (error) throw error;
-      setSubmissions(data || []);
+      if (submissionsError) throw submissionsError;
+
+      if (submissionsData && submissionsData.length > 0) {
+        const userIds = submissionsData.map(s => s.user_id);
+        const { data: profilesData } = await supabase
+          .from('profiles')
+          .select('user_id, username')
+          .in('user_id', userIds);
+
+        const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
+        
+        const enrichedData = submissionsData.map(submission => ({
+          ...submission,
+          profiles: profilesMap.get(submission.user_id)
+        }));
+
+        setSubmissions(enrichedData);
+      }
     } catch (error) {
       console.error('Error fetching submissions:', error);
     } finally {
