@@ -1,6 +1,7 @@
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import { EnhancedFeaturedBuilds } from "@/components/EnhancedFeaturedBuilds";
+import CommunitySubmissions from "@/components/CommunitySubmissions";
 import CommunityShowcase from "@/components/CommunityShowcase";
 import LitematicaGuide from "@/components/LitematicaGuide";
 import Footer from "@/components/Footer";
@@ -11,6 +12,7 @@ const Index = () => {
       <Navigation />
       <Hero />
       <EnhancedFeaturedBuilds />
+      <CommunitySubmissions />
       <CommunityShowcase />
       <LitematicaGuide />
       <Footer />
