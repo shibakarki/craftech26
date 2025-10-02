@@ -17,9 +17,9 @@ const Footer = () => {
       title: "Resources",
       links: [
         { name: "Litematica Guide", href: "#guide" },
-        { name: "Video Tutorials", href: "#tutorials" },
-        { name: "Download Center", href: "#downloads" },
-        { name: "Build Requests", href: "#requests" },
+        { name: "Video Tutorials", href: "https://www.youtube.com/@crafTech26" },
+        { name: "Download Center", href: "/admin" },
+        { name: "Build Requests", href: "/admin" },
       ],
     },
     {
@@ -78,6 +78,8 @@ const Footer = () => {
                         if (link.href.startsWith('#')) {
                           const element = document.getElementById(link.href.substring(1));
                           element?.scrollIntoView({ behavior: 'smooth' });
+                        } else if (link.href.startsWith('/')) {
+                          window.location.href = link.href;
                         } else {
                           window.open(link.href, '_blank');
                         }
