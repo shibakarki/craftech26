@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Youtube, Twitter, MessageCircle, Github } from "lucide-react";
 import AdminBuildUpload from './AdminBuildUpload';
+import { useAdmin } from '@/hooks/useAdmin';
 
 const Footer = () => {
+  const { isAdmin } = useAdmin();
+  
   const footerLinks = [
     {
       title: "Builds",
@@ -18,8 +21,10 @@ const Footer = () => {
       links: [
         { name: "Litematica Guide", href: "#guide" },
         { name: "Video Tutorials", href: "https://www.youtube.com/@crafTech26" },
-        { name: "Download Center", href: "/admin" },
-        { name: "Build Requests", href: "/admin" },
+        ...(isAdmin ? [
+          { name: "Download Center", href: "/admin" },
+          { name: "Build Requests", href: "/admin" },
+        ] : []),
       ],
     },
     {
