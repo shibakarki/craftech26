@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Youtube, Twitter, MessageCircle, Github } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import AdminBuildUpload from './AdminBuildUpload';
 import { useAdmin } from '@/hooks/useAdmin';
 
 const Footer = () => {
   const { isAdmin } = useAdmin();
+  const navigate = useNavigate();
   
   const footerLinks = [
     {
@@ -78,21 +80,28 @@ const Footer = () => {
               <ul className="space-y-2">
                 {section.links.map((link) => (
                   <li key={link.name}>
-                    <button
-                      onClick={() => {
-                        if (link.href.startsWith('#')) {
-                          const element = document.getElementById(link.href.substring(1));
-                          element?.scrollIntoView({ behavior: 'smooth' });
-                        } else if (link.href.startsWith('/')) {
-                          window.location.href = link.href;
-                        } else {
-                          window.open(link.href, '_blank');
-                        }
-                      }}
-                      className="text-primary-foreground/70 hover:text-primary-foreground transition-colors cursor-pointer bg-transparent border-none text-left"
-                    >
-                      {link.name}
-                    </button>
+                    {link.href.startsWith('/') ? (
+                      <Link
+                        to={link.href}
+                        className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+                      >
+                        {link.name}
+                      </Link>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          if (link.href.startsWith('#')) {
+                            const element = document.getElementById(link.href.substring(1));
+                            element?.scrollIntoView({ behavior: 'smooth' });
+                          } else {
+                            window.open(link.href, '_blank');
+                          }
+                        }}
+                        className="text-primary-foreground/70 hover:text-primary-foreground transition-colors cursor-pointer bg-transparent border-none text-left"
+                      >
+                        {link.name}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -131,15 +140,21 @@ const Footer = () => {
           <p>&copy; 2024 CRAFT & BUILD. All rights reserved.</p>
           <div className="flex items-center gap-6 mt-4 sm:mt-0">
             <AdminBuildUpload />
-            <a href="/privacy" className="hover:text-primary-foreground transition-colors">
+            <Link to="/privacy" className="hover:text-primary-foreground transition-colors">
               Privacy Policy
-            </a>
-            <a href="/terms" className="hover:text-primary-foreground transition-colors">
+            </Link>
+            <Link to="/terms" className="hover:text-primary-foreground transition-colors">
               Terms of Service
-            </a>
-            <a href="#contact" className="hover:text-primary-foreground transition-colors">
+            </Link>
+            <button 
+              onClick={() => {
+                const element = document.getElementById('contact');
+                element?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="hover:text-primary-foreground transition-colors bg-transparent border-none cursor-pointer"
+            >
               Contact
-            </a>
+            </button>
           </div>
         </div>
       </div>
