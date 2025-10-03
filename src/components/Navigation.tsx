@@ -39,10 +39,15 @@ const Navigation = () => {
               </button>
             ))}
             {isAdmin && (
-              <Link to="/admin" className="text-foreground hover:text-primary transition-colors font-medium flex items-center gap-1">
-                <Settings className="h-4 w-4" />
-                Admin
-              </Link>
+              <>
+                <Link to="/admin" className="text-foreground hover:text-primary transition-colors font-medium flex items-center gap-1">
+                  <Settings className="h-4 w-4" />
+                  Admin
+                </Link>
+                <Link to="/build-requests" className="text-foreground hover:text-primary transition-colors font-medium">
+                  Build Requests
+                </Link>
+              </>
             )}
             <AuthButton />
           </div>
@@ -77,14 +82,23 @@ const Navigation = () => {
                 </button>
               ))}
               {isAdmin && (
-                <Link 
-                  to="/admin" 
-                  className="text-foreground hover:text-primary transition-colors font-medium py-2 flex items-center gap-2"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <Settings className="h-4 w-4" />
-                  Admin
-                </Link>
+                <>
+                  <Link 
+                    to="/admin" 
+                    className="text-foreground hover:text-primary transition-colors font-medium py-2 flex items-center gap-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <Settings className="h-4 w-4" />
+                    Admin
+                  </Link>
+                  <Link 
+                    to="/build-requests" 
+                    className="text-foreground hover:text-primary transition-colors font-medium py-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Build Requests
+                  </Link>
+                </>
               )}
               <AuthButton />
             </div>
