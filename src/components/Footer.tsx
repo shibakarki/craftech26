@@ -23,7 +23,7 @@ const Footer = () => {
         { name: "Video Tutorials", href: "https://www.youtube.com/@crafTech26" },
         ...(isAdmin ? [
           { name: "Download Center", href: "/admin" },
-          { name: "Build Requests", href: "/admin" },
+          { name: "Build Requests", href: "/build-requests" },
         ] : []),
       ],
     },
