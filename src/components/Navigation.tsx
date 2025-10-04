@@ -10,9 +10,9 @@ const Navigation = () => {
   const { isAdmin } = useAdmin();
 
   const navItems = [
-    { name: "Builds", href: "#builds", action: () => document.getElementById('builds')?.scrollIntoView({ behavior: 'smooth' }) },
-    { name: "Tutorials", href: "#tutorials", action: () => window.open('https://www.youtube.com/@crafTech26', '_blank') },
-    { name: "Community", href: "#community", action: () => document.getElementById('community')?.scrollIntoView({ behavior: 'smooth' }) },
+    { name: "Builds", href: "/builds", isRoute: true },
+    { name: "Tutorials", href: "https://www.youtube.com/@crafTech26", external: true },
+    { name: "Community", href: "/community-builds", isRoute: true },
     { name: "Litematica Guide", href: "#guide", action: () => document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' }) },
   ];
 
@@ -29,15 +29,41 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <button
-                key={item.name}
-                onClick={item.action}
-                className="text-foreground hover:text-primary transition-colors font-medium cursor-pointer bg-transparent border-none"
-              >
-                {item.name}
-              </button>
-            ))}
+            {navItems.map((item) => {
+              if (item.isRoute) {
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.href}
+                    className="text-foreground hover:text-primary transition-colors font-medium"
+                  >
+                    {item.name}
+                  </Link>
+                );
+              }
+              if (item.external) {
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground hover:text-primary transition-colors font-medium"
+                  >
+                    {item.name}
+                  </a>
+                );
+              }
+              return (
+                <button
+                  key={item.name}
+                  onClick={item.action}
+                  className="text-foreground hover:text-primary transition-colors font-medium cursor-pointer bg-transparent border-none"
+                >
+                  {item.name}
+                </button>
+              );
+            })}
             {isAdmin && (
               <Link to="/admin" className="text-foreground hover:text-primary transition-colors font-medium flex items-center gap-1">
                 <Settings className="h-4 w-4" />
@@ -64,18 +90,46 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border animate-fade-in-up">
             <div className="flex flex-col space-y-3">
-              {navItems.map((item) => (
-                <button
-                  key={item.name}
-                  onClick={() => {
-                    item.action();
-                    setIsMenuOpen(false);
-                  }}
-                  className="text-foreground hover:text-primary transition-colors font-medium py-2 text-left cursor-pointer bg-transparent border-none"
-                >
-                  {item.name}
-                </button>
-              ))}
+              {navItems.map((item) => {
+                if (item.isRoute) {
+                  return (
+                    <Link
+                      key={item.name}
+                      to={item.href}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="text-foreground hover:text-primary transition-colors font-medium py-2"
+                    >
+                      {item.name}
+                    </Link>
+                  );
+                }
+                if (item.external) {
+                  return (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="text-foreground hover:text-primary transition-colors font-medium py-2"
+                    >
+                      {item.name}
+                    </a>
+                  );
+                }
+                return (
+                  <button
+                    key={item.name}
+                    onClick={() => {
+                      item.action?.();
+                      setIsMenuOpen(false);
+                    }}
+                    className="text-foreground hover:text-primary transition-colors font-medium py-2 text-left cursor-pointer bg-transparent border-none"
+                  >
+                    {item.name}
+                  </button>
+                );
+              })}
               {isAdmin && (
                 <Link 
                   to="/admin" 
