@@ -19,7 +19,9 @@ const BuildRequests = () => {
   }, [user, loading, navigate]);
 
   useEffect(() => {
+    console.log('BuildRequests - Admin check:', { loading, user: !!user, isAdmin });
     if (!loading && user && !isAdmin) {
+      console.log('BuildRequests - Redirecting to / because not admin');
       navigate('/');
     }
   }, [isAdmin, loading, user, navigate]);
