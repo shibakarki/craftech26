@@ -45,7 +45,7 @@ const AuthButton = () => {
       <div className="flex items-center gap-3">
         {displayName && (
           <Link to="/profile">
-            <Button variant="ghost" className="text-sm font-medium">
+            <Button variant="outline" className="text-sm font-medium">
               <User className="h-4 w-4 mr-2" />
               {displayName}
             </Button>

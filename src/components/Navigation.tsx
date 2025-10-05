@@ -11,7 +11,6 @@ const Navigation = () => {
 
   const navItems = [
     { name: "Builds", href: "/builds", isRoute: true },
-    { name: "Tutorials", href: "https://www.youtube.com/@crafTech26", external: true },
     { name: "Community", href: "/community-builds", isRoute: true },
     { name: "Litematica Guide", href: "#guide", action: () => document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' }) },
   ];
@@ -39,19 +38,6 @@ const Navigation = () => {
                   >
                     {item.name}
                   </Link>
-                );
-              }
-              if (item.external) {
-                return (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground hover:text-primary transition-colors font-medium"
-                  >
-                    {item.name}
-                  </a>
                 );
               }
               return (
@@ -101,20 +87,6 @@ const Navigation = () => {
                     >
                       {item.name}
                     </Link>
-                  );
-                }
-                if (item.external) {
-                  return (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setIsMenuOpen(false)}
-                      className="text-foreground hover:text-primary transition-colors font-medium py-2"
-                    >
-                      {item.name}
-                    </a>
                   );
                 }
                 return (
