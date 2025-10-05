@@ -44,9 +44,12 @@ const AuthButton = () => {
     return (
       <div className="flex items-center gap-3">
         {displayName && (
-          <span className="text-sm font-medium text-foreground">
-            {displayName}
-          </span>
+          <Link to="/profile">
+            <Button variant="ghost" className="text-sm font-medium">
+              <User className="h-4 w-4 mr-2" />
+              {displayName}
+            </Button>
+          </Link>
         )}
         <Button
           onClick={() => signOut()}
