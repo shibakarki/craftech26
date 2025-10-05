@@ -7,8 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Video, FileText, Search } from 'lucide-react';
+import { Download, Video, FileText, Search, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useFavorites } from '@/hooks/useFavorites';
+import { toast } from '@/hooks/use-toast';
 
 interface Build {
   id: string;
@@ -24,6 +27,8 @@ interface Build {
 }
 
 const Builds = () => {
+  const { user } = useAuth();
+  const { favorites, toggleFavorite } = useFavorites();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [filteredBuilds, setFilteredBuilds] = useState<Build[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,15 +156,34 @@ const Builds = () => {
                   )}
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {build.tags && build.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {build.tags.map((tag, idx) => (
+                  <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap gap-2 flex-1">
+                      {build.tags && build.tags.slice(0, 3).map((tag, idx) => (
                         <Badge key={idx} variant="secondary" className="text-xs">
                           {tag}
                         </Badge>
                       ))}
                     </div>
-                  )}
+                    {user && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toggleFavorite(build.id);
+                        }}
+                        className="ml-2"
+                      >
+                        <Heart
+                          className={`h-5 w-5 ${
+                            favorites.includes(build.id)
+                              ? 'fill-red-500 text-red-500'
+                              : 'text-muted-foreground'
+                          }`}
+                        />
+                      </Button>
+                    )}
+                  </div>
                   
                   <div className="flex flex-col gap-2">
                     {build.schematic_file_url && (
