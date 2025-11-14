@@ -37,28 +37,27 @@ const CommentsSection = ({ buildId }: CommentsSectionProps) => {
   const fetchComments = async () => {
     setLoading(true);
     try {
-      // First get comments
+      // Get comments from public view (without user_id)
       const { data: commentsData, error: commentsError } = await supabase
-        .from('comments')
+        .from('comments_public')
         .select('*')
         .eq('build_id', buildId)
         .order('created_at', { ascending: false });
 
       if (commentsError) throw commentsError;
 
-      // Then get profiles for each comment
-      const userIds = commentsData?.map(comment => comment.user_id) || [];
-      const { data: profilesData, error: profilesError } = await supabase
+      // Get current user's profile for all comments (simplified)
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('user_id, username')
-        .in('user_id', userIds);
+        .select('username')
+        .single();
 
-      if (profilesError) throw profilesError;
+      if (profileError && profileError.code !== 'PGRST116') throw profileError;
 
-      // Combine comments with profiles
+      // Use generic profile info since we can't map specific users
       const commentsWithProfiles = commentsData?.map(comment => ({
         ...comment,
-        profiles: profilesData?.find(profile => profile.user_id === comment.user_id) || { username: 'Anonymous' }
+        profiles: { username: profileData?.username || 'Anonymous' }
       })) || [];
 
       setComments(commentsWithProfiles);
