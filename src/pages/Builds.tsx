@@ -2,16 +2,12 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import BuildCard from '@/components/BuildCard';
+import CommentsSection from '@/components/CommentsSection';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Video, FileText, Search, Heart } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
-import { useFavorites } from '@/hooks/useFavorites';
-import { toast } from '@/hooks/use-toast';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Search } from 'lucide-react';
 
 interface Build {
   id: string;
@@ -27,13 +23,12 @@ interface Build {
 }
 
 const Builds = () => {
-  const { user } = useAuth();
-  const { favorites, toggleFavorite } = useFavorites();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [filteredBuilds, setFilteredBuilds] = useState<Build[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
   
   const allCategories = Array.from(
     new Set(builds.flatMap(build => build.categories || []))
@@ -79,6 +74,14 @@ const Builds = () => {
     
     setFilteredBuilds(filtered);
   }, [searchTerm, selectedCategory, builds]);
+
+  const handleOpenComments = (buildId: string) => {
+    setSelectedBuildId(buildId);
+  };
+
+  const handleCloseComments = () => {
+    setSelectedBuildId(null);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -133,107 +136,23 @@ const Builds = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredBuilds.map((build) => (
-              <Card key={build.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <Link to={`/build/${build.id}`}>
-                  <div className="aspect-video relative overflow-hidden bg-muted">
-                    <img
-                      src={build.thumbnail_url || '/placeholder.svg'}
-                      alt={build.title}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                </Link>
-                <CardHeader>
-                  <CardTitle className="font-minecraft text-lg">
-                    <Link to={`/build/${build.id}`} className="hover:text-primary transition-colors">
-                      {build.title}
-                    </Link>
-                  </CardTitle>
-                  {build.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {build.description}
-                    </p>
-                  )}
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex flex-wrap gap-2 flex-1">
-                      {build.tags && build.tags.slice(0, 3).map((tag, idx) => (
-                        <Badge key={idx} variant="secondary" className="text-xs">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                    {user && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          toggleFavorite(build.id);
-                        }}
-                        className="ml-2"
-                      >
-                        <Heart
-                          className={`h-5 w-5 ${
-                            favorites.includes(build.id)
-                              ? 'fill-red-500 text-red-500'
-                              : 'text-muted-foreground'
-                          }`}
-                        />
-                      </Button>
-                    )}
-                  </div>
-                  
-                  <div className="flex flex-col gap-2">
-                    {build.schematic_file_url && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start"
-                        asChild
-                      >
-                        <a href={build.schematic_file_url} download target="_blank" rel="noopener noreferrer">
-                          <FileText className="h-4 w-4 mr-2" />
-                          Download Schematic
-                        </a>
-                      </Button>
-                    )}
-                    
-                    {build.world_file_url && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start"
-                        asChild
-                      >
-                        <a href={build.world_file_url} download target="_blank" rel="noopener noreferrer">
-                          <Download className="h-4 w-4 mr-2" />
-                          Download World
-                        </a>
-                      </Button>
-                    )}
-                    
-                    {build.youtube_link && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start"
-                        asChild
-                      >
-                        <a href={build.youtube_link} target="_blank" rel="noopener noreferrer">
-                          <Video className="h-4 w-4 mr-2" />
-                          Watch Tutorial
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+              <BuildCard 
+                key={build.id} 
+                build={build}
+                onOpenComments={handleOpenComments}
+              />
             ))}
           </div>
         )}
       </main>
+      
+      {/* Comments Dialog */}
+      <Dialog open={!!selectedBuildId} onOpenChange={handleCloseComments}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          {selectedBuildId && <CommentsSection buildId={selectedBuildId} />}
+        </DialogContent>
+      </Dialog>
+      
       <Footer />
     </div>
   );
