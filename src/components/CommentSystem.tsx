@@ -10,7 +10,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
 
-type Comment = Tables<'comments'>;
+type Comment = {
+  id: string;
+  build_id: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+};
 
 interface CommentSystemProps {
   buildId: string;
@@ -30,7 +36,7 @@ const CommentSystem = ({ buildId }: CommentSystemProps) => {
   const loadComments = async () => {
     try {
       const { data, error } = await supabase
-        .from('comments')
+        .from('comments_public')
         .select('*')
         .eq('build_id', buildId)
         .order('created_at', { ascending: false });

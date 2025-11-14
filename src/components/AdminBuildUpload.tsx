@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdmin } from '@/hooks/useAdmin';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,12 +25,9 @@ const AdminBuildUpload = () => {
   const [uploading, setUploading] = useState(false);
   
   const { user } = useAuth();
+  const { isAdmin } = useAdmin();
   const { uploadFile } = useFileUpload();
   const { toast } = useToast();
-
-  // Only allow the specific admin user (shibakarki547@gmail.com) to upload schematics and world files
-  const ADMIN_USER_ID = '326992a0-6d3c-4c6d-8818-e61ea274b876';
-  const canUploadSchematicsAndWorlds = user?.id === ADMIN_USER_ID;
 
   const resetForm = () => {
     setTitle('');
@@ -44,7 +42,7 @@ const AdminBuildUpload = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !canUploadSchematicsAndWorlds || !title.trim()) return;
+    if (!user || !isAdmin || !title.trim()) return;
 
     setUploading(true);
     try {
@@ -114,35 +112,8 @@ const AdminBuildUpload = () => {
     }
   };
 
-  if (!user) {
+  if (!user || !isAdmin) {
     return null;
-  }
-
-  if (!canUploadSchematicsAndWorlds) {
-    return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>
-          <Button variant="outline">
-            <Upload className="h-4 w-4 mr-2" />
-            Upload Build
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Upload Restriction</DialogTitle>
-            <DialogDescription>
-              Only the site administrator can upload world files and schematics.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="text-center py-4">
-            <p className="text-muted-foreground">
-              Regular users can share screenshots through the Community Showcase section.
-              Please contact the administrator if you need to upload complete builds.
-            </p>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
   }
 
   return (
