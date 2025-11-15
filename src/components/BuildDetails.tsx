@@ -123,7 +123,7 @@ const BuildDetails = () => {
               <img
                 src={build.thumbnail_url}
                 alt={build.title}
-                className="w-full h-96 object-cover rounded-t-lg"
+                className="w-full h-96 object-contain bg-muted rounded-t-lg"
               />
             ) : (
               <div className="w-full h-96 bg-muted flex items-center justify-center rounded-t-lg">
