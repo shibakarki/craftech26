@@ -161,7 +161,7 @@ const BuildDetails = () => {
                 <h1 className="text-4xl font-bold font-minecraft mb-4">{build.title}</h1>
                 
                 {build.description && (
-                  <p className="text-lg text-muted-foreground leading-relaxed">
+                  <p className="text-lg text-muted-foreground leading-relaxed whitespace-pre-line">
                     {build.description}
                   </p>
                 )}
