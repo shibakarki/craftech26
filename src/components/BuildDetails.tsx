@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ArrowLeft, Download, Play, Heart, Share2, Eye, Calendar, User } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -19,6 +20,7 @@ const BuildDetails = () => {
   const { isFavorited, toggleFavorite } = useFavorites();
   const [build, setBuild] = useState<Build | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showVideoDialog, setShowVideoDialog] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -61,6 +63,11 @@ const BuildDetails = () => {
       title: "Link copied",
       description: "Build link copied to clipboard",
     });
+  };
+
+  const getYoutubeEmbedUrl = (url: string) => {
+    const videoId = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/)?.[1];
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
   };
 
   if (loading) {
@@ -266,7 +273,7 @@ const BuildDetails = () => {
                       <Button
                         variant="outline"
                         className="h-auto p-4 flex-col items-start space-y-2"
-                        onClick={() => window.open(build.youtube_link!, '_blank')}
+                        onClick={() => setShowVideoDialog(true)}
                       >
                         <div className="flex items-center gap-2 w-full">
                           <Play className="h-5 w-5" />
@@ -299,6 +306,29 @@ const BuildDetails = () => {
         {/* Comments Section */}
         <CommentSystem buildId={build.id} />
       </div>
+
+      {/* YouTube Video Dialog */}
+      {build.youtube_link && (
+        <Dialog open={showVideoDialog} onOpenChange={setShowVideoDialog}>
+          <DialogContent className="max-w-4xl p-0">
+            <div className="sr-only">
+              <h2>{build.title} - Video Tutorial</h2>
+            </div>
+            <div className="aspect-video w-full">
+              <iframe
+                width="100%"
+                height="100%"
+                src={getYoutubeEmbedUrl(build.youtube_link) || ''}
+                title={build.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="rounded-lg"
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 };
