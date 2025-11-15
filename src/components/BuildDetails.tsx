@@ -118,15 +118,32 @@ const BuildDetails = () => {
 
         {/* Build Header */}
         <Card className="mb-8 block-shadow border-0">
-          <div className="relative">
+          <div className="relative bg-muted">
             {build.thumbnail_url ? (
-              <img
-                src={build.thumbnail_url}
-                alt={build.title}
-                className="w-full h-96 object-contain bg-muted rounded-t-lg"
-              />
+              <div 
+                className="relative h-96 flex items-center justify-center group cursor-pointer"
+                onClick={() => build.youtube_link && setShowVideoDialog(true)}
+              >
+                <img
+                  src={build.thumbnail_url}
+                  alt={build.title}
+                  className="w-full h-96 object-contain"
+                />
+                
+                {/* Play Button Overlay - only show if youtube link exists */}
+                {build.youtube_link && (
+                  <>
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="w-20 h-20 rounded-full bg-primary/90 backdrop-blur-sm flex items-center justify-center border-4 border-primary-foreground/20 group-hover:scale-110 transition-transform duration-300">
+                        <Play className="w-10 h-10 text-primary-foreground fill-primary-foreground ml-1" />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             ) : (
-              <div className="w-full h-96 bg-muted flex items-center justify-center rounded-t-lg">
+              <div className="w-full h-96 bg-muted flex items-center justify-center">
                 <div className="text-muted-foreground text-center">
                   <div className="text-6xl mb-4">🏗️</div>
                   <div>No image available</div>
@@ -139,7 +156,7 @@ const BuildDetails = () => {
               <Button
                 variant="outline"
                 size="icon"
-                className="bg-background/80 backdrop-blur-sm"
+                className="bg-background/90 backdrop-blur-sm hover:bg-background border-2"
                 onClick={() => toggleFavorite(build.id)}
               >
                 <Heart className={`h-4 w-4 ${isFavorited(build.id) ? 'fill-red-500 text-red-500' : ''}`} />
@@ -147,7 +164,7 @@ const BuildDetails = () => {
               <Button
                 variant="outline"
                 size="icon"
-                className="bg-background/80 backdrop-blur-sm"
+                className="bg-background/90 backdrop-blur-sm hover:bg-background border-2"
                 onClick={handleShare}
               >
                 <Share2 className="h-4 w-4" />
