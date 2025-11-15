@@ -195,55 +195,30 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
 
           {/* Actions Row */}
           <div className="pt-4 border-t-2 border-border space-y-3">
-            {/* Show download buttons if available */}
-            {(build.youtube_link || build.world_file_url || build.schematic_file_url) && (
-              <div className="flex flex-wrap gap-2">
-                {build.youtube_link && (
-                  <button
-                    onClick={handlePlayClick}
-                    className="flex-1 min-w-[140px] bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent text-accent-foreground font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform active:scale-95 sm:hover:scale-[1.02] border-2 border-primary"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span className="text-sm">Watch Tutorial</span>
-                  </button>
-                )}
+            {/* Action Buttons */}
+            <div className="flex flex-wrap gap-2">
+              {build.youtube_link && (
+                <button
+                  onClick={handlePlayClick}
+                  className="flex-1 min-w-[140px] bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent text-accent-foreground font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform active:scale-95 sm:hover:scale-[1.02] border-2 border-primary"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span className="text-sm">Watch Tutorial</span>
+                </button>
+              )}
+              
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/build/${build.id}`);
+                }}
+                className="flex-1 min-w-[140px] bg-primary hover:bg-primary-hover text-primary-foreground font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform active:scale-95 sm:hover:scale-[1.02] border-2 border-primary"
+              >
+                <Download className="w-4 h-4" />
+                <span className="text-sm">View Details</span>
+              </button>
+            </div>
 
-                {build.world_file_url && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDownload(build.world_file_url!, `${build.title}_world.zip`);
-                    }}
-                    className="flex-1 min-w-[140px] bg-card hover:bg-muted text-foreground font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform active:scale-95 sm:hover:scale-[1.02] border-2 border-border hover:border-primary"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span className="text-sm">World</span>
-                  </button>
-                )}
-
-                {build.schematic_file_url && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDownload(build.schematic_file_url!, `${build.title}_schematic.litematic`);
-                    }}
-                    className="flex-1 min-w-[140px] bg-card hover:bg-muted text-foreground font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform active:scale-95 sm:hover:scale-[1.02] border-2 border-border hover:border-primary"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span className="text-sm">Schematic</span>
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Show showcase badge for builds without downloads */}
-            {!build.youtube_link && !build.world_file_url && !build.schematic_file_url && (
-              <div className="text-center py-2">
-                <span className="inline-block bg-primary/20 text-primary px-3 py-1.5 rounded border border-primary/40 text-xs font-bold">
-                  🏗️ COMMUNITY SHOWCASE
-                </span>
-              </div>
-            )}
 
             {/* Comments button */}
             {onOpenComments && (
