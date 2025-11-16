@@ -109,7 +109,7 @@ const BuildDetails = () => {
         {/* Back Button */}
         <Button
           variant="ghost"
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/builds')}
           className="mb-6"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
