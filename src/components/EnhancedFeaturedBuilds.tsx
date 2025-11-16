@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Play, Heart, ExternalLink, Eye } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { useFavorites } from '@/hooks/useFavorites';
 import { SearchAndFilter } from './SearchAndFilter';
+import BuildCard from './BuildCard';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -18,8 +16,6 @@ export const EnhancedFeaturedBuilds = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState('newest');
-  
-  const { toggleFavorite, isFavorited } = useFavorites();
 
   useEffect(() => {
     fetchBuilds();
@@ -101,19 +97,6 @@ export const EnhancedFeaturedBuilds = () => {
     return [...new Set(tags)].sort();
   };
 
-  const handleDownload = async (url: string, filename: string) => {
-    if (!url) return;
-    
-    try {
-      // Track download
-      // Could add download tracking to database here
-      
-      // Open download in new tab
-      window.open(url, '_blank');
-    } catch (error) {
-      console.error('Download error:', error);
-    }
-  };
 
   if (loading) {
     return (
@@ -164,139 +147,11 @@ export const EnhancedFeaturedBuilds = () => {
         </div>
 
         {/* Builds Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredBuilds.map((build) => (
-            <Card 
-              key={build.id} 
-              className="hover-lift overflow-hidden block-shadow border-0 bg-card-pattern group"
-            >
-              <div className="relative">
-                {build.thumbnail_url ? (
-                  <img
-                    src={build.thumbnail_url}
-                    alt={build.title}
-                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="w-full h-48 bg-muted flex items-center justify-center">
-                    <div className="text-muted-foreground text-center">
-                      <div className="text-4xl mb-2">🏗️</div>
-                      <div className="text-sm">No image available</div>
-                    </div>
-                  </div>
-                )}
-                
-                {/* Favorite Button */}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className={`absolute top-2 right-2 p-2 h-auto rounded-full ${
-                    isFavorited(build.id) ? 'text-red-500 bg-white/90' : 'text-muted-foreground bg-white/70'
-                  } hover:bg-white/90 transition-colors`}
-                  onClick={() => toggleFavorite(build.id)}
-                >
-                  <Heart className={`h-4 w-4 ${isFavorited(build.id) ? 'fill-current' : ''}`} />
-                </Button>
-              </div>
-
-              <CardHeader>
-                <CardTitle className="text-xl font-minecraft line-clamp-2">
-                  {build.title}
-                </CardTitle>
-                {build.description && (
-                  <p className="text-sm text-muted-foreground line-clamp-3">
-                    {build.description}
-                  </p>
-                )}
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                {/* Categories */}
-                {build.categories && build.categories.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {build.categories.slice(0, 3).map((category, index) => (
-                      <Badge 
-                        key={index} 
-                        variant="outline" 
-                        className="text-xs rounded-block border-primary/20"
-                      >
-                        {category}
-                      </Badge>
-                    ))}
-                    {build.categories.length > 3 && (
-                      <Badge variant="outline" className="text-xs rounded-block border-primary/20">
-                        +{build.categories.length - 3}
-                      </Badge>
-                    )}
-                  </div>
-                )}
-
-                {/* Tags */}
-                {build.tags && build.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {build.tags.slice(0, 4).map((tag, index) => (
-                      <Badge 
-                        key={index} 
-                        variant="secondary" 
-                        className="text-xs rounded-block bg-accent/30 text-accent-foreground"
-                      >
-                        #{tag}
-                      </Badge>
-                    ))}
-                    {build.tags.length > 4 && (
-                      <Badge variant="secondary" className="text-xs rounded-block bg-accent/30 text-accent-foreground">
-                        +{build.tags.length - 4}
-                      </Badge>
-                    )}
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="flex flex-wrap gap-2">
-                  {build.schematic_file_url && (
-                    <Button
-                      size="sm"
-                      className="flex-1 rounded-block font-medium"
-                      onClick={() => handleDownload(build.schematic_file_url!, `${build.title}.litematic`)}
-                    >
-                      <Download className="mr-2 h-4 w-4" />
-                      Schematic
-                    </Button>
-                  )}
-                  
-                  {build.world_file_url && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 rounded-block font-medium border-primary/20 hover:bg-primary/10"
-                      onClick={() => handleDownload(build.world_file_url!, `${build.title}-world.zip`)}
-                    >
-                      <Download className="mr-2 h-4 w-4" />
-                      World
-                    </Button>
-                  )}
-                  
-                  {build.youtube_link && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 rounded-block font-medium border-accent/20 hover:bg-accent/10"
-                      onClick={() => window.open(build.youtube_link!, '_blank')}
-                    >
-                      <Play className="mr-2 h-4 w-4" />
-                      Tutorial
-                    </Button>
-                  )}
-                </div>
-
-                {/* Build Info */}
-                <div className="text-xs text-muted-foreground pt-2 border-t border-border/50">
-                  Added {new Date(build.created_at).toLocaleDateString()}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredBuilds.map((build) => (
+              <BuildCard key={build.id} build={build} />
+            ))}
+          </div>
 
         {/* No Results */}
         {filteredBuilds.length === 0 && !loading && (

@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Heart, Download, Play, Calendar, User, FileText } from 'lucide-react';
+import { Calendar, User, FileText, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useFavorites } from '@/hooks/useFavorites';
-import { toast } from '@/hooks/use-toast';
+import BuildCard from '@/components/BuildCard';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -84,10 +83,6 @@ const UserProfile = () => {
     }
   };
 
-  const handleDownload = (url: string, filename: string) => {
-    if (!url) return;
-    window.open(url, '_blank');
-  };
 
   if (!user) {
     return (
@@ -174,86 +169,9 @@ const UserProfile = () => {
 
           <TabsContent value="favorites">
             {favoriteBuilds.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {favoriteBuilds.map((build) => (
-                  <Card key={build.id} className="hover-lift block-shadow border-0 bg-card-pattern flex flex-col">
-                    <div className="relative">
-                      {build.thumbnail_url ? (
-                        <img
-                          src={build.thumbnail_url}
-                          alt={build.title}
-                          className="w-full h-32 object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-32 bg-muted flex items-center justify-center">
-                          <div className="text-muted-foreground text-center">
-                            <div className="text-3xl mb-1">🏗️</div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-minecraft line-clamp-1">
-                        {build.title}
-                      </CardTitle>
-                      {build.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {build.description}
-                        </p>
-                      )}
-                    </CardHeader>
-
-                    <CardContent className="space-y-2 flex-1 flex flex-col justify-end pt-0">
-                      {build.categories && build.categories.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {build.categories.slice(0, 2).map((category, index) => (
-                            <Badge key={index} variant="outline" className="text-xs px-1 py-0">
-                              {category}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="flex flex-col gap-1">
-                        {build.schematic_file_url && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="w-full text-xs h-8"
-                            onClick={() => handleDownload(build.schematic_file_url!, `${build.title}.litematic`)}
-                          >
-                            <FileText className="mr-1 h-3 w-3" />
-                            Schematic
-                          </Button>
-                        )}
-                        
-                        {build.world_file_url && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="w-full text-xs h-8"
-                            onClick={() => handleDownload(build.world_file_url!, `${build.title}.zip`)}
-                          >
-                            <Download className="mr-1 h-3 w-3" />
-                            World
-                          </Button>
-                        )}
-                        
-                        {build.youtube_link && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="w-full text-xs h-8"
-                            onClick={() => window.open(build.youtube_link!, '_blank')}
-                          >
-                            <Play className="mr-1 h-3 w-3" />
-                            Tutorial
-                          </Button>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <BuildCard key={build.id} build={build} />
                 ))}
               </div>
             ) : (
