@@ -10,7 +10,7 @@ const Navigation = () => {
   const navItems = [
     { name: "Builds", href: "/builds", isRoute: true },
     { name: "Community", href: "/community-builds", isRoute: true },
-    { name: "Litematica Guide", href: "#guide", action: () => document.getElementById('guide')?.scrollIntoView({ behavior: 'smooth' }) },
+    { name: "Litematica Guide", href: "/litematica-guide", isRoute: true },
   ];
 
   return (
@@ -26,28 +26,15 @@ const Navigation = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => {
-              if (item.isRoute) {
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className="text-foreground hover:text-primary transition-colors font-medium"
-                  >
-                    {item.name}
-                  </Link>
-                );
-              }
-              return (
-                <button
-                  key={item.name}
-                  onClick={item.action}
-                  className="text-foreground hover:text-primary transition-colors font-medium cursor-pointer bg-transparent border-none"
-                >
-                  {item.name}
-                </button>
-              );
-            })}
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                to={item.href}
+                className="text-foreground hover:text-primary transition-colors font-medium"
+              >
+                {item.name}
+              </Link>
+            ))}
             <AuthButton />
           </div>
 
@@ -68,32 +55,16 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border animate-fade-in-up">
             <div className="flex flex-col space-y-3">
-              {navItems.map((item) => {
-                if (item.isRoute) {
-                  return (
-                    <Link
-                      key={item.name}
-                      to={item.href}
-                      onClick={() => setIsMenuOpen(false)}
-                      className="text-foreground hover:text-primary transition-colors font-medium py-2"
-                    >
-                      {item.name}
-                    </Link>
-                  );
-                }
-                return (
-                  <button
-                    key={item.name}
-                    onClick={() => {
-                      item.action?.();
-                      setIsMenuOpen(false);
-                    }}
-                    className="text-foreground hover:text-primary transition-colors font-medium py-2 text-left cursor-pointer bg-transparent border-none"
-                  >
-                    {item.name}
-                  </button>
-                );
-              })}
+              {navItems.map((item) => (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="text-foreground hover:text-primary transition-colors font-medium py-2"
+                >
+                  {item.name}
+                </Link>
+              ))}
               <AuthButton />
             </div>
           </div>

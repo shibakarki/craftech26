@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import CommunityBuilds from "./pages/CommunityBuilds";
+import LitematicaGuidePage from "./pages/LitematicaGuidePage";
 import NotFound from "./pages/NotFound";
 import BuildDetails from "./components/BuildDetails";
 
@@ -33,6 +34,7 @@ const App = () => (
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/community-builds" element={<CommunityBuilds />} />
+          <Route path="/litematica-guide" element={<LitematicaGuidePage />} />
           <Route path="/build/:id" element={<BuildDetails />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
