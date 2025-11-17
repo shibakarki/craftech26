@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ArrowLeft, Download, Play, Heart, Share2, Eye, Calendar, User } from 'lucide-react';
+import { ArrowLeft, Download, Play, Heart, Share2, Eye, Calendar, User, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
 import { toast } from '@/hooks/use-toast';
@@ -19,8 +19,10 @@ const BuildDetails = () => {
   const navigate = useNavigate();
   const { isFavorited, toggleFavorite } = useFavorites();
   const [build, setBuild] = useState<Build | null>(null);
+  const [galleryImages, setGalleryImages] = useState<Array<{ id: string; image_url: string; display_order: number }>>([]);
   const [loading, setLoading] = useState(true);
   const [showVideoDialog, setShowVideoDialog] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -40,6 +42,16 @@ const BuildDetails = () => {
 
       if (error) throw error;
       setBuild(data);
+
+      // Fetch gallery images
+      const { data: imagesData, error: imagesError } = await supabase
+        .from('build_images')
+        .select('*')
+        .eq('build_id', id)
+        .order('display_order', { ascending: true });
+
+      if (imagesError) throw imagesError;
+      if (imagesData) setGalleryImages(imagesData);
     } catch (error) {
       console.error('Error loading build:', error);
       toast({
@@ -171,6 +183,31 @@ const BuildDetails = () => {
               </Button>
             </div>
           </div>
+
+          {/* Gallery Section */}
+          {galleryImages.length > 0 && (
+            <div className="px-8 py-6 border-t">
+              <h3 className="text-lg font-semibold mb-4">Build Gallery ({galleryImages.length} images)</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                {galleryImages.map((image, index) => (
+                  <div
+                    key={image.id}
+                    className="aspect-square relative overflow-hidden rounded-lg cursor-pointer group bg-muted"
+                    onClick={() => setSelectedImageIndex(index)}
+                  >
+                    <img
+                      src={image.image_url}
+                      alt={`Gallery image ${index + 1}`}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                      <Eye className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <CardContent className="p-8">
             <div className="space-y-6">
@@ -342,6 +379,61 @@ const BuildDetails = () => {
                 allowFullScreen
                 className="rounded-lg"
               />
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Gallery Lightbox */}
+      {selectedImageIndex !== null && galleryImages[selectedImageIndex] && (
+        <Dialog open={selectedImageIndex !== null} onOpenChange={() => setSelectedImageIndex(null)}>
+          <DialogContent className="max-w-[95vw] max-h-[95vh] p-0">
+            <div className="relative w-full h-full flex items-center justify-center bg-black/95">
+              {/* Close button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-4 right-4 z-50 text-white hover:bg-white/10"
+                onClick={() => setSelectedImageIndex(null)}
+              >
+                <X className="h-6 w-6" />
+              </Button>
+
+              {/* Previous button */}
+              {selectedImageIndex > 0 && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 z-50 text-white hover:bg-white/10 h-12 w-12"
+                  onClick={() => setSelectedImageIndex(selectedImageIndex - 1)}
+                >
+                  <ChevronLeft className="h-8 w-8" />
+                </Button>
+              )}
+
+              {/* Next button */}
+              {selectedImageIndex < galleryImages.length - 1 && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-50 text-white hover:bg-white/10 h-12 w-12"
+                  onClick={() => setSelectedImageIndex(selectedImageIndex + 1)}
+                >
+                  <ChevronRight className="h-8 w-8" />
+                </Button>
+              )}
+
+              {/* Image */}
+              <img
+                src={galleryImages[selectedImageIndex].image_url}
+                alt={`Gallery image ${selectedImageIndex + 1}`}
+                className="max-w-full max-h-[90vh] object-contain"
+              />
+
+              {/* Image counter */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm">
+                {selectedImageIndex + 1} / {galleryImages.length}
+              </div>
             </div>
           </DialogContent>
         </Dialog>

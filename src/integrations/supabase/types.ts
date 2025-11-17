@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      build_images: {
+        Row: {
+          build_id: string
+          created_at: string
+          display_order: number
+          id: string
+          image_url: string
+          updated_at: string
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url: string
+          updated_at?: string
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       builds: {
         Row: {
           categories: string[] | null
