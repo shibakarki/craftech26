@@ -19,6 +19,7 @@ const AdminBuildUpload = () => {
   const [categories, setCategories] = useState('');
   const [youtubeLink, setYoutubeLink] = useState('');
   const [thumbnail, setThumbnail] = useState<File | null>(null);
+  const [galleryImages, setGalleryImages] = useState<File[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
   const [world, setWorld] = useState<File | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -36,6 +37,7 @@ const AdminBuildUpload = () => {
     setCategories('');
     setYoutubeLink('');
     setThumbnail(null);
+    setGalleryImages([]);
     setSchematic(null);
     setWorld(null);
   };
@@ -76,7 +78,7 @@ const AdminBuildUpload = () => {
       }
 
       // Create build
-      const { error } = await supabase
+      const { data: buildData, error } = await supabase
         .from('builds')
         .insert([
           {
@@ -89,9 +91,35 @@ const AdminBuildUpload = () => {
             tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
             categories: categories.split(',').map(cat => cat.trim()).filter(Boolean)
           }
-        ]);
+        ])
+        .select()
+        .single();
 
       if (error) throw error;
+
+      // Upload gallery images if any
+      if (galleryImages.length > 0 && buildData) {
+        const galleryUploads = await Promise.all(
+          galleryImages.map(async (image, index) => {
+            const imageUrl = await uploadFile({
+              bucket: 'build-thumbnails',
+              path: `gallery/${buildData.id}-${Date.now()}-${index}-${image.name}`,
+              file: image
+            });
+            return {
+              build_id: buildData.id,
+              image_url: imageUrl,
+              display_order: index
+            };
+          })
+        );
+
+        const { error: galleryError } = await supabase
+          .from('build_images')
+          .insert(galleryUploads);
+
+        if (galleryError) throw galleryError;
+      }
 
       resetForm();
       setIsOpen(false);
@@ -189,13 +217,29 @@ const AdminBuildUpload = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="thumbnail">Thumbnail Image</Label>
+            <Label htmlFor="thumbnail">Thumbnail Image (Main)</Label>
             <Input
               id="thumbnail"
               type="file"
               accept="image/*"
               onChange={(e) => setThumbnail(e.target.files?.[0] || null)}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="gallery">Gallery Images (Multiple)</Label>
+            <Input
+              id="gallery"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setGalleryImages(Array.from(e.target.files || []))}
+            />
+            {galleryImages.length > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {galleryImages.length} image(s) selected
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
