@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Play, Download, Users } from "lucide-react";
+import heroImage from "@/assets/hero-castle.jpg";
 
 const Hero = () => {
   return (
@@ -8,7 +9,7 @@ const Hero = () => {
       <div className="absolute inset-0 bg-hero-pattern opacity-95" />
       <div 
         className="absolute inset-0 bg-cover bg-center opacity-30" 
-        style={{ backgroundImage: `url('/src/assets/hero-castle.jpg')` }}
+        style={{ backgroundImage: `url(${heroImage})` }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/20" />
       
