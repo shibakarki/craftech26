@@ -3,7 +3,9 @@ import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
-import { User } from 'lucide-react';
+import { User, X } from 'lucide-react';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface Submission {
   id: string;
@@ -20,6 +22,7 @@ interface Submission {
 const CommunityBuilds = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAllSubmissions();
@@ -84,12 +87,20 @@ const CommunityBuilds = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {submissions.map((submission) => (
               <Card key={submission.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="aspect-video relative overflow-hidden bg-muted">
+                <div 
+                  className="aspect-video relative overflow-hidden bg-muted cursor-pointer group"
+                  onClick={() => setSelectedImage(submission.image_url)}
+                >
                   <img
                     src={submission.image_url}
                     alt={submission.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                    <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity font-semibold">
+                      Click to expand
+                    </span>
+                  </div>
                 </div>
                 <CardContent className="p-4">
                   <h3 className="font-bold text-lg mb-2 line-clamp-1">{submission.title}</h3>
@@ -109,6 +120,28 @@ const CommunityBuilds = () => {
           </div>
         )}
       </main>
+
+      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
+        <DialogContent className="max-w-[90vw] max-h-[90vh] p-0">
+          <div className="relative w-full h-full flex items-center justify-center bg-black/95">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-4 right-4 z-50 text-white hover:bg-white/10"
+              onClick={() => setSelectedImage(null)}
+            >
+              <X className="h-6 w-6" />
+            </Button>
+            {selectedImage && (
+              <img
+                src={selectedImage}
+                alt="Expanded view"
+                className="max-w-full max-h-[90vh] object-contain"
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>
