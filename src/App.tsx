@@ -4,16 +4,17 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import Builds from "./pages/Builds";
 import Auth from "./pages/Auth";
+import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import BuildRequests from "./pages/BuildRequests";
-import Builds from "./pages/Builds";
-import Profile from "./pages/Profile";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
 import CommunityBuilds from "./pages/CommunityBuilds";
 import LitematicaGuidePage from "./pages/LitematicaGuidePage";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
+import CustomCursor from "./components/CustomCursor";
 import BuildDetails from "./components/BuildDetails";
 
 const queryClient = new QueryClient();
@@ -21,6 +22,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <CustomCursor />
       <Toaster />
       <Sonner />
       <BrowserRouter>
