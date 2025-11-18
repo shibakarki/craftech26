@@ -55,11 +55,11 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Brand Section */}
           <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-4 group w-fit">
+            <Link to="/" className="flex items-center gap-2 mb-4 group w-fit cursor-logo">
               <img 
                 src={logo} 
                 alt="Craft & Build" 
-                className="h-10 w-10 transition-transform duration-300 group-hover:rotate-12 group-hover:drop-shadow-[0_0_8px_rgba(var(--primary),0.6)]" 
+                className="h-10 w-10 transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(59,130,246,0.8)] group-hover:brightness-110" 
               />
               <h3 className="text-2xl font-bold font-minecraft group-hover:opacity-80 transition-opacity">CRAFT & BUILD</h3>
             </Link>
