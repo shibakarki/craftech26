@@ -20,9 +20,9 @@ const CustomCursor = () => {
     };
 
     const animate = () => {
-      // Smooth easing animation
-      currentPos.x += (targetPos.x - currentPos.x) * 0.15;
-      currentPos.y += (targetPos.y - currentPos.y) * 0.15;
+      // Smooth easing animation - higher value = faster follow
+      currentPos.x += (targetPos.x - currentPos.x) * 0.35;
+      currentPos.y += (targetPos.y - currentPos.y) * 0.35;
 
       setPosition({
         x: currentPos.x,
