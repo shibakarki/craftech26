@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
+import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -19,8 +20,9 @@ const Navigation = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link to="/" className="text-xl font-bold font-minecraft text-primary hover:text-primary/80 transition-colors">
-              CRAFT & BUILD
+            <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <img src={logo} alt="Craft & Build" className="h-10 w-10" />
+              <span className="text-xl font-bold font-minecraft text-primary">CRAFT & BUILD</span>
             </Link>
           </div>
 
