@@ -20,9 +20,15 @@ const Navigation = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-              <img src={logo} alt="Craft & Build" className="h-10 w-10" />
-              <span className="text-xl font-bold font-minecraft text-primary">CRAFT & BUILD</span>
+            <Link to="/" className="flex items-center gap-2 md:gap-3 group">
+              <img 
+                src={logo} 
+                alt="Craft & Build" 
+                className="h-12 w-12 md:h-10 md:w-10 transition-transform duration-300 group-hover:rotate-12 group-hover:drop-shadow-[0_0_8px_rgba(var(--primary),0.6)]" 
+              />
+              <span className="text-lg md:text-xl font-bold font-minecraft text-primary group-hover:text-primary/80 transition-colors">
+                CRAFT & BUILD
+              </span>
             </Link>
           </div>
 

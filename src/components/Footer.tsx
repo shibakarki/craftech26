@@ -3,6 +3,7 @@ import { Youtube, Twitter, MessageCircle, Github } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AdminBuildUpload from './AdminBuildUpload';
 import { useAdmin } from '@/hooks/useAdmin';
+import logo from "@/assets/logo.png";
 
 const Footer = () => {
   const { isAdmin } = useAdmin();
@@ -54,7 +55,14 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Brand Section */}
           <div className="lg:col-span-1">
-            <h3 className="text-2xl font-bold font-minecraft mb-4">CRAFT & BUILD</h3>
+            <Link to="/" className="flex items-center gap-2 mb-4 group w-fit">
+              <img 
+                src={logo} 
+                alt="Craft & Build" 
+                className="h-10 w-10 transition-transform duration-300 group-hover:rotate-12 group-hover:drop-shadow-[0_0_8px_rgba(var(--primary),0.6)]" 
+              />
+              <h3 className="text-2xl font-bold font-minecraft group-hover:opacity-80 transition-opacity">CRAFT & BUILD</h3>
+            </Link>
             <p className="text-primary-foreground/80 mb-6 leading-relaxed">
               Your ultimate destination for Minecraft builds, tutorials, and community creations. 
               Building amazing worlds, one block at a time.
