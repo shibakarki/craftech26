@@ -5,7 +5,7 @@ const Terms = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
-      <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+      <main className="flex-1 container mx-auto px-4 py-8 pt-24 max-w-4xl">
         <div className="prose prose-lg max-w-none">
           <h1 className="text-4xl font-bold font-minecraft mb-8">Terms of Service</h1>
           <p className="text-muted-foreground mb-8">Last updated: December 2024</p>
