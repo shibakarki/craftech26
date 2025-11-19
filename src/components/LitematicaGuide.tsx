@@ -74,87 +74,16 @@ const LitematicaGuide = () => {
           ))}
         </div>
 
-        {/* Detailed Guide Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <h3 className="text-2xl font-bold text-primary mb-6 font-minecraft">
-              What is Litematica?
-            </h3>
-            <div className="space-y-4 text-muted-foreground">
-              <p>
-                Litematica is a powerful Minecraft mod that allows you to create, save, and load 
-                schematic files. It provides a holographic overlay in your world that shows you 
-                exactly where to place each block.
-              </p>
-              <p>
-                With Litematica, you can build complex structures with precision and speed. 
-                It's especially useful for recreating builds from tutorials or sharing your 
-                own creations with the community.
-              </p>
-              <div className="bg-accent/10 rounded-block p-4 border-l-4 border-accent">
-                <p className="text-accent-foreground font-medium">
-                  💡 Pro Tip: Use the Easy Place mode to automatically place blocks 
-                  when you right-click with the correct item in hand!
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-card rounded-lg p-6 block-shadow">
-            <h4 className="text-xl font-bold text-primary mb-4 font-minecraft">
-              Quick Setup
-            </h4>
-            <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                  1
-                </div>
-                <div>
-                  <p className="font-medium">Install Fabric or Forge</p>
-                  <p className="text-sm text-muted-foreground">Required mod loader for your Minecraft version</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                  2
-                </div>
-                <div>
-                  <p className="font-medium">Download MaLiLib + Litematica</p>
-                  <p className="text-sm text-muted-foreground">MaLiLib is required as a dependency</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                  3
-                </div>
-                <div>
-                  <p className="font-medium">Configure Hotkeys</p>
-                  <p className="text-sm text-muted-foreground">Set up convenient keys for tool menu and operations</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
+        {/* Action Button */}
         <div className="text-center mt-12">
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              size="lg" 
-              className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block font-bold px-8"
-            >
-              <Book className="mr-2 h-5 w-5" />
-              Full Tutorial
-            </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-block font-bold px-8"
-            >
-              <ExternalLink className="mr-2 h-5 w-5" />
-              Download Litematica
-            </Button>
-          </div>
+          <Button 
+            size="lg" 
+            className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block font-bold px-8"
+            onClick={() => window.location.href = '/litematica-guide'}
+          >
+            <Book className="mr-2 h-5 w-5" />
+            Detailed Litematica Guide
+          </Button>
         </div>
       </div>
     </section>
