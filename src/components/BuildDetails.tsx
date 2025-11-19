@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
 import { toast } from '@/hooks/use-toast';
 import CommentSystem from './CommentSystem';
+import Navigation from './Navigation';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -85,7 +86,8 @@ const BuildDetails = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8 pt-24">
           <div className="text-center py-16">
             <div className="text-muted-foreground">Loading build details...</div>
           </div>
@@ -97,7 +99,8 @@ const BuildDetails = () => {
   if (!build) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8 pt-24">
           <Card>
             <CardContent className="p-16 text-center">
               <h2 className="text-2xl font-bold mb-4">Build Not Found</h2>
@@ -117,7 +120,8 @@ const BuildDetails = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
+      <Navigation />
+      <div className="container mx-auto px-4 py-8 pt-24">
         {/* Back Button */}
         <Button
           variant="ghost"
