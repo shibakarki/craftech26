@@ -8,8 +8,20 @@ interface Position {
 const CustomCursor = () => {
   const [position, setPosition] = useState<Position>({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
+    // Check if device is mobile/touch device
+    const checkMobile = () => {
+      setIsMobile('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    };
+    checkMobile();
+  }, []);
+
+  useEffect(() => {
+    // Don't run cursor animation on mobile
+    if (isMobile) return;
+
     let animationFrame: number;
     const currentPos = { x: 0, y: 0 };
     const targetPos = { x: 0, y: 0 };
@@ -57,7 +69,10 @@ const CustomCursor = () => {
       document.removeEventListener('mouseleave', handleMouseLeave, true);
       cancelAnimationFrame(animationFrame);
     };
-  }, []);
+  }, [isHovering, isMobile]);
+
+  // Don't render on mobile devices
+  if (isMobile) return null;
 
   return (
     <div
