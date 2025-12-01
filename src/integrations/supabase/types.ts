@@ -118,6 +118,41 @@ export type Database = {
           },
         ]
       }
+      community_submission_images: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          image_url: string
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url: string
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url?: string
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_submission_images_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_submissions: {
         Row: {
           created_at: string
