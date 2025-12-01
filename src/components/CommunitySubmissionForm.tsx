@@ -82,7 +82,7 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
       const screenshotUrls = await uploadScreenshots(screenshots);
       
       // Create submission
-      const { error } = await supabase
+      const { data: submissionData, error: submissionError } = await supabase
         .from('community_submissions')
         .insert([
           {
@@ -92,9 +92,24 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
             image_url: screenshotUrls[0], // Primary screenshot
             status: 'pending'
           }
-        ]);
+        ])
+        .select()
+        .single();
 
-      if (error) throw error;
+      if (submissionError) throw submissionError;
+
+      // Insert all images into community_submission_images table
+      const imageRecords = screenshotUrls.map((url, index) => ({
+        submission_id: submissionData.id,
+        image_url: url,
+        display_order: index
+      }));
+
+      const { error: imagesError } = await supabase
+        .from('community_submission_images')
+        .insert(imageRecords);
+
+      if (imagesError) throw imagesError;
 
       setTitle('');
       setDescription('');
