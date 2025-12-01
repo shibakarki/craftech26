@@ -34,8 +34,7 @@ const CommunitySubmissions = () => {
         .from('community_submissions')
         .select('*')
         .eq('status', 'approved')
-        .order('created_at', { ascending: false })
-        .limit(6);
+        .order('created_at', { ascending: false });
 
       if (submissionsError) throw submissionsError;
 
@@ -133,16 +132,8 @@ const CommunitySubmissions = () => {
       </div>
 
       <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
-        <DialogContent className="max-w-[90vw] max-h-[90vh] p-0">
-          <div className="relative w-full h-full flex items-center justify-center bg-black/95">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-4 right-4 z-50 text-white hover:bg-white/10"
-              onClick={() => setSelectedImage(null)}
-            >
-              <X className="h-6 w-6" />
-            </Button>
+        <DialogContent className="max-w-[90vw] max-h-[90vh] p-0 border-0">
+          <div className="relative w-full h-full flex items-center justify-center bg-black/95 rounded-lg">
             {selectedImage && (
               <img
                 src={selectedImage}

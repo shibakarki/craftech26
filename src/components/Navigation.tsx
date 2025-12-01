@@ -24,7 +24,7 @@ const Navigation = () => {
               <img 
                 src={logo} 
                 alt="Craft & Build" 
-                className="h-12 w-12 md:h-10 md:w-10 transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(59,130,246,0.8)] group-hover:brightness-110" 
+                className="h-12 w-12 md:h-10 md:w-10 rounded-full transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(59,130,246,0.8)] group-hover:brightness-110" 
               />
               <span className="text-lg md:text-xl font-bold font-minecraft text-primary group-hover:text-primary/80 transition-colors">
                 CRAFT & BUILD
