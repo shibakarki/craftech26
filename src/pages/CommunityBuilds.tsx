@@ -22,7 +22,7 @@ interface Submission {
 const CommunityBuilds = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   useEffect(() => {
     fetchAllSubmissions();
@@ -85,11 +85,11 @@ const CommunityBuilds = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {submissions.map((submission) => (
+            {submissions.map((submission, index) => (
               <Card key={submission.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                 <div 
                   className="aspect-video relative overflow-hidden bg-muted cursor-pointer group"
-                  onClick={() => setSelectedImage(submission.image_url)}
+                  onClick={() => setSelectedImageIndex(index)}
                 >
                   <img
                     src={submission.image_url}
@@ -121,15 +121,56 @@ const CommunityBuilds = () => {
         )}
       </main>
 
-      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
-        <DialogContent className="max-w-[90vw] max-h-[90vh] p-0 border-0">
+      <Dialog open={selectedImageIndex !== null} onOpenChange={() => setSelectedImageIndex(null)}>
+        <DialogContent className="max-w-[90vw] max-h-[90vh] p-0 border-0 [&>button]:text-white [&>button]:hover:text-white [&>button]:hover:bg-white/20">
           <div className="relative w-full h-full flex items-center justify-center bg-black/95 rounded-lg">
-            {selectedImage && (
-              <img
-                src={selectedImage}
-                alt="Expanded view"
-                className="max-w-full max-h-[90vh] object-contain"
-              />
+            {selectedImageIndex !== null && submissions[selectedImageIndex] && (
+              <>
+                <img
+                  src={submissions[selectedImageIndex].image_url}
+                  alt={submissions[selectedImageIndex].title}
+                  className="max-w-full max-h-[90vh] object-contain"
+                />
+                
+                {/* Navigation Buttons */}
+                {submissions.length > 1 && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 h-12 w-12 rounded-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedImageIndex((selectedImageIndex - 1 + submissions.length) % submissions.length);
+                      }}
+                      disabled={submissions.length <= 1}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                      </svg>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 h-12 w-12 rounded-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedImageIndex((selectedImageIndex + 1) % submissions.length);
+                      }}
+                      disabled={submissions.length <= 1}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m9 18 6-6-6-6"/>
+                      </svg>
+                    </Button>
+                  </>
+                )}
+                
+                {/* Image Counter */}
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
+                  {selectedImageIndex + 1} / {submissions.length}
+                </div>
+              </>
             )}
           </div>
         </DialogContent>
