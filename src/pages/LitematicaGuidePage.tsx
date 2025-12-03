@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Book, Download, Play, ExternalLink, CheckCircle2, AlertCircle, Keyboard, Settings, Wrench, Video, FileText, Lightbulb, Zap, MousePointer } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AdBanner } from '@/components/ads';
 
 const LitematicaGuidePage = () => {
   const steps = [
@@ -174,6 +175,11 @@ const LitematicaGuidePage = () => {
             Learn how to use Litematica to easily build any of our schematics in your own world. 
             Perfect for both beginners and experienced builders.
           </p>
+        </div>
+
+        {/* Top Banner Ad */}
+        <div className="mb-12 rounded-lg overflow-hidden bg-muted/30 p-2">
+          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
         </div>
 
         {/* Requirements Section */}
@@ -540,6 +546,11 @@ const LitematicaGuidePage = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Mid-page Ad */}
+        <div className="mb-16 rounded-lg overflow-hidden bg-muted/30 p-2">
+          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
+        </div>
 
         {/* Advanced Tips */}
         <div className="mb-16">

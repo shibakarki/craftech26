@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Search } from 'lucide-react';
+import { AdBanner, AdInFeed } from '@/components/ads';
 
 interface Build {
   id: string;
@@ -125,6 +126,11 @@ const Builds = () => {
           </div>
         </div>
 
+        {/* Top Banner Ad */}
+        <div className="mb-8 rounded-lg overflow-hidden bg-muted/30 p-2">
+          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
+        </div>
+
         {loading ? (
           <div className="text-center py-12">
             <div className="text-muted-foreground">Loading builds...</div>
@@ -135,12 +141,20 @@ const Builds = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredBuilds.map((build) => (
-              <BuildCard 
-                key={build.id} 
-                build={build}
-                onOpenComments={handleOpenComments}
-              />
+            {filteredBuilds.map((build, index) => (
+              <>
+                <BuildCard 
+                  key={build.id} 
+                  build={build}
+                  onOpenComments={handleOpenComments}
+                />
+                {/* Insert in-feed ad after every 6 builds */}
+                {(index + 1) % 6 === 0 && index !== filteredBuilds.length - 1 && (
+                  <div key={`ad-${index}`} className="col-span-1 md:col-span-2 lg:col-span-3 bg-muted/20 rounded-lg p-3">
+                    <AdInFeed adSlot="YOUR_INFEED_SLOT" className="rounded-lg" />
+                  </div>
+                )}
+              </>
             ))}
           </div>
         )}

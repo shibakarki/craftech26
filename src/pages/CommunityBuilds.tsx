@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { User } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import ImageViewer from '@/components/SubmissionImageViewer';
+import { AdBanner, AdInFeed } from '@/components/ads';
 
 interface SubmissionImage {
   id: string;
@@ -105,6 +106,11 @@ const CommunityBuilds = () => {
           </p>
         </div>
 
+        {/* Top Banner Ad */}
+        <div className="mb-8 rounded-lg overflow-hidden bg-muted/30 p-2">
+          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
+        </div>
+
         {loading ? (
           <div className="text-center py-20">
             <p className="text-muted-foreground">Loading builds...</p>
@@ -122,41 +128,49 @@ const CommunityBuilds = () => {
               const imageCount = submission.images?.length || 1;
               
               return (
-                <Card key={submission.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                  <div 
-                    className="aspect-video relative overflow-hidden bg-muted cursor-pointer group"
-                    onClick={() => setSelectedImageIndex(index)}
-                  >
-                    <img
-                      src={displayImage}
-                      alt={submission.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity font-semibold">
-                        Click to expand
-                      </span>
-                    </div>
-                    {imageCount > 1 && (
-                      <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-semibold">
-                        {imageCount} images
+                <>
+                  <Card key={submission.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                    <div 
+                      className="aspect-video relative overflow-hidden bg-muted cursor-pointer group"
+                      onClick={() => setSelectedImageIndex(index)}
+                    >
+                      <img
+                        src={displayImage}
+                        alt={submission.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                        <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity font-semibold">
+                          Click to expand
+                        </span>
                       </div>
-                    )}
-                  </div>
-                <CardContent className="p-4">
-                  <h3 className="font-bold text-lg mb-2 line-clamp-1">{submission.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                    {submission.description}
-                  </p>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <User className="h-3 w-3" />
-                    <span>by {submission.profiles?.username || 'Anonymous'}</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-2">
-                    {new Date(submission.created_at).toLocaleDateString()}
-                  </div>
-                </CardContent>
-              </Card>
+                      {imageCount > 1 && (
+                        <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-semibold">
+                          {imageCount} images
+                        </div>
+                      )}
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-bold text-lg mb-2 line-clamp-1">{submission.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                        {submission.description}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <User className="h-3 w-3" />
+                        <span>by {submission.profiles?.username || 'Anonymous'}</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-2">
+                        {new Date(submission.created_at).toLocaleDateString()}
+                      </div>
+                    </CardContent>
+                  </Card>
+                  {/* Insert in-feed ad after every 8 submissions */}
+                  {(index + 1) % 8 === 0 && index !== submissions.length - 1 && (
+                    <div key={`ad-${index}`} className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4 bg-muted/20 rounded-lg p-3">
+                      <AdInFeed adSlot="YOUR_INFEED_SLOT" className="rounded-lg" />
+                    </div>
+                  )}
+                </>
               );
             })}
           </div>
