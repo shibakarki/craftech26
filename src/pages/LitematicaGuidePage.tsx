@@ -178,9 +178,7 @@ const LitematicaGuidePage = () => {
         </div>
 
         {/* Top Banner Ad */}
-        <div className="mb-12 rounded-lg overflow-hidden bg-muted/30 p-2">
-          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
-        </div>
+        <AdBanner adSlot="YOUR_BANNER_SLOT" className="mb-12" />
 
         {/* Requirements Section */}
         <Card className="mb-12 block-shadow border-0">
@@ -548,9 +546,7 @@ const LitematicaGuidePage = () => {
         </Card>
 
         {/* Mid-page Ad */}
-        <div className="mb-16 rounded-lg overflow-hidden bg-muted/30 p-2">
-          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
-        </div>
+        <AdBanner adSlot="YOUR_BANNER_SLOT" className="mb-16" />
 
         {/* Advanced Tips */}
         <div className="mb-16">
