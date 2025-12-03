@@ -127,9 +127,7 @@ const Builds = () => {
         </div>
 
         {/* Top Banner Ad */}
-        <div className="mb-8 rounded-lg overflow-hidden bg-muted/30 p-2">
-          <AdBanner adSlot="YOUR_BANNER_SLOT" className="rounded-lg" />
-        </div>
+        <AdBanner adSlot="YOUR_BANNER_SLOT" />
 
         {loading ? (
           <div className="text-center py-12">
@@ -150,8 +148,8 @@ const Builds = () => {
                 />
                 {/* Insert in-feed ad after every 6 builds */}
                 {(index + 1) % 6 === 0 && index !== filteredBuilds.length - 1 && (
-                  <div key={`ad-${index}`} className="col-span-1 md:col-span-2 lg:col-span-3 bg-muted/20 rounded-lg p-3">
-                    <AdInFeed adSlot="YOUR_INFEED_SLOT" className="rounded-lg" />
+                  <div key={`ad-${index}`} className="col-span-1 md:col-span-2 lg:col-span-3">
+                    <AdInFeed adSlot="YOUR_INFEED_SLOT" />
                   </div>
                 )}
               </>
