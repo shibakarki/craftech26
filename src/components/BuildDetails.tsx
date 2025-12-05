@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ArrowLeft, Download, Play, Heart, Share2, Eye, Calendar, User, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X, ThumbsUp, ThumbsDown, MoreHorizontal } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
 import { toast } from '@/hooks/use-toast';
 import CommentSystem from './CommentSystem';
 import Navigation from './Navigation';
+import { AdSidebar } from './ads';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -20,10 +20,12 @@ const BuildDetails = () => {
   const navigate = useNavigate();
   const { isFavorited, toggleFavorite } = useFavorites();
   const [build, setBuild] = useState<Build | null>(null);
+  const [relatedBuilds, setRelatedBuilds] = useState<Build[]>([]);
   const [galleryImages, setGalleryImages] = useState<Array<{ id: string; image_url: string; display_order: number }>>([]);
   const [loading, setLoading] = useState(true);
   const [showVideoDialog, setShowVideoDialog] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -53,6 +55,15 @@ const BuildDetails = () => {
 
       if (imagesError) throw imagesError;
       if (imagesData) setGalleryImages(imagesData);
+
+      // Fetch related builds (excluding current)
+      const { data: relatedData } = await supabase
+        .from('builds')
+        .select('*')
+        .neq('id', id)
+        .limit(8);
+      
+      if (relatedData) setRelatedBuilds(relatedData);
     } catch (error) {
       console.error('Error loading build:', error);
       toast({
@@ -65,7 +76,7 @@ const BuildDetails = () => {
     }
   };
 
-  const handleDownload = (url: string, filename: string) => {
+  const handleDownload = (url: string) => {
     if (!url) return;
     window.open(url, '_blank');
   };
@@ -80,7 +91,12 @@ const BuildDetails = () => {
 
   const getYoutubeEmbedUrl = (url: string) => {
     const videoId = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/)?.[1];
-    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : null;
+  };
+
+  const getYoutubeThumbnail = (url: string) => {
+    const videoId = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/)?.[1];
+    return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
   };
 
   if (loading) {
@@ -100,275 +116,279 @@ const BuildDetails = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <div className="container mx-auto px-4 py-8 pt-24">
-          <Card>
-            <CardContent className="p-16 text-center">
-              <h2 className="text-2xl font-bold mb-4">Build Not Found</h2>
-              <p className="text-muted-foreground mb-6">
-                The build you're looking for doesn't exist or has been removed.
-              </p>
-              <Button onClick={() => navigate('/')}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Button>
-            </CardContent>
-          </Card>
+        <div className="container mx-auto px-4 py-8 pt-24 text-center">
+          <h2 className="text-2xl font-bold mb-4">Build Not Found</h2>
+          <p className="text-muted-foreground mb-6">
+            The build you're looking for doesn't exist or has been removed.
+          </p>
+          <Button onClick={() => navigate('/')}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Home
+          </Button>
         </div>
       </div>
     );
   }
 
+  const displayImage = build.youtube_link ? getYoutubeThumbnail(build.youtube_link) || build.thumbnail_url : build.thumbnail_url;
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <div className="container mx-auto px-4 py-8 pt-24">
-        {/* Back Button */}
-        <Button
-          variant="ghost"
-          onClick={() => navigate('/builds')}
-          className="mb-6"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Builds
-        </Button>
+      
+      <main className="pt-20 pb-8">
+        <div className="max-w-[1800px] mx-auto px-4 lg:px-6">
+          {/* Back Button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/builds')}
+            className="mb-4"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
 
-        {/* Build Header */}
-        <Card className="mb-8 block-shadow border-0">
-          <div className="relative bg-muted">
-            {build.thumbnail_url ? (
+          <div className="flex flex-col xl:flex-row gap-6">
+            {/* Main Content - Left Side */}
+            <div className="flex-1 min-w-0">
+              {/* Video/Image Player */}
               <div 
-                className="relative h-96 flex items-center justify-center group cursor-pointer"
+                className="relative w-full aspect-video bg-black rounded-xl overflow-hidden cursor-pointer group"
                 onClick={() => build.youtube_link && setShowVideoDialog(true)}
               >
-                <img
-                  src={build.thumbnail_url}
-                  alt={build.title}
-                  className="w-full h-96 object-contain"
-                />
-                
-                {/* Play Button Overlay - only show if youtube link exists */}
-                {build.youtube_link && (
+                {displayImage ? (
                   <>
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <div className="w-20 h-20 rounded-full bg-primary/90 backdrop-blur-sm flex items-center justify-center border-4 border-primary-foreground/20 group-hover:scale-110 transition-transform duration-300">
-                        <Play className="w-10 h-10 text-primary-foreground fill-primary-foreground ml-1" />
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="w-full h-96 bg-muted flex items-center justify-center">
-                <div className="text-muted-foreground text-center">
-                  <div className="text-6xl mb-4">🏗️</div>
-                  <div>No image available</div>
-                </div>
-              </div>
-            )}
-            
-            {/* Action Buttons Overlay */}
-            <div className="absolute top-4 right-4 flex gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                className="bg-background/90 backdrop-blur-sm hover:bg-background border-2"
-                onClick={() => toggleFavorite(build.id)}
-              >
-                <Heart className={`h-4 w-4 ${isFavorited(build.id) ? 'fill-red-500 text-red-500' : ''}`} />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="bg-background/90 backdrop-blur-sm hover:bg-background border-2"
-                onClick={handleShare}
-              >
-                <Share2 className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Gallery Section */}
-          {galleryImages.length > 0 && (
-            <div className="px-8 py-6 border-t">
-              <h3 className="text-lg font-semibold mb-4">Build Gallery ({galleryImages.length} images)</h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                {galleryImages.map((image, index) => (
-                  <div
-                    key={image.id}
-                    className="aspect-square relative overflow-hidden rounded-lg cursor-pointer group bg-muted"
-                    onClick={() => setSelectedImageIndex(index)}
-                  >
                     <img
-                      src={image.image_url}
-                      alt={`Gallery image ${index + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      src={displayImage}
+                      alt={build.title}
+                      className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <Eye className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {build.youtube_link && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors">
+                        <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/90 flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <Play className="w-8 h-8 md:w-10 md:h-10 text-primary-foreground fill-primary-foreground ml-1" />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-muted">
+                    <div className="text-muted-foreground text-center">
+                      <div className="text-6xl mb-4">🏗️</div>
+                      <div>No image available</div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <CardContent className="p-8">
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-4xl font-bold font-minecraft mb-4">{build.title}</h1>
-                
-                {build.description && (
-                  <p className="text-lg text-muted-foreground leading-relaxed whitespace-pre-line">
-                    {build.description}
-                  </p>
                 )}
               </div>
 
-              {/* Categories and Tags */}
-              {(build.categories?.length || build.tags?.length) && (
-                <div className="space-y-3">
-                  {build.categories && build.categories.length > 0 && (
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-medium text-muted-foreground">Categories</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {build.categories.map((category, index) => (
-                          <Badge key={index} variant="secondary">
-                            {category}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  
-                  {build.tags && build.tags.length > 0 && (
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-medium text-muted-foreground">Tags</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {build.tags.map((tag, index) => (
-                          <Badge key={index} variant="outline">
-                            #{tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <Separator />
-
-              {/* Build Info */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-muted-foreground" />
-                  <div>
-                    <div className="text-sm text-muted-foreground">Created</div>
-                    <div className="font-medium">
-                      {new Date(build.created_at).toLocaleDateString()}
-                    </div>
+              {/* Title & Actions Bar */}
+              <div className="mt-3">
+                <h1 className="text-xl md:text-2xl font-bold font-minecraft leading-tight">
+                  {build.title}
+                </h1>
+                
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-3">
+                  {/* Meta Info */}
+                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      {new Date(build.created_at).toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric' 
+                      })}
+                    </span>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-3">
-                  <User className="w-5 h-5 text-muted-foreground" />
-                  <div>
-                    <div className="text-sm text-muted-foreground">Builder</div>
-                    <div className="font-medium">
-                      Anonymous
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Eye className="w-5 h-5 text-muted-foreground" />
-                  <div>
-                    <div className="text-sm text-muted-foreground">Views</div>
-                    <div className="font-medium">Coming Soon</div>
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="rounded-full px-4"
+                      onClick={() => toggleFavorite(build.id)}
+                    >
+                      <ThumbsUp className={`w-4 h-4 mr-2 ${isFavorited(build.id) ? 'fill-current' : ''}`} />
+                      Like
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="rounded-full px-4"
+                    >
+                      <ThumbsDown className="w-4 h-4 mr-2" />
+                      Dislike
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="rounded-full px-4"
+                      onClick={handleShare}
+                    >
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Share
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      className="rounded-full"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
                   </div>
                 </div>
               </div>
 
-              <Separator />
+              {/* Description Card */}
+              <div className="mt-4 bg-muted/50 rounded-xl p-4">
+                {/* Categories and Tags */}
+                {(build.categories?.length || build.tags?.length) && (
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {build.categories?.map((category, index) => (
+                      <Badge key={`cat-${index}`} variant="secondary" className="rounded-full">
+                        {category}
+                      </Badge>
+                    ))}
+                    {build.tags?.map((tag, index) => (
+                      <Badge key={`tag-${index}`} variant="outline" className="rounded-full">
+                        #{tag}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
 
-              {/* Download Actions - Only show if build has downloadable files */}
-              {(build.schematic_file_url || build.world_file_url || build.youtube_link) && (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Download Files</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {build.schematic_file_url && (
-                      <Button
-                        className="h-auto p-4 flex-col items-start space-y-2"
-                        onClick={() => handleDownload(build.schematic_file_url!, `${build.title}.litematic`)}
+                {/* Description */}
+                {build.description && (
+                  <div>
+                    <p className={`text-sm text-foreground/90 whitespace-pre-line ${!isDescriptionExpanded ? 'line-clamp-3' : ''}`}>
+                      {build.description}
+                    </p>
+                    {build.description.length > 200 && (
+                      <button
+                        onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                        className="text-sm font-medium text-foreground mt-2 hover:underline"
                       >
-                        <div className="flex items-center gap-2 w-full">
-                          <Download className="h-5 w-5" />
-                          <span className="font-medium">Schematic File</span>
-                        </div>
-                        <span className="text-xs text-primary-foreground/80">
-                          Download .litematic file for Litematica mod
-                        </span>
-                      </Button>
+                        {isDescriptionExpanded ? 'Show less' : '...more'}
+                      </button>
                     )}
+                  </div>
+                )}
 
-                    {build.world_file_url && (
-                      <Button
-                        variant="secondary"
-                        className="h-auto p-4 flex-col items-start space-y-2"
-                        onClick={() => handleDownload(build.world_file_url!, `${build.title}_world.zip`)}
-                      >
-                        <div className="flex items-center gap-2 w-full">
-                          <Download className="h-5 w-5" />
-                          <span className="font-medium">World File</span>
-                        </div>
-                        <span className="text-xs text-secondary-foreground/80">
-                          Download complete world save
-                        </span>
-                      </Button>
-                    )}
+                {/* Download Buttons */}
+                {(build.schematic_file_url || build.world_file_url) && (
+                  <div className="mt-4 pt-4 border-t border-border/50">
+                    <h3 className="text-sm font-semibold mb-3">Downloads</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {build.schematic_file_url && (
+                        <Button
+                          size="sm"
+                          className="rounded-full"
+                          onClick={() => handleDownload(build.schematic_file_url!)}
+                        >
+                          <Download className="w-4 h-4 mr-2" />
+                          Schematic (.litematic)
+                        </Button>
+                      )}
+                      {build.world_file_url && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="rounded-full"
+                          onClick={() => handleDownload(build.world_file_url!)}
+                        >
+                          <Download className="w-4 h-4 mr-2" />
+                          World File
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
 
-                    {build.youtube_link && (
-                      <Button
-                        variant="outline"
-                        className="h-auto p-4 flex-col items-start space-y-2"
-                        onClick={() => setShowVideoDialog(true)}
+              {/* Gallery Section */}
+              {galleryImages.length > 0 && (
+                <div className="mt-4 bg-muted/50 rounded-xl p-4">
+                  <h3 className="text-sm font-semibold mb-3">Gallery ({galleryImages.length} images)</h3>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                    {galleryImages.map((image, index) => (
+                      <div
+                        key={image.id}
+                        className="aspect-video relative overflow-hidden rounded-lg cursor-pointer group bg-muted"
+                        onClick={() => setSelectedImageIndex(index)}
                       >
-                        <div className="flex items-center gap-2 w-full">
-                          <Play className="h-5 w-5" />
-                          <span className="font-medium">Video Tutorial</span>
-                        </div>
-                        <span className="text-xs text-muted-foreground">
-                          Watch step-by-step build guide
-                        </span>
-                      </Button>
-                    )}
+                        <img
+                          src={image.image_url}
+                          alt={`Gallery image ${index + 1}`}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
 
-              {/* Showcase Build Notice - Only show if no downloadable files */}
-              {!build.schematic_file_url && !build.world_file_url && !build.youtube_link && (
-                <div className="text-center py-6 bg-muted/30 rounded-lg border border-border/50">
-                  <div className="text-lg font-medium text-muted-foreground mb-2">
-                    🏗️ Community Showcase
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    This is a showcase build submitted by a community member for inspiration.
-                  </p>
-                </div>
-              )}
+              {/* Comments Section */}
+              <div className="mt-6">
+                <CommentSystem buildId={build.id} />
+              </div>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Comments Section */}
-        <CommentSystem buildId={build.id} />
-      </div>
+            {/* Sidebar - Right Side */}
+            <aside className="w-full xl:w-[400px] flex-shrink-0">
+              {/* Ad Space */}
+              <AdSidebar adSlot="YOUR_SIDEBAR_SLOT" />
+
+              {/* Related Builds */}
+              <div className="mt-4">
+                <h3 className="text-base font-semibold mb-3">More Builds</h3>
+                <div className="space-y-3">
+                  {relatedBuilds.map((relatedBuild) => (
+                    <Link
+                      key={relatedBuild.id}
+                      to={`/build/${relatedBuild.id}`}
+                      className="flex gap-3 group"
+                    >
+                      <div className="w-40 flex-shrink-0 aspect-video bg-muted rounded-lg overflow-hidden">
+                        {relatedBuild.thumbnail_url ? (
+                          <img
+                            src={relatedBuild.thumbnail_url}
+                            alt={relatedBuild.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-2xl">
+                            🏗️
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">
+                          {relatedBuild.title}
+                        </h4>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {new Date(relatedBuild.created_at).toLocaleDateString()}
+                        </p>
+                        {relatedBuild.categories?.[0] && (
+                          <span className="text-xs text-muted-foreground">
+                            {relatedBuild.categories[0]}
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </main>
 
       {/* YouTube Video Dialog */}
       {build.youtube_link && (
         <Dialog open={showVideoDialog} onOpenChange={setShowVideoDialog}>
-          <DialogContent className="max-w-4xl p-0">
+          <DialogContent className="max-w-5xl p-0 bg-black border-0">
             <div className="sr-only">
               <h2>{build.title} - Video Tutorial</h2>
             </div>
@@ -376,12 +396,11 @@ const BuildDetails = () => {
               <iframe
                 width="100%"
                 height="100%"
-                src={getYoutubeEmbedUrl(build.youtube_link) || ''}
+                src={showVideoDialog ? getYoutubeEmbedUrl(build.youtube_link) || '' : ''}
                 title={build.title}
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                className="rounded-lg"
               />
             </div>
           </DialogContent>
@@ -391,9 +410,8 @@ const BuildDetails = () => {
       {/* Gallery Lightbox */}
       {selectedImageIndex !== null && galleryImages[selectedImageIndex] && (
         <Dialog open={selectedImageIndex !== null} onOpenChange={() => setSelectedImageIndex(null)}>
-          <DialogContent className="max-w-[95vw] max-h-[95vh] p-0">
-            <div className="relative w-full h-full flex items-center justify-center bg-black/95">
-              {/* Close button */}
+          <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-0">
+            <div className="relative w-full h-full flex items-center justify-center">
               <Button
                 variant="ghost"
                 size="icon"
@@ -403,7 +421,6 @@ const BuildDetails = () => {
                 <X className="h-6 w-6" />
               </Button>
 
-              {/* Previous button */}
               {selectedImageIndex > 0 && (
                 <Button
                   variant="ghost"
@@ -415,7 +432,6 @@ const BuildDetails = () => {
                 </Button>
               )}
 
-              {/* Next button */}
               {selectedImageIndex < galleryImages.length - 1 && (
                 <Button
                   variant="ghost"
@@ -427,15 +443,13 @@ const BuildDetails = () => {
                 </Button>
               )}
 
-              {/* Image */}
               <img
                 src={galleryImages[selectedImageIndex].image_url}
                 alt={`Gallery image ${selectedImageIndex + 1}`}
                 className="max-w-full max-h-[90vh] object-contain"
               />
 
-              {/* Image counter */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-3 py-1 rounded-full text-sm">
                 {selectedImageIndex + 1} / {galleryImages.length}
               </div>
             </div>
