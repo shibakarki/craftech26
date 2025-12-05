@@ -172,4 +172,13 @@ All colors MUST be HSL. Inspired by Minecraft's earthy, blocky aesthetic.
   .cursor-logo {
     cursor: pointer;
   }
+
+  /* Hide scrollbar utility */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
