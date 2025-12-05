@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X, ThumbsUp, ThumbsDown, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
 import { toast } from '@/hooks/use-toast';
@@ -209,16 +209,8 @@ const BuildDetails = () => {
                       className="rounded-full px-4"
                       onClick={() => toggleFavorite(build.id)}
                     >
-                      <ThumbsUp className={`w-4 h-4 mr-2 ${isFavorited(build.id) ? 'fill-current' : ''}`} />
-                      Like
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="rounded-full px-4"
-                    >
-                      <ThumbsDown className="w-4 h-4 mr-2" />
-                      Dislike
+                      <Heart className={`w-4 h-4 mr-2 transition-colors ${isFavorited(build.id) ? 'fill-red-500 text-red-500' : ''}`} />
+                      {isFavorited(build.id) ? 'Favorited' : 'Favorite'}
                     </Button>
                     <Button
                       variant="secondary"
@@ -228,13 +220,6 @@ const BuildDetails = () => {
                     >
                       <Share2 className="w-4 h-4 mr-2" />
                       Share
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      className="rounded-full"
-                    >
-                      <MoreHorizontal className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
