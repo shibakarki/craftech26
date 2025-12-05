@@ -136,25 +136,25 @@ const BuildDetails = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       
-      <main className="pt-20 pb-8">
-        <div className="max-w-[1800px] mx-auto px-4 lg:px-6">
+      <main className="pt-16 sm:pt-20 pb-6 sm:pb-8">
+        <div className="max-w-[2400px] mx-auto px-3 sm:px-4 lg:px-6 2xl:px-8">
           {/* Back Button */}
           <Button
             variant="ghost"
             size="sm"
             onClick={() => navigate('/builds')}
-            className="mb-4"
+            className="mb-3 sm:mb-4"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back
           </Button>
 
-          <div className="flex flex-col xl:flex-row gap-6">
+          <div className="flex flex-col xl:flex-row gap-4 sm:gap-6 2xl:gap-8">
             {/* Main Content - Left Side */}
             <div className="flex-1 min-w-0">
               {/* Video/Image Player */}
               <div 
-                className="relative w-full aspect-video bg-black rounded-xl overflow-hidden cursor-pointer group"
+                className="relative w-full aspect-video bg-black rounded-lg sm:rounded-xl overflow-hidden cursor-pointer group"
                 onClick={() => build.youtube_link && setShowVideoDialog(true)}
               >
                 {displayImage ? (
@@ -166,8 +166,8 @@ const BuildDetails = () => {
                     />
                     {build.youtube_link && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors">
-                        <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/90 flex items-center justify-center group-hover:scale-110 transition-transform">
-                          <Play className="w-8 h-8 md:w-10 md:h-10 text-primary-foreground fill-primary-foreground ml-1" />
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full bg-primary/90 flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <Play className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-primary-foreground fill-primary-foreground ml-0.5 sm:ml-1" />
                         </div>
                       </div>
                     )}
@@ -175,24 +175,24 @@ const BuildDetails = () => {
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-muted">
                     <div className="text-muted-foreground text-center">
-                      <div className="text-6xl mb-4">🏗️</div>
-                      <div>No image available</div>
+                      <div className="text-4xl sm:text-6xl mb-2 sm:mb-4">🏗️</div>
+                      <div className="text-sm sm:text-base">No image available</div>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Title & Actions Bar */}
-              <div className="mt-3">
-                <h1 className="text-xl md:text-2xl font-bold font-minecraft leading-tight">
+              <div className="mt-2 sm:mt-3">
+                <h1 className="text-lg sm:text-xl md:text-2xl 2xl:text-3xl font-bold font-minecraft leading-tight">
                   {build.title}
                 </h1>
                 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mt-2 sm:mt-3">
                   {/* Meta Info */}
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
+                      <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       {new Date(build.created_at).toLocaleDateString('en-US', { 
                         year: 'numeric', 
                         month: 'short', 
@@ -202,57 +202,65 @@ const BuildDetails = () => {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
                     <Button
                       variant="secondary"
                       size="sm"
-                      className="rounded-full px-4"
+                      className="rounded-full px-3 sm:px-4 text-xs sm:text-sm h-8 sm:h-9"
                       onClick={() => toggleFavorite(build.id)}
                     >
-                      <Heart className={`w-4 h-4 mr-2 transition-colors ${isFavorited(build.id) ? 'fill-red-500 text-red-500' : ''}`} />
-                      {isFavorited(build.id) ? 'Favorited' : 'Favorite'}
+                      <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 xs:mr-1.5 sm:mr-2 transition-colors ${isFavorited(build.id) ? 'fill-red-500 text-red-500' : ''}`} />
+                      <span className="hidden xs:inline">{isFavorited(build.id) ? 'Favorited' : 'Favorite'}</span>
                     </Button>
                     <Button
                       variant="secondary"
                       size="sm"
-                      className="rounded-full px-4"
+                      className="rounded-full px-3 sm:px-4 text-xs sm:text-sm h-8 sm:h-9"
                       onClick={handleShare}
                     >
-                      <Share2 className="w-4 h-4 mr-2" />
-                      Share
+                      <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 xs:mr-1.5 sm:mr-2" />
+                      <span className="hidden xs:inline">Share</span>
                     </Button>
                   </div>
                 </div>
               </div>
 
               {/* Description Card */}
-              <div className="mt-4 bg-muted/50 rounded-xl p-4">
-                {/* Categories and Tags */}
-                {(build.categories?.length || build.tags?.length) && (
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {build.categories?.map((category, index) => (
-                      <Badge key={`cat-${index}`} variant="secondary" className="rounded-full">
+              <div className="mt-3 sm:mt-4 bg-muted/50 rounded-lg sm:rounded-xl p-3 sm:p-4">
+                {/* Categories */}
+                {build.categories?.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-2">
+                    {build.categories.map((category, index) => (
+                      <Badge key={`cat-${index}`} variant="secondary" className="rounded-full text-xs">
                         {category}
                       </Badge>
                     ))}
-                    {build.tags?.map((tag, index) => (
-                      <Badge key={`tag-${index}`} variant="outline" className="rounded-full">
-                        #{tag}
-                      </Badge>
-                    ))}
+                  </div>
+                )}
+
+                {/* Tags - Single Line with Overflow */}
+                {build.tags?.length > 0 && (
+                  <div className="flex gap-1.5 sm:gap-2 mb-3 overflow-hidden">
+                    <div className="flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-1">
+                      {build.tags.map((tag, index) => (
+                        <Badge key={`tag-${index}`} variant="outline" className="rounded-full text-xs flex-shrink-0">
+                          #{tag}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
                 )}
 
                 {/* Description */}
                 {build.description && (
                   <div>
-                    <p className={`text-sm text-foreground/90 whitespace-pre-line ${!isDescriptionExpanded ? 'line-clamp-3' : ''}`}>
+                    <p className={`text-xs sm:text-sm text-foreground/90 whitespace-pre-line ${!isDescriptionExpanded ? 'line-clamp-3' : ''}`}>
                       {build.description}
                     </p>
                     {build.description.length > 200 && (
                       <button
                         onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                        className="text-sm font-medium text-foreground mt-2 hover:underline"
+                        className="text-xs sm:text-sm font-medium text-foreground mt-2 hover:underline"
                       >
                         {isDescriptionExpanded ? 'Show less' : '...more'}
                       </button>
@@ -262,16 +270,16 @@ const BuildDetails = () => {
 
                 {/* Download Buttons */}
                 {(build.schematic_file_url || build.world_file_url) && (
-                  <div className="mt-4 pt-4 border-t border-border/50">
-                    <h3 className="text-sm font-semibold mb-3">Downloads</h3>
-                    <div className="flex flex-wrap gap-2">
+                  <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/50">
+                    <h3 className="text-xs sm:text-sm font-semibold mb-2 sm:mb-3">Downloads</h3>
+                    <div className="flex flex-col xs:flex-row flex-wrap gap-2">
                       {build.schematic_file_url && (
                         <Button
                           size="sm"
-                          className="rounded-full"
+                          className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
                           onClick={() => handleDownload(build.schematic_file_url!)}
                         >
-                          <Download className="w-4 h-4 mr-2" />
+                          <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
                           Schematic (.litematic)
                         </Button>
                       )}
@@ -279,10 +287,10 @@ const BuildDetails = () => {
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="rounded-full"
+                          className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
                           onClick={() => handleDownload(build.world_file_url!)}
                         >
-                          <Download className="w-4 h-4 mr-2" />
+                          <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
                           World File
                         </Button>
                       )}
@@ -293,13 +301,13 @@ const BuildDetails = () => {
 
               {/* Gallery Section */}
               {galleryImages.length > 0 && (
-                <div className="mt-4 bg-muted/50 rounded-xl p-4">
-                  <h3 className="text-sm font-semibold mb-3">Gallery ({galleryImages.length} images)</h3>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                <div className="mt-3 sm:mt-4 bg-muted/50 rounded-lg sm:rounded-xl p-3 sm:p-4">
+                  <h3 className="text-xs sm:text-sm font-semibold mb-2 sm:mb-3">Gallery ({galleryImages.length} images)</h3>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-4 2xl:grid-cols-6 gap-1.5 sm:gap-2">
                     {galleryImages.map((image, index) => (
                       <div
                         key={image.id}
-                        className="aspect-video relative overflow-hidden rounded-lg cursor-pointer group bg-muted"
+                        className="aspect-video relative overflow-hidden rounded-md sm:rounded-lg cursor-pointer group bg-muted"
                         onClick={() => setSelectedImageIndex(index)}
                       >
                         <img
@@ -315,27 +323,27 @@ const BuildDetails = () => {
               )}
 
               {/* Comments Section */}
-              <div className="mt-6">
+              <div className="mt-4 sm:mt-6">
                 <CommentSystem buildId={build.id} />
               </div>
             </div>
 
             {/* Sidebar - Right Side */}
-            <aside className="w-full xl:w-[400px] flex-shrink-0">
+            <aside className="w-full xl:w-[350px] 2xl:w-[420px] flex-shrink-0">
               {/* Ad Space */}
               <AdSidebar adSlot="YOUR_SIDEBAR_SLOT" />
 
               {/* Related Builds */}
-              <div className="mt-4">
-                <h3 className="text-base font-semibold mb-3">More Builds</h3>
-                <div className="space-y-3">
+              <div className="mt-3 sm:mt-4">
+                <h3 className="text-sm sm:text-base font-semibold mb-2 sm:mb-3">More Builds</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2 sm:gap-3">
                   {relatedBuilds.map((relatedBuild) => (
                     <Link
                       key={relatedBuild.id}
                       to={`/build/${relatedBuild.id}`}
-                      className="flex gap-3 group"
+                      className="flex gap-2 sm:gap-3 group"
                     >
-                      <div className="w-40 flex-shrink-0 aspect-video bg-muted rounded-lg overflow-hidden">
+                      <div className="w-28 sm:w-36 xl:w-40 flex-shrink-0 aspect-video bg-muted rounded-md sm:rounded-lg overflow-hidden">
                         {relatedBuild.thumbnail_url ? (
                           <img
                             src={relatedBuild.thumbnail_url}
@@ -343,20 +351,20 @@ const BuildDetails = () => {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-2xl">
+                          <div className="w-full h-full flex items-center justify-center text-xl sm:text-2xl">
                             🏗️
                           </div>
                         )}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">
+                      <div className="flex-1 min-w-0 py-0.5">
+                        <h4 className="text-xs sm:text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">
                           {relatedBuild.title}
                         </h4>
-                        <p className="text-xs text-muted-foreground mt-1">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1">
                           {new Date(relatedBuild.created_at).toLocaleDateString()}
                         </p>
                         {relatedBuild.categories?.[0] && (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-[10px] sm:text-xs text-muted-foreground">
                             {relatedBuild.categories[0]}
                           </span>
                         )}
