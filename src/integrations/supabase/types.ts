@@ -114,7 +114,7 @@ export type Database = {
             foreignKeyName: "comment_likes_comment_id_fkey"
             columns: ["comment_id"]
             isOneToOne: false
-            referencedRelation: "comments_public"
+            referencedRelation: "comments_with_usernames"
             referencedColumns: ["id"]
           },
         ]
@@ -125,6 +125,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          parent_id: string | null
           updated_at: string
           user_id: string
         }
@@ -133,6 +134,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          parent_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -141,6 +143,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          parent_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -150,6 +153,20 @@ export type Database = {
             columns: ["build_id"]
             isOneToOne: false
             referencedRelation: "builds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments_with_usernames"
             referencedColumns: ["id"]
           },
         ]
@@ -301,27 +318,15 @@ export type Database = {
       }
     }
     Views: {
-      comments_public: {
+      comments_with_usernames: {
         Row: {
           build_id: string | null
           content: string | null
           created_at: string | null
           id: string | null
+          parent_id: string | null
           updated_at: string | null
-        }
-        Insert: {
-          build_id?: string | null
-          content?: string | null
-          created_at?: string | null
-          id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          build_id?: string | null
-          content?: string | null
-          created_at?: string | null
-          id?: string | null
-          updated_at?: string | null
+          username: string | null
         }
         Relationships: [
           {
@@ -329,6 +334,20 @@ export type Database = {
             columns: ["build_id"]
             isOneToOne: false
             referencedRelation: "builds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments_with_usernames"
             referencedColumns: ["id"]
           },
         ]
