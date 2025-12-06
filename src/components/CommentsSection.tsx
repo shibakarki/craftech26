@@ -13,9 +13,7 @@ interface Comment {
   id: string;
   content: string;
   created_at: string;
-  profiles: {
-    username: string;
-  };
+  username: string | null;
 }
 
 interface CommentsSectionProps {
@@ -37,30 +35,16 @@ const CommentsSection = ({ buildId }: CommentsSectionProps) => {
   const fetchComments = async () => {
     setLoading(true);
     try {
-      // Get comments from public view (without user_id)
       const { data: commentsData, error: commentsError } = await supabase
-        .from('comments_public')
-        .select('*')
+        .from('comments_with_usernames')
+        .select('id, content, created_at, username')
         .eq('build_id', buildId)
+        .is('parent_id', null)
         .order('created_at', { ascending: false });
 
       if (commentsError) throw commentsError;
 
-      // Get current user's profile for all comments (simplified)
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('username')
-        .single();
-
-      if (profileError && profileError.code !== 'PGRST116') throw profileError;
-
-      // Use generic profile info since we can't map specific users
-      const commentsWithProfiles = commentsData?.map(comment => ({
-        ...comment,
-        profiles: { username: profileData?.username || 'Anonymous' }
-      })) || [];
-
-      setComments(commentsWithProfiles);
+      setComments(commentsData || []);
     } catch (error) {
       console.error('Error fetching comments:', error);
       toast({
@@ -165,11 +149,11 @@ const CommentsSection = ({ buildId }: CommentsSectionProps) => {
                 <div className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">
                     <AvatarFallback>
-                      {comment.profiles.username.charAt(0).toUpperCase()}
+                      {(comment.username || 'A').charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-medium">{comment.profiles.username}</p>
+                    <p className="font-medium">@{comment.username || 'Anonymous'}</p>
                     <p className="text-sm text-muted-foreground">
                       {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
                     </p>
