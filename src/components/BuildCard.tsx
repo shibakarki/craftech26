@@ -104,15 +104,15 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
           )}
 
           {/* Hover Overlay with Play Button */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300" />
           
           {build.youtube_link && (
             <button
               onClick={handlePlayClick}
-              className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10"
+              className="absolute inset-0 flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-300 z-10"
               aria-label="Play tutorial video"
             >
-              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center transform scale-90 group-hover:scale-100 transition-transform duration-300 shadow-lg">
+              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center transform scale-100 lg:scale-90 lg:group-hover:scale-100 transition-transform duration-300 shadow-lg">
                 <Play className="w-6 h-6 text-primary-foreground fill-primary-foreground ml-0.5" />
               </div>
             </button>
