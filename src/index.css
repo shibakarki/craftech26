@@ -2,119 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Minecraft-themed Design System - CRAFT AND BUILD Portfolio
-All colors MUST be HSL. Inspired by Minecraft's earthy, blocky aesthetic.
+/* Modern Premium Design System
+All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
 */
 
 @layer base {
   :root {
-    /* Minecraft-inspired color palette */
-    --background: 48 20% 97%; /* Light stone/sand */
-    --foreground: 140 15% 15%; /* Dark forest */
+    /* Clean neutral palette */
+    --background: 0 0% 98%;
+    --foreground: 220 15% 15%;
 
-    --card: 48 25% 95%; /* Lighter stone */
-    --card-foreground: 140 15% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 15% 15%;
 
-    --popover: 48 25% 95%;
-    --popover-foreground: 140 15% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 15% 15%;
 
-    /* Primary: Deep forest green like Minecraft grass */
-    --primary: 140 40% 35%;
-    --primary-foreground: 48 20% 97%;
-    --primary-hover: 140 45% 30%;
+    /* Primary: Rich emerald green */
+    --primary: 152 55% 42%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 152 55% 36%;
 
-    /* Secondary: Stone gray */
-    --secondary: 200 8% 85%;
-    --secondary-foreground: 140 15% 15%;
+    /* Secondary: Soft gray */
+    --secondary: 220 10% 94%;
+    --secondary-foreground: 220 15% 25%;
 
-    --muted: 200 8% 90%;
-    --muted-foreground: 140 10% 45%;
+    --muted: 220 10% 96%;
+    --muted-foreground: 220 10% 50%;
 
-    /* Accent: Minecraft blue (water/lapis) */
-    --accent: 220 70% 55%;
-    --accent-foreground: 48 20% 97%;
+    /* Accent: Warm coral */
+    --accent: 12 85% 58%;
+    --accent-foreground: 0 0% 100%;
 
-    /* Redstone red for destructive actions */
-    --destructive: 0 65% 50%;
-    --destructive-foreground: 48 20% 97%;
+    /* Destructive: Clean red */
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 200 15% 85%;
-    --input: 200 15% 90%;
-    --ring: 140 40% 35%;
+    --border: 220 10% 90%;
+    --input: 220 10% 92%;
+    --ring: 152 55% 42%;
 
-    /* Minecraft-style gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(140 40% 35%), hsl(140 45% 25%));
-    --gradient-card: linear-gradient(180deg, hsl(48 25% 95%), hsl(48 20% 92%));
-    --gradient-accent: linear-gradient(135deg, hsl(220 70% 55%), hsl(220 75% 45%));
+    /* Premium shadows */
+    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.04), 0 4px 12px hsl(0 0% 0% / 0.06);
+    --shadow-card-hover: 0 4px 16px hsl(0 0% 0% / 0.08), 0 8px 32px hsl(0 0% 0% / 0.1);
+    --shadow-block: 0 2px 8px hsl(0 0% 0% / 0.06);
+    --shadow-elevated: 0 8px 30px hsl(0 0% 0% / 0.1);
+    --shadow-inset: inset 0 2px 4px hsl(0 0% 0% / 0.05);
     
-    /* Social media brand colors */
-    --youtube: 0 100% 50%; /* YouTube Red */
-    --twitter: 203 89% 53%; /* Twitter Blue */
-    --discord: 235 86% 65%; /* Discord Blurple */
-    --github: 0 0% 20%; /* GitHub Dark */
-    
-    /* Textures and shadows */
-    --shadow-block: 0 4px 8px hsl(140 40% 35% / 0.1), 0 2px 4px hsl(140 40% 35% / 0.06);
-    --shadow-elevated: 0 8px 25px hsl(140 40% 35% / 0.12), 0 4px 10px hsl(140 40% 35% / 0.08);
-    --shadow-inset: inset 0 2px 4px hsl(140 40% 35% / 0.1);
+    /* Pastel tag colors */
+    --tag-blue: 220 85% 96%;
+    --tag-blue-text: 220 70% 45%;
+    --tag-green: 152 60% 94%;
+    --tag-green-text: 152 50% 35%;
+    --tag-purple: 280 70% 95%;
+    --tag-purple-text: 280 60% 45%;
+    --tag-orange: 30 90% 94%;
+    --tag-orange-text: 30 80% 40%;
 
-    --radius: 0.375rem;
+    --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-foreground: 220 15% 25%;
+    --sidebar-primary: 152 55% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 10% 96%;
+    --sidebar-accent-foreground: 220 15% 25%;
+    --sidebar-border: 220 10% 90%;
+    --sidebar-ring: 152 55% 42%;
+    
+    /* Social media brand colors */
+    --youtube: 0 100% 50%;
+    --twitter: 203 89% 53%;
+    --discord: 235 86% 65%;
+    --github: 0 0% 20%;
   }
 
   .dark {
-    /* Dark theme: Minecraft night/cave aesthetic */
-    --background: 140 25% 8%; /* Deep cave darkness */
-    --foreground: 48 15% 85%;
+    /* Dark theme: Premium dark aesthetic */
+    --background: 220 15% 8%;
+    --foreground: 220 10% 92%;
 
-    --card: 140 20% 12%;
-    --card-foreground: 48 15% 85%;
+    --card: 220 15% 11%;
+    --card-foreground: 220 10% 92%;
 
-    --popover: 140 20% 12%;
-    --popover-foreground: 48 15% 85%;
+    --popover: 220 15% 11%;
+    --popover-foreground: 220 10% 92%;
 
-    --primary: 140 45% 45%; /* Brighter grass green for dark mode */
-    --primary-foreground: 140 25% 8%;
-    --primary-hover: 140 50% 50%;
+    --primary: 152 55% 50%;
+    --primary-foreground: 220 15% 8%;
+    --primary-hover: 152 55% 55%;
 
-    --secondary: 200 10% 20%;
-    --secondary-foreground: 48 15% 85%;
+    --secondary: 220 12% 18%;
+    --secondary-foreground: 220 10% 80%;
 
-    --muted: 200 10% 15%;
-    --muted-foreground: 48 10% 65%;
+    --muted: 220 12% 15%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 220 75% 60%; /* Brighter blue for dark mode */
-    --accent-foreground: 140 25% 8%;
+    --accent: 12 85% 60%;
+    --accent-foreground: 220 15% 8%;
 
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 48 15% 85%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 220 10% 92%;
 
-    --border: 200 15% 25%;
-    --input: 200 15% 20%;
-    --ring: 140 45% 45%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 220 12% 20%;
+    --input: 220 12% 18%;
+    --ring: 152 55% 50%;
+    
+    /* Dark mode shadows */
+    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.2), 0 4px 12px hsl(0 0% 0% / 0.3);
+    --shadow-card-hover: 0 4px 16px hsl(0 0% 0% / 0.3), 0 8px 32px hsl(0 0% 0% / 0.4);
+    
+    /* Dark mode tag colors */
+    --tag-blue: 220 50% 20%;
+    --tag-blue-text: 220 70% 70%;
+    --tag-green: 152 40% 18%;
+    --tag-green-text: 152 50% 65%;
+    --tag-purple: 280 40% 20%;
+    --tag-purple-text: 280 60% 70%;
+    --tag-orange: 30 50% 18%;
+    --tag-orange-text: 30 80% 65%;
+    
+    --sidebar-background: 220 15% 8%;
+    --sidebar-foreground: 220 10% 80%;
+    --sidebar-primary: 152 55% 50%;
+    --sidebar-primary-foreground: 220 15% 8%;
+    --sidebar-accent: 220 12% 15%;
+    --sidebar-accent-foreground: 220 10% 80%;
+    --sidebar-border: 220 12% 18%;
+    --sidebar-ring: 152 55% 50%;
   }
 }
 
@@ -124,10 +139,11 @@ All colors MUST be HSL. Inspired by Minecraft's earthy, blocky aesthetic.
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
   }
 
-  /* Minecraft-style utility classes */
+  /* Premium utility classes */
   .block-shadow {
     box-shadow: var(--shadow-block);
   }
@@ -140,35 +156,20 @@ All colors MUST be HSL. Inspired by Minecraft's earthy, blocky aesthetic.
     box-shadow: var(--shadow-inset);
   }
 
-  .gradient-hero {
-    background: var(--gradient-hero);
-  }
-
-  .gradient-card {
-    background: var(--gradient-card);
-  }
-
-  .gradient-accent {
-    background: var(--gradient-accent);
-  }
-
-  /* Minecraft-style animations */
+  /* Smooth hover transitions */
   .hover-lift {
-    @apply transition-all duration-200 hover:translate-y-[-2px] hover:shadow-xl;
+    @apply transition-all duration-300 hover:-translate-y-1;
+    &:hover {
+      box-shadow: var(--shadow-card-hover);
+    }
   }
 
   /* Icon hover animations */
   .icon-hover {
-    @apply transition-all duration-200 hover:scale-110 bg-white rounded-md p-1;
+    @apply transition-all duration-200 hover:scale-110;
   }
 
-  .pixelated {
-    image-rendering: pixelated;
-    image-rendering: -moz-crisp-edges;
-    image-rendering: crisp-edges;
-  }
-
-  /* Custom cursor class for logo hover detection */
+  /* Custom cursor class */
   .cursor-logo {
     cursor: pointer;
   }

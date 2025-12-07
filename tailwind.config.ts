@@ -58,6 +58,16 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        tag: {
+          blue: "hsl(var(--tag-blue))",
+          "blue-text": "hsl(var(--tag-blue-text))",
+          green: "hsl(var(--tag-green))",
+          "green-text": "hsl(var(--tag-green-text))",
+          purple: "hsl(var(--tag-purple))",
+          "purple-text": "hsl(var(--tag-purple-text))",
+          orange: "hsl(var(--tag-orange))",
+          "orange-text": "hsl(var(--tag-orange-text))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
