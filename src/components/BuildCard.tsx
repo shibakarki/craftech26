@@ -1,5 +1,5 @@
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Download, Play, MessageCircle, Heart, Share2, ExternalLink } from 'lucide-react';
+import { Play, MessageCircle, Heart, Share2, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useState } from 'react';
@@ -31,20 +31,11 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
   
   const isFavorite = favorites.includes(build.id);
 
-  const handleCardClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('button, [role="button"], a')) {
-      return;
-    }
-    navigate(`/build/${build.id}`);
-  };
-
-  const handleFavorite = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleFavorite = () => {
     toggleFavorite(build.id);
   };
 
-  const handleShare = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleShare = () => {
     const url = `${window.location.origin}/build/${build.id}`;
     navigator.clipboard.writeText(url);
     toast({
@@ -53,8 +44,7 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
     });
   };
 
-  const handlePlayClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handlePlayClick = () => {
     if (build.youtube_link) {
       setShowVideoDialog(true);
     }
@@ -70,7 +60,6 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
-  // Tag color mapping for variety
   const getTagStyle = (index: number) => {
     const styles = [
       'bg-tag-blue text-tag-blue-text',
@@ -81,13 +70,9 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
     return styles[index % styles.length];
   };
 
-
   return (
     <>
-      <article 
-        className="group bg-card rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 border border-border/60 hover:border-primary/30 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] hover:-translate-y-1"
-        onClick={handleCardClick}
-      >
+      <article className="group bg-card rounded-2xl overflow-hidden transition-all duration-300 border border-border/60 hover:border-primary/30 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] hover:-translate-y-1">
         {/* Thumbnail Section - 16:9 Aspect Ratio */}
         <div className="relative aspect-video overflow-hidden">
           {build.thumbnail_url ? (
@@ -179,7 +164,7 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
           {/* Tags */}
           {build.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {build.tags.slice(0, 3).map((tag, idx) => (
+              {build.tags.slice(0, 3).map((tag) => (
                 <span 
                   key={tag}
                   className="px-2 py-0.5 text-[11px] font-medium rounded-md bg-muted text-muted-foreground"
@@ -192,35 +177,17 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
 
           {/* Action Buttons */}
           <div className="pt-3 flex flex-col gap-2">
-            <div className="flex gap-2">
-              {build.youtube_link && (
-                <button
-                  onClick={handlePlayClick}
-                  className="flex-1 h-10 rounded-full bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary-hover active:scale-[0.98]"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  Tutorial
-                </button>
-              )}
-              
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/build/${build.id}`);
-                }}
-                className={`${build.youtube_link ? 'flex-1' : 'w-full'} h-10 rounded-full border-2 border-primary text-primary font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary hover:text-primary-foreground active:scale-[0.98]`}
-              >
-                <ExternalLink className="w-4 h-4" />
-                View Details
-              </button>
-            </div>
+            <button
+              onClick={() => navigate(`/build/${build.id}`)}
+              className="w-full h-10 rounded-full bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary-hover active:scale-[0.98]"
+            >
+              <ExternalLink className="w-4 h-4" />
+              View Details
+            </button>
 
             {onOpenComments && (
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenComments(build.id);
-                }}
+                onClick={() => onOpenComments(build.id)}
                 className="w-full h-9 rounded-full bg-muted text-muted-foreground font-medium text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-muted/80 hover:text-foreground active:scale-[0.98]"
               >
                 <MessageCircle className="w-4 h-4" />
