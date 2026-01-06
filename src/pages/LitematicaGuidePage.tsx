@@ -253,8 +253,8 @@ const LitematicaGuidePage = () => {
                 It's especially useful for recreating builds from tutorials or sharing your 
                 own creations with the community.
               </p>
-              <div className="bg-accent/10 rounded-block p-4 border-l-4 border-accent">
-                <p className="text-accent-foreground font-medium">
+              <div className="bg-primary/10 rounded-block p-4 border-l-4 border-primary">
+                <p className="text-foreground font-medium">
                   💡 Pro Tip: Use the Easy Place mode to automatically place blocks 
                   when you right-click with the correct item in hand!
                 </p>
@@ -396,30 +396,30 @@ const LitematicaGuidePage = () => {
                 </div>
               </div>
 
-              <div className="mt-6 p-4 bg-accent/10 rounded-lg border-l-4 border-accent">
-                <h4 className="font-bold text-accent-foreground mb-2 flex items-center gap-2">
-                  <Lightbulb className="h-5 w-5" />
+              <div className="mt-6 p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
+                <h4 className="font-bold text-foreground mb-2 flex items-center gap-2">
+                  <Lightbulb className="h-5 w-5 text-primary" />
                   Installation Checklist
                 </h4>
-                <ul className="space-y-1 text-sm text-accent-foreground">
+                <ul className="space-y-1 text-sm text-foreground">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     Fabric/Forge installed for correct Minecraft version
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     MaLiLib .jar file in mods folder
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     Litematica .jar file in mods folder
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     Schematics folder created in .minecraft
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     Both mods appear in Minecraft mods list
                   </li>
                 </ul>
@@ -537,8 +537,8 @@ const LitematicaGuidePage = () => {
                 </div>
               ))}
             </div>
-            <div className="mt-6 p-4 bg-accent/10 rounded-lg border-l-4 border-accent">
-              <p className="text-sm text-accent-foreground">
+            <div className="mt-6 p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
+              <p className="text-sm text-foreground">
                 <strong>Note:</strong> All keybinds can be customized in Options → Controls → Litematica
               </p>
             </div>
