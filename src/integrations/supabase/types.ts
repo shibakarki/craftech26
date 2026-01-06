@@ -318,6 +318,28 @@ export type Database = {
       }
     }
     Views: {
+      comment_like_counts: {
+        Row: {
+          comment_id: string | null
+          like_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments_with_usernames"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments_with_usernames: {
         Row: {
           build_id: string | null
@@ -361,6 +383,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_valid_youtube_url: { Args: { url: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
