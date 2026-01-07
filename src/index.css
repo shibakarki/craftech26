@@ -182,4 +182,11 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* Pixelated image rendering for Minecraft textures */
+  .pixelated {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+  }
 }
