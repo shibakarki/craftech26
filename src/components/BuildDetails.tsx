@@ -11,7 +11,6 @@ import { toast } from '@/hooks/use-toast';
 import CommentSystem from './CommentSystem';
 import Navigation from './Navigation';
 import { AdSidebar } from './ads';
-import MaterialList from './MaterialList';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -269,7 +268,7 @@ const BuildDetails = () => {
                   </div>
                 )}
 
-              {/* Download Buttons */}
+                {/* Download Buttons */}
                 {(build.schematic_file_url || build.world_file_url) && (
                   <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/50">
                     <h3 className="text-xs sm:text-sm font-semibold mb-2 sm:mb-3">Downloads</h3>
@@ -299,16 +298,6 @@ const BuildDetails = () => {
                   </div>
                 )}
               </div>
-
-              {/* Required Materials Section */}
-              {build.schematic_file_url && (
-                <div className="mt-3 sm:mt-4">
-                  <MaterialList 
-                    schematicUrl={build.schematic_file_url} 
-                    buildTitle={build.title}
-                  />
-                </div>
-              )}
 
               {/* Gallery Section */}
               {galleryImages.length > 0 && (
