@@ -29,7 +29,7 @@ const parseLitematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   try {
     const uint8 = new Uint8Array(buffer);
     const decompressed = pako.ungzip(uint8);
-    const { parsed } = await nbt.parse(Buffer.from(decompressed));
+    const { parsed } = await nbt.parse(decompressed as any);
     
     const materials: Record<string, number> = {};
     const nbtData = parsed.value as any;
@@ -108,7 +108,7 @@ const parseSchematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
       data = uint8;
     }
     
-    const { parsed } = await nbt.parse(Buffer.from(data));
+    const { parsed } = await nbt.parse(data as any);
     const materials: Record<string, number> = {};
     
     const nbtData = parsed.value as any;
@@ -153,7 +153,7 @@ const parseSchem = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
       data = uint8;
     }
     
-    const { parsed } = await nbt.parse(Buffer.from(data));
+    const { parsed } = await nbt.parse(data as any);
     const materials: Record<string, number> = {};
     
     const nbtData = parsed.value as any;
