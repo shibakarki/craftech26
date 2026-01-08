@@ -9,19 +9,12 @@ import { useSchematicParser, MaterialItem } from '@/hooks/useSchematicParser';
 interface MaterialListProps {
   schematicUrl: string | null | undefined;
   buildTitle?: string;
-  buildId?: string;
 }
 
-// Get 3D Minecraft block icon URL - using mc.nerothe.com for isometric 3D renders
+// Get Minecraft block icon URL from a CDN
 const getBlockIconUrl = (blockId: string): string => {
   const cleanId = blockId.replace('minecraft:', '').toLowerCase();
-  // mc.nerothe.com provides nice 3D isometric block renders
-  return `https://mc.nerothe.com/img/1.20.4/render3d/${cleanId}.png`;
-};
-
-// Fallback to flat texture if 3D not available
-const getFallbackIconUrl = (blockId: string): string => {
-  const cleanId = blockId.replace('minecraft:', '').toLowerCase();
+  // Using Minecraft assets CDN - fallback to a generic block icon
   return `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/textures/block/${cleanId}.png`;
 };
 
@@ -40,11 +33,11 @@ const getStackInfo = (quantity: number, stackSize: number = 64): string => {
   return `${stacks} stack${stacks > 1 ? 's' : ''} + ${remaining}`;
 };
 
-const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) => {
-  const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
+const MaterialList = ({ schematicUrl, buildTitle }: MaterialListProps) => {
+  const { materials, error, isLoading } = useSchematicParser(schematicUrl);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
-  const [imgErrors, setImgErrors] = useState<Record<string, number>>({}); // 0 = primary, 1 = fallback, 2 = failed
+  const [imgErrors, setImgErrors] = useState<Set<string>>(new Set());
 
   // Filter materials based on search
   const filteredMaterials = useMemo(() => {
@@ -85,17 +78,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
   };
 
   const handleImageError = (blockId: string) => {
-    setImgErrors(prev => {
-      const currentLevel = prev[blockId] || 0;
-      return { ...prev, [blockId]: currentLevel + 1 };
-    });
-  };
-
-  const getIconSrc = (blockId: string): string | null => {
-    const errorLevel = imgErrors[blockId] || 0;
-    if (errorLevel === 0) return getBlockIconUrl(blockId);
-    if (errorLevel === 1) return getFallbackIconUrl(blockId);
-    return null; // Show fallback letter
+    setImgErrors(prev => new Set(prev).add(blockId));
   };
 
   // No schematic uploaded
@@ -109,7 +92,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
       <div className="bg-muted/50 rounded-lg sm:rounded-xl p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm text-muted-foreground">Loading materials...</span>
+          <span className="text-sm text-muted-foreground">Parsing schematic file...</span>
         </div>
       </div>
     );
@@ -195,61 +178,56 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
           {/* Materials list */}
           <ScrollArea className="h-[300px] sm:h-[400px] pr-2">
             <div className="space-y-1">
-              {filteredMaterials.map((item, index) => {
-                const iconSrc = getIconSrc(item.blockId);
-                
-                return (
-                  <div
-                    key={item.blockId}
-                    className="flex items-center gap-2 sm:gap-3 p-2 rounded-lg hover:bg-background/50 transition-colors"
-                  >
-                    {/* Rank */}
-                    <span className="w-6 sm:w-8 text-xs text-muted-foreground text-center flex-shrink-0">
-                      #{index + 1}
-                    </span>
-                    
-                    {/* Block icon */}
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-muted rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
-                      {iconSrc ? (
-                        <img
-                          src={iconSrc}
-                          alt={item.displayName}
-                          className="w-7 h-7 sm:w-9 sm:h-9 object-contain"
-                          style={{ imageRendering: 'auto' }}
-                          onError={() => handleImageError(item.blockId)}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary/20 rounded flex items-center justify-center">
-                          <span className="text-[10px] sm:text-xs font-bold text-primary">
-                            {item.displayName.charAt(0)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Block name */}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-medium truncate">
-                        {item.displayName}
-                      </p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
-                        {item.blockId}
-                      </p>
-                    </div>
-
-                    {/* Quantity */}
-                    <div className="text-right flex-shrink-0">
-                      <p className="text-xs sm:text-sm font-bold">
-                        {formatQuantity(item.quantity)}
-                      </p>
-                      <p className="text-[10px] sm:text-xs text-muted-foreground">
-                        {getStackInfo(item.quantity)}
-                      </p>
-                    </div>
+              {filteredMaterials.map((item, index) => (
+                <div
+                  key={item.blockId}
+                  className="flex items-center gap-2 sm:gap-3 p-2 rounded-lg hover:bg-background/50 transition-colors"
+                >
+                  {/* Rank */}
+                  <span className="w-6 sm:w-8 text-xs text-muted-foreground text-center flex-shrink-0">
+                    #{index + 1}
+                  </span>
+                  
+                  {/* Block icon */}
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-muted rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {!imgErrors.has(item.blockId) ? (
+                      <img
+                        src={getBlockIconUrl(item.blockId)}
+                        alt={item.displayName}
+                        className="w-6 h-6 sm:w-8 sm:h-8 pixelated object-contain"
+                        onError={() => handleImageError(item.blockId)}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary/20 rounded flex items-center justify-center">
+                        <span className="text-[10px] sm:text-xs font-bold text-primary">
+                          {item.displayName.charAt(0)}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                );
-              })}
+
+                  {/* Block name */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-medium truncate">
+                      {item.displayName}
+                    </p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
+                      {item.blockId}
+                    </p>
+                  </div>
+
+                  {/* Quantity */}
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-xs sm:text-sm font-bold">
+                      {formatQuantity(item.quantity)}
+                    </p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">
+                      {getStackInfo(item.quantity)}
+                    </p>
+                  </div>
+                </div>
+              ))}
 
               {filteredMaterials.length === 0 && searchTerm && (
                 <div className="text-center py-8 text-muted-foreground text-sm">
