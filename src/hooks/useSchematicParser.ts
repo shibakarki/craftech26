@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as nbt from 'prismarine-nbt';
 import pako from 'pako';
+import { Buffer } from 'buffer';
 
 export interface MaterialItem {
   blockId: string;
@@ -28,9 +29,17 @@ const formatBlockName = (blockId: string): string => {
 const parseLitematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   try {
     const uint8 = new Uint8Array(buffer);
-    const decompressed = pako.ungzip(uint8);
-    const { parsed } = await nbt.parse(decompressed as any);
-    
+    let data: Uint8Array;
+
+    // Most .litematic files are gzipped NBT, but some may be uncompressed.
+    try {
+      data = pako.ungzip(uint8);
+    } catch {
+      data = uint8;
+    }
+
+    const { parsed } = await nbt.parse(Buffer.from(data));
+
     const materials: Record<string, number> = {};
     const nbtData = parsed.value as any;
     const regions = nbtData?.Regions?.value;
