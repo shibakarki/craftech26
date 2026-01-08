@@ -45,15 +45,15 @@ const CustomCursor = () => {
     };
 
     const handleMouseEnter = (e: Event) => {
-      const target = e.target as HTMLElement;
-      if (target.closest('.cursor-logo')) {
+      const target = e.target as Element | null;
+      if (target && typeof target.closest === 'function' && target.closest('.cursor-logo')) {
         setIsHovering(true);
       }
     };
 
     const handleMouseLeave = (e: Event) => {
-      const target = e.target as HTMLElement;
-      if (target.closest('.cursor-logo')) {
+      const target = e.target as Element | null;
+      if (target && typeof target.closest === 'function' && target.closest('.cursor-logo')) {
         setIsHovering(false);
       }
     };
