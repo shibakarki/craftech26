@@ -306,6 +306,7 @@ const BuildDetails = () => {
                   <MaterialList 
                     schematicUrl={build.schematic_file_url} 
                     buildTitle={build.title}
+                    buildId={id}
                   />
                 </div>
               )}
