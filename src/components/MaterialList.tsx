@@ -12,17 +12,23 @@ interface MaterialListProps {
   buildId?: string;
 }
 
-// Get 3D Minecraft block icon URL - using mc.nerothe.com for isometric 3D renders
+// Get Minecraft block icon URL - using PrismarineJS pre-rendered blocks
 const getBlockIconUrl = (blockId: string): string => {
   const cleanId = blockId.replace('minecraft:', '').toLowerCase();
-  // mc.nerothe.com provides nice 3D isometric block renders
-  return `https://mc.nerothe.com/img/1.20.4/render3d/${cleanId}.png`;
+  // PrismarineJS provides pre-rendered block textures
+  return `https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.20/blocks_textures/${cleanId}.png`;
 };
 
-// Fallback to flat texture if 3D not available
+// Fallback to InventivetalentDev flat textures
 const getFallbackIconUrl = (blockId: string): string => {
   const cleanId = blockId.replace('minecraft:', '').toLowerCase();
   return `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/textures/block/${cleanId}.png`;
+};
+
+// Third fallback - mc-heads item renders (works for many blocks)
+const getItemIconUrl = (blockId: string): string => {
+  const cleanId = blockId.replace('minecraft:', '').toLowerCase();
+  return `https://mc-heads.net/item/${cleanId}/64`;
 };
 
 // Format large numbers with commas
@@ -44,7 +50,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
-  const [imgErrors, setImgErrors] = useState<Record<string, number>>({}); // 0 = primary, 1 = fallback, 2 = failed
+  const [imgErrors, setImgErrors] = useState<Record<string, number>>({}); // 0 = primary, 1 = fallback1, 2 = fallback2, 3 = failed
 
   // Filter materials based on search
   const filteredMaterials = useMemo(() => {
@@ -95,6 +101,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
     const errorLevel = imgErrors[blockId] || 0;
     if (errorLevel === 0) return getBlockIconUrl(blockId);
     if (errorLevel === 1) return getFallbackIconUrl(blockId);
+    if (errorLevel === 2) return getItemIconUrl(blockId);
     return null; // Show fallback letter
   };
 
