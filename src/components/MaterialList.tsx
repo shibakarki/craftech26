@@ -12,23 +12,50 @@ interface MaterialListProps {
   buildId?: string;
 }
 
-// Get Minecraft block icon URL - using PrismarineJS pre-rendered blocks
-const getBlockIconUrl = (blockId: string): string => {
-  const cleanId = blockId.replace('minecraft:', '').toLowerCase();
-  // PrismarineJS provides pre-rendered block textures
-  return `https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.20/blocks_textures/${cleanId}.png`;
-};
-
-// Fallback to InventivetalentDev flat textures
-const getFallbackIconUrl = (blockId: string): string => {
-  const cleanId = blockId.replace('minecraft:', '').toLowerCase();
+// Get Minecraft block texture URL - InventivetalentDev block textures (primary)
+const getBlockTextureUrl = (blockId: string): string => {
+  const cleanId = blockId.replace('minecraft:', '').split('[')[0].toLowerCase();
   return `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/textures/block/${cleanId}.png`;
 };
 
-// Third fallback - mc-heads item renders (works for many blocks)
-const getItemIconUrl = (blockId: string): string => {
-  const cleanId = blockId.replace('minecraft:', '').toLowerCase();
-  return `https://mc-heads.net/item/${cleanId}/64`;
+// Fallback to item textures (for items like torches, doors, etc.)
+const getItemTextureUrl = (blockId: string): string => {
+  const cleanId = blockId.replace('minecraft:', '').split('[')[0].toLowerCase();
+  return `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/textures/item/${cleanId}.png`;
+};
+
+// Third fallback - special handling for common blocks with different texture names
+const getAlternateTextureUrl = (blockId: string): string => {
+  const cleanId = blockId.replace('minecraft:', '').split('[')[0].toLowerCase();
+  
+  // Map common blocks to their actual texture file names
+  const textureMap: Record<string, string> = {
+    'grass_block': 'grass_block_top',
+    'dirt_path': 'dirt_path_top',
+    'farmland': 'farmland_moist',
+    'redstone_wire': 'redstone_dust_line0',
+    'water': 'water_still',
+    'lava': 'lava_still',
+    'fire': 'fire_0',
+    'soul_fire': 'soul_fire_0',
+    'nether_portal': 'nether_portal',
+    'end_portal': 'end_portal',
+    'wheat': 'wheat_stage7',
+    'carrots': 'carrots_stage3',
+    'potatoes': 'potatoes_stage3',
+    'beetroots': 'beetroots_stage3',
+    'pumpkin_stem': 'pumpkin_stem',
+    'melon_stem': 'melon_stem',
+    'torch': 'torch',
+    'wall_torch': 'torch',
+    'soul_torch': 'soul_torch',
+    'soul_wall_torch': 'soul_torch',
+    'redstone_torch': 'redstone_torch',
+    'redstone_wall_torch': 'redstone_torch',
+  };
+  
+  const mappedId = textureMap[cleanId] || cleanId;
+  return `https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/textures/block/${mappedId}.png`;
 };
 
 // Format large numbers with commas
@@ -99,9 +126,9 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
 
   const getIconSrc = (blockId: string): string | null => {
     const errorLevel = imgErrors[blockId] || 0;
-    if (errorLevel === 0) return getBlockIconUrl(blockId);
-    if (errorLevel === 1) return getFallbackIconUrl(blockId);
-    if (errorLevel === 2) return getItemIconUrl(blockId);
+    if (errorLevel === 0) return getBlockTextureUrl(blockId);
+    if (errorLevel === 1) return getItemTextureUrl(blockId);
+    if (errorLevel === 2) return getAlternateTextureUrl(blockId);
     return null; // Show fallback letter
   };
 
