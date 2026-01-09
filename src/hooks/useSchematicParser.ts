@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Litematic } from '@kleppe/litematic-reader';
 import * as nbt from 'prismarine-nbt';
 import pako from 'pako';
 import { Buffer } from 'buffer';
@@ -18,89 +19,43 @@ interface ParseResult {
 
 // Convert block ID to display name
 const formatBlockName = (blockId: string): string => {
-  // Remove minecraft: prefix and convert to title case
-  const name = blockId.replace('minecraft:', '').replace(/_/g, ' ');
+  // Remove minecraft: prefix and block state properties, then convert to title case
+  const cleanId = blockId.split('[')[0]; // Remove block states like [facing=north]
+  const name = cleanId.replace('minecraft:', '').replace(/_/g, ' ');
   return name
     .split(' ')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 };
 
-// Parse .litematic format
+// Parse .litematic format using the dedicated library for accurate counts
 const parseLitematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   try {
-    const uint8 = new Uint8Array(buffer);
-    let data: Uint8Array;
-
-    // Most .litematic files are gzipped NBT, but some may be uncompressed.
-    try {
-      data = pako.ungzip(uint8);
-    } catch {
-      data = uint8;
-    }
-
-    const { parsed } = await nbt.parse(Buffer.from(data));
-
-    const materials: Record<string, number> = {};
-    const nbtData = parsed.value as any;
-    const regions = nbtData?.Regions?.value;
+    const litematic = new Litematic(buffer);
+    const paletteWithCount = await litematic.getBlockPaletteWithCount();
     
-    if (!regions || typeof regions !== 'object') {
-      throw new Error('Invalid litematic format: no regions found');
-    }
+    const materials: MaterialItem[] = [];
     
-    // Iterate through each region
-    for (const regionName of Object.keys(regions)) {
-      const region = regions[regionName]?.value;
-      if (!region) continue;
+    for (const key of Object.keys(paletteWithCount)) {
+      const item = paletteWithCount[key];
+      const blockId = item.block;
       
-      const palette = region.BlockStatePalette?.value?.value as any[];
-      const blockStates = region.BlockStates?.value as bigint[] | number[];
-      const size = region.Size?.value;
+      // Skip air blocks
+      if (blockId === 'minecraft:air' || blockId === 'air') continue;
       
-      if (!palette || !blockStates || !size) continue;
+      // Clean block ID (remove block states like [facing=north])
+      const cleanBlockId = blockId.split('[')[0];
       
-      const sizeX = Math.abs(size.x?.value || 0);
-      const sizeY = Math.abs(size.y?.value || 0);
-      const sizeZ = Math.abs(size.z?.value || 0);
-      const totalBlocks = sizeX * sizeY * sizeZ;
-      
-      // Calculate bits per block
-      const bitsPerBlock = Math.max(2, Math.ceil(Math.log2(palette.length)));
-      const blocksPerLong = Math.floor(64 / bitsPerBlock);
-      const mask = (1n << BigInt(bitsPerBlock)) - 1n;
-      
-      // Count blocks
-      for (let i = 0; i < totalBlocks; i++) {
-        const longIndex = Math.floor(i / blocksPerLong);
-        const bitOffset = (i % blocksPerLong) * bitsPerBlock;
-        
-        if (longIndex >= blockStates.length) break;
-        
-        const longVal = BigInt(blockStates[longIndex].toString());
-        const paletteIndex = Number((longVal >> BigInt(bitOffset)) & mask);
-        
-        if (paletteIndex < palette.length) {
-          const block = palette[paletteIndex];
-          const blockName = block?.Name?.value || 'unknown';
-          
-          // Skip air blocks
-          if (blockName === 'minecraft:air' || blockName === 'air') continue;
-          
-          materials[blockName] = (materials[blockName] || 0) + 1;
-        }
-      }
+      materials.push({
+        blockId: cleanBlockId,
+        displayName: formatBlockName(cleanBlockId),
+        quantity: item.count,
+      });
     }
     
-    return Object.entries(materials)
-      .map(([blockId, quantity]) => ({
-        blockId,
-        displayName: formatBlockName(blockId),
-        quantity,
-      }))
-      .sort((a, b) => b.quantity - a.quantity);
+    return materials.sort((a, b) => b.quantity - a.quantity);
   } catch (error) {
-    console.error('Error parsing litematic:', error);
+    console.error('Error parsing litematic with library:', error);
     throw new Error('Failed to parse litematic file');
   }
 };
