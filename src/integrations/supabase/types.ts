@@ -41,33 +41,6 @@ export type Database = {
         }
         Relationships: []
       }
-      build_materials: {
-        Row: {
-          build_id: string
-          created_at: string
-          id: string
-          materials: Json
-          total_blocks: number
-          updated_at: string
-        }
-        Insert: {
-          build_id: string
-          created_at?: string
-          id?: string
-          materials?: Json
-          total_blocks?: number
-          updated_at?: string
-        }
-        Update: {
-          build_id?: string
-          created_at?: string
-          id?: string
-          materials?: Json
-          total_blocks?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
       builds: {
         Row: {
           categories: string[] | null
