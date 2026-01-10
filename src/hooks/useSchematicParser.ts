@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Litematic } from '@kleppe/litematic-reader';
-import * as nbt from 'prismarine-nbt';
 import pako from 'pako';
-import { Buffer } from 'buffer';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface MaterialItem {
@@ -19,8 +17,7 @@ interface ParseResult {
 
 // Convert block ID to display name
 const formatBlockName = (blockId: string): string => {
-  // Remove minecraft: prefix and block state properties, then convert to title case
-  const cleanId = blockId.split('[')[0]; // Remove block states like [facing=north]
+  const cleanId = blockId.split('[')[0];
   const name = cleanId.replace('minecraft:', '').replace(/_/g, ' ');
   return name
     .split(' ')
@@ -40,10 +37,8 @@ const parseLitematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
       const item = paletteWithCount[key];
       const blockId = item.block;
       
-      // Skip air blocks
       if (blockId === 'minecraft:air' || blockId === 'air') continue;
       
-      // Clean block ID (remove block states like [facing=north])
       const cleanBlockId = blockId.split('[')[0];
       
       materials.push({
@@ -60,33 +55,175 @@ const parseLitematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   }
 };
 
-// Parse .schematic format (MCEdit)
+// Simple NBT tag types
+const TAG_END = 0;
+const TAG_BYTE = 1;
+const TAG_SHORT = 2;
+const TAG_INT = 3;
+const TAG_LONG = 4;
+const TAG_FLOAT = 5;
+const TAG_DOUBLE = 6;
+const TAG_BYTE_ARRAY = 7;
+const TAG_STRING = 8;
+const TAG_LIST = 9;
+const TAG_COMPOUND = 10;
+const TAG_INT_ARRAY = 11;
+const TAG_LONG_ARRAY = 12;
+
+class NBTReader {
+  private view: DataView;
+  private offset: number = 0;
+
+  constructor(buffer: ArrayBuffer) {
+    this.view = new DataView(buffer);
+  }
+
+  readByte(): number {
+    return this.view.getInt8(this.offset++);
+  }
+
+  readUByte(): number {
+    return this.view.getUint8(this.offset++);
+  }
+
+  readShort(): number {
+    const val = this.view.getInt16(this.offset, false);
+    this.offset += 2;
+    return val;
+  }
+
+  readInt(): number {
+    const val = this.view.getInt32(this.offset, false);
+    this.offset += 4;
+    return val;
+  }
+
+  readLong(): bigint {
+    const val = this.view.getBigInt64(this.offset, false);
+    this.offset += 8;
+    return val;
+  }
+
+  readFloat(): number {
+    const val = this.view.getFloat32(this.offset, false);
+    this.offset += 4;
+    return val;
+  }
+
+  readDouble(): number {
+    const val = this.view.getFloat64(this.offset, false);
+    this.offset += 8;
+    return val;
+  }
+
+  readString(): string {
+    const length = this.readShort();
+    const bytes = new Uint8Array(this.view.buffer, this.offset, length);
+    this.offset += length;
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  readByteArray(): number[] {
+    const length = this.readInt();
+    const arr: number[] = [];
+    for (let i = 0; i < length; i++) {
+      arr.push(this.readByte());
+    }
+    return arr;
+  }
+
+  readIntArray(): number[] {
+    const length = this.readInt();
+    const arr: number[] = [];
+    for (let i = 0; i < length; i++) {
+      arr.push(this.readInt());
+    }
+    return arr;
+  }
+
+  readTag(tagType: number): any {
+    switch (tagType) {
+      case TAG_END: return null;
+      case TAG_BYTE: return this.readByte();
+      case TAG_SHORT: return this.readShort();
+      case TAG_INT: return this.readInt();
+      case TAG_LONG: return Number(this.readLong());
+      case TAG_FLOAT: return this.readFloat();
+      case TAG_DOUBLE: return this.readDouble();
+      case TAG_BYTE_ARRAY: return this.readByteArray();
+      case TAG_STRING: return this.readString();
+      case TAG_LIST: {
+        const listType = this.readByte();
+        const length = this.readInt();
+        const list: any[] = [];
+        for (let i = 0; i < length; i++) {
+          list.push(this.readTag(listType));
+        }
+        return list;
+      }
+      case TAG_COMPOUND: return this.readCompound();
+      case TAG_INT_ARRAY: return this.readIntArray();
+      case TAG_LONG_ARRAY: {
+        const length = this.readInt();
+        const arr: number[] = [];
+        for (let i = 0; i < length; i++) {
+          arr.push(Number(this.readLong()));
+        }
+        return arr;
+      }
+      default:
+        throw new Error(`Unknown NBT tag type: ${tagType}`);
+    }
+  }
+
+  readCompound(): Record<string, any> {
+    const result: Record<string, any> = {};
+    while (true) {
+      const tagType = this.readByte();
+      if (tagType === TAG_END) break;
+      const name = this.readString();
+      result[name] = this.readTag(tagType);
+    }
+    return result;
+  }
+
+  parse(): { name: string; value: Record<string, any> } {
+    const tagType = this.readByte();
+    if (tagType !== TAG_COMPOUND) {
+      throw new Error('NBT root must be a compound tag');
+    }
+    const name = this.readString();
+    const value = this.readCompound();
+    return { name, value };
+  }
+}
+
+// Parse .schematic format (MCEdit - legacy)
 const parseSchematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   try {
-    const uint8 = new Uint8Array(buffer);
-    let data: Uint8Array;
+    let data: ArrayBuffer;
     
-    // Try to decompress if gzipped
     try {
-      data = pako.ungzip(uint8);
+      const uint8 = new Uint8Array(buffer);
+      const decompressed = pako.ungzip(uint8);
+      data = decompressed.buffer;
     } catch {
-      data = uint8;
+      data = buffer;
     }
     
-    const { parsed } = await nbt.parse(data as any);
+    const reader = new NBTReader(data);
+    const nbtData = reader.parse().value;
     const materials: Record<string, number> = {};
     
-    const nbtData = parsed.value as any;
-    const blocks = nbtData?.Blocks?.value as number[];
+    const blocks = nbtData?.Blocks as number[];
     
     if (!blocks || !Array.isArray(blocks)) {
       throw new Error('Invalid schematic format: no blocks found');
     }
     
-    // Count blocks (old numeric IDs)
     for (let i = 0; i < blocks.length; i++) {
       const blockId = blocks[i];
-      if (blockId === 0) continue; // Skip air
+      if (blockId === 0) continue;
       
       const key = `block_${blockId}`;
       materials[key] = (materials[key] || 0) + 1;
@@ -108,24 +245,24 @@ const parseSchematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
 // Parse .schem format (Sponge/WorldEdit)
 const parseSchem = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   try {
-    const uint8 = new Uint8Array(buffer);
-    let data: Uint8Array;
+    let data: ArrayBuffer;
     
-    // Try to decompress if gzipped
     try {
-      data = pako.ungzip(uint8);
+      const uint8 = new Uint8Array(buffer);
+      const decompressed = pako.ungzip(uint8);
+      data = decompressed.buffer;
     } catch {
-      data = uint8;
+      data = buffer;
     }
     
-    const { parsed } = await nbt.parse(data as any);
+    const reader = new NBTReader(data);
+    const nbtData = reader.parse().value;
     const materials: Record<string, number> = {};
     
-    const nbtData = parsed.value as any;
     // Try Sponge Schematic v2/v3 format
-    const schematic = nbtData?.Schematic?.value || nbtData;
-    const palette = schematic?.Palette?.value as Record<string, any>;
-    const blockData = (schematic?.BlockData?.value || schematic?.Blocks?.value?.Data?.value) as number[];
+    const schematic = nbtData?.Schematic || nbtData;
+    const palette = schematic?.Palette as Record<string, number>;
+    const blockData = (schematic?.BlockData || schematic?.Data) as number[];
     
     if (!palette || !blockData) {
       throw new Error('Invalid schem format: missing palette or block data');
@@ -134,7 +271,7 @@ const parseSchem = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
     // Create reverse palette (index -> block name)
     const reversePalette: Record<number, string> = {};
     for (const blockName of Object.keys(palette)) {
-      const index = palette[blockName]?.value ?? palette[blockName];
+      const index = palette[blockName];
       reversePalette[index] = blockName;
     }
     
@@ -144,7 +281,6 @@ const parseSchem = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
       let value = 0;
       let shift = 0;
       
-      // Decode varint
       while (i < blockData.length) {
         const byte = blockData[i++];
         value |= (byte & 0x7F) << shift;
@@ -154,7 +290,6 @@ const parseSchem = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
       
       const blockName = reversePalette[value];
       if (blockName && blockName !== 'minecraft:air' && blockName !== 'air') {
-        // Remove block state properties for counting
         const cleanName = blockName.split('[')[0];
         materials[cleanName] = (materials[cleanName] || 0) + 1;
       }
