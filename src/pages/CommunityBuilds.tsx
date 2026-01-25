@@ -19,8 +19,8 @@ interface Submission {
   title: string;
   description: string;
   image_url: string;
-  user_id: string;
   created_at: string;
+  username?: string;
   profiles?: {
     username: string;
   };
@@ -38,23 +38,16 @@ const CommunityBuilds = () => {
 
   const fetchAllSubmissions = async () => {
     try {
+      // Use the public view that excludes user_id for privacy
       const { data: submissionsData, error: submissionsError } = await supabase
-        .from('community_submissions')
+        .from('community_submissions_public')
         .select('*')
-        .eq('status', 'approved')
         .order('created_at', { ascending: false });
 
       if (submissionsError) throw submissionsError;
 
       if (submissionsData && submissionsData.length > 0) {
         const submissionIds = submissionsData.map(s => s.id);
-        const userIds = submissionsData.map(s => s.user_id);
-        
-        // Fetch profiles
-        const { data: profilesData } = await supabase
-          .from('profiles')
-          .select('user_id, username')
-          .in('user_id', userIds);
 
         // Fetch all images for these submissions
         const { data: imagesData } = await supabase
@@ -63,7 +56,6 @@ const CommunityBuilds = () => {
           .in('submission_id', submissionIds)
           .order('display_order', { ascending: true });
 
-        const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
         const imagesMap = new Map<string, SubmissionImage[]>();
         
         imagesData?.forEach(img => {
@@ -77,9 +69,10 @@ const CommunityBuilds = () => {
           });
         });
         
+        // The view already includes username, so just add images
         const enrichedData = submissionsData.map(submission => ({
           ...submission,
-          profiles: profilesMap.get(submission.user_id),
+          profiles: { username: submission.username || 'Anonymous' },
           images: imagesMap.get(submission.id) || []
         }));
 
