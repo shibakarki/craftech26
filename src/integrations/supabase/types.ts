@@ -231,6 +231,13 @@ export type Database = {
             referencedRelation: "community_submissions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "community_submission_images_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       community_submissions: {
@@ -400,6 +407,19 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      community_submissions_public: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string | null
+          image_url: string | null
+          status: string | null
+          title: string | null
+          updated_at: string | null
+          username: string | null
+        }
+        Relationships: []
       }
     }
     Functions: {
