@@ -1,13 +1,18 @@
+import { useState } from 'react';
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Book, Download, Play, ExternalLink, CheckCircle2, AlertCircle, Keyboard, Settings, Wrench, Video, FileText, Lightbulb, Zap, MousePointer } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Book, Download, Play, ExternalLink, CheckCircle2, AlertCircle, Keyboard, Settings, Wrench, Video, FileText, Lightbulb, Zap, MousePointer, Package, Palette, Sparkles, BookOpen } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { AdBanner } from '@/components/ads';
+import { ResourcesHub } from '@/components/resources';
 
 const LitematicaGuidePage = () => {
+  const [activeTab, setActiveTab] = useState('resources');
+
   const steps = [
     {
       step: 1,
@@ -162,582 +167,324 @@ const LitematicaGuidePage = () => {
       
       <main className="container mx-auto px-4 pt-24 pb-16">
         {/* Hero Section */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
             <Badge variant="secondary" className="rounded-block font-bold px-4 py-2">
-              Tutorial Guide
+              <Sparkles className="w-4 h-4 mr-1" />
+              Minecraft Resources Hub
             </Badge>
           </div>
-          <h1 className="text-5xl font-bold font-minecraft text-primary mb-4">
-            LITEMATICA GUIDE
+          <h1 className="text-4xl md:text-5xl font-bold font-minecraft text-primary mb-4">
+            MINECRAFT TOOLS & RESOURCES
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Learn how to use Litematica to easily build any of our schematics in your own world. 
-            Perfect for both beginners and experienced builders.
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+            Discover the best mods, shaders, and tools for building, creating content, and enhancing your Minecraft experience. 
+            Everything you need to become a better builder.
           </p>
         </div>
 
-        {/* Top Banner Ad */}
-        <AdBanner adSlot="YOUR_BANNER_SLOT" className="mb-12" />
+        {/* Navigation Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
+          <TabsList className="grid w-full max-w-lg mx-auto grid-cols-2 h-12">
+            <TabsTrigger value="resources" className="text-base">
+              <Package className="w-4 h-4 mr-2" />
+              Mods & Shaders
+            </TabsTrigger>
+            <TabsTrigger value="guide" className="text-base">
+              <BookOpen className="w-4 h-4 mr-2" />
+              Litematica Guide
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Requirements Section */}
-        <Card className="mb-12 block-shadow border-0">
-          <CardHeader>
-            <CardTitle className="text-2xl font-minecraft text-primary">Requirements</CardTitle>
-            <CardDescription>What you'll need before getting started</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {requirements.map((req, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-                  {req.met ? (
-                    <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0" />
-                  ) : (
-                    <AlertCircle className="h-5 w-5 text-amber-500 flex-shrink-0" />
-                  )}
-                  <span className={req.met ? "text-foreground" : "text-muted-foreground font-medium"}>
-                    {req.name}
-                  </span>
+          {/* Resources Tab */}
+          <TabsContent value="resources" className="mt-8">
+            {/* Top Banner Ad */}
+            <AdBanner adSlot="YOUR_BANNER_SLOT" className="mb-8" />
+            
+            <ResourcesHub />
+            
+            {/* Bottom Ad */}
+            <AdBanner adSlot="YOUR_BANNER_SLOT" className="mt-12" />
+          </TabsContent>
+
+          {/* Litematica Guide Tab */}
+          <TabsContent value="guide" className="mt-8 space-y-12">
+            {/* Top Banner Ad */}
+            <AdBanner adSlot="YOUR_BANNER_SLOT" />
+
+            {/* Requirements Section */}
+            <Card className="block-shadow border-0">
+              <CardHeader>
+                <CardTitle className="text-2xl font-minecraft text-primary">Requirements</CardTitle>
+                <CardDescription>What you'll need before getting started</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {requirements.map((req, index) => (
+                    <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+                      {req.met ? (
+                        <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
+                      ) : (
+                        <AlertCircle className="h-5 w-5 text-accent flex-shrink-0" />
+                      )}
+                      <span className={req.met ? "text-foreground" : "text-muted-foreground font-medium"}>
+                        {req.name}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
 
-        {/* Quick Start Steps */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold font-minecraft text-primary mb-8 text-center">
-            Quick Start Guide
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {steps.map((step) => (
-              <Card 
-                key={step.step} 
-                className="text-center hover-lift block-shadow border-0 bg-card-pattern"
-              >
-                <CardHeader>
-                  <div className="bg-primary/10 rounded-block p-4 mb-3 inline-block">
-                    <step.icon className="h-8 w-8 text-primary mx-auto" />
-                  </div>
-                  <div className="bg-accent text-accent-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mx-auto mb-2">
-                    {step.step}
-                  </div>
-                  <CardTitle className="text-lg font-minecraft">{step.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-sm leading-relaxed">
-                    {step.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        {/* Detailed Guide Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-          <Card className="block-shadow border-0">
-            <CardHeader>
-              <CardTitle className="text-2xl font-minecraft text-primary">
-                What is Litematica?
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-muted-foreground">
-              <p>
-                Litematica is a powerful Minecraft mod that allows you to create, save, and load 
-                schematic files. It provides a holographic overlay in your world that shows you 
-                exactly where to place each block.
-              </p>
-              <p>
-                With Litematica, you can build complex structures with precision and speed. 
-                It's especially useful for recreating builds from tutorials or sharing your 
-                own creations with the community.
-              </p>
-              <div className="bg-primary/10 rounded-block p-4 border-l-4 border-primary">
-                <p className="text-foreground font-medium">
-                  💡 Pro Tip: Use the Easy Place mode to automatically place blocks 
-                  when you right-click with the correct item in hand!
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="block-shadow border-0">
-            <CardHeader>
-              <CardTitle className="text-2xl font-minecraft text-primary">
-                Detailed Installation Guide
-              </CardTitle>
-              <CardDescription>Follow these exact steps for a successful installation</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-4">
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    1
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Install Fabric or Forge Mod Loader</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      <strong>For Fabric (Recommended):</strong> Go to <a href="https://fabricmc.net/use/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">fabricmc.net</a>, download the installer, run it, select your Minecraft version, and click Install.
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      <strong>For Forge:</strong> Visit <a href="https://files.minecraftforge.net/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">minecraftforge.net</a>, select your version, download the installer, and run it.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    2
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Download MaLiLib Library (Required Dependency)</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Litematica REQUIRES MaLiLib to work. Go to <a href="https://www.curseforge.com/minecraft/mc-mods/malilib" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">CurseForge</a> or <a href="https://modrinth.com/mod/malilib" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Modrinth</a>.
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Download the version that matches BOTH your Minecraft version AND your mod loader (Fabric/Forge). Save the .jar file.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    3
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Download Litematica Mod</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Visit <a href="https://www.curseforge.com/minecraft/mc-mods/litematica" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">CurseForge</a> or <a href="https://modrinth.com/mod/litematica" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Modrinth</a>.
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Download the version matching your Minecraft version and mod loader. Save the .jar file.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    4
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Locate Your Mods Folder</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      <strong>Windows:</strong> Press <kbd className="px-2 py-1 bg-card rounded text-xs">Win + R</kbd>, type <code className="bg-card px-2 py-1 rounded text-xs">%appdata%</code>, press Enter. Open <code className="bg-card px-2 py-1 rounded text-xs">.minecraft/mods/</code>
-                    </p>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      <strong>Mac:</strong> Open Finder, press <kbd className="px-2 py-1 bg-card rounded text-xs">Cmd + Shift + G</kbd>, paste <code className="bg-card px-2 py-1 rounded text-xs">~/Library/Application Support/minecraft/mods/</code>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      <strong>Linux:</strong> Navigate to <code className="bg-card px-2 py-1 rounded text-xs">~/.minecraft/mods/</code>
-                    </p>
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">If the "mods" folder doesn't exist, create it manually!</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    5
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Install Both Mods</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Copy BOTH .jar files (MaLiLib AND Litematica) into the mods folder. Do NOT unzip them!
-                    </p>
-                    <p className="text-xs text-muted-foreground italic">
-                      The files should be named something like "malilib-fabric-1.20.1-0.16.3.jar" and "litematica-fabric-1.20.1-0.15.3.jar"
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    6
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Create Schematics Folder</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      In the <code className="bg-card px-2 py-1 rounded text-xs">.minecraft</code> folder, create a new folder called <code className="bg-card px-2 py-1 rounded text-xs">schematics</code> (if it doesn't exist).
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      This is where you'll place all your .litematic files to access them in-game.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    7
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Launch Minecraft</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Open Minecraft Launcher. In the profile dropdown, select the Fabric/Forge profile you installed. Click Play.
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Once in the main menu, click "Mods" to verify Litematica and MaLiLib appear in the list.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
-                  <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    8
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-2">Test It Works</h4>
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Join any world or server. Press <kbd className="px-2 py-1 bg-card rounded text-xs">M</kbd> key. If the Litematica menu opens, congratulations! 🎉
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      If nothing happens, double-check you installed both mods for the correct version and mod loader.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
-                <h4 className="font-bold text-foreground mb-2 flex items-center gap-2">
-                  <Lightbulb className="h-5 w-5 text-primary" />
-                  Installation Checklist
-                </h4>
-                <ul className="space-y-1 text-sm text-foreground">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Fabric/Forge installed for correct Minecraft version
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    MaLiLib .jar file in mods folder
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Litematica .jar file in mods folder
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Schematics folder created in .minecraft
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Both mods appear in Minecraft mods list
-                  </li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Step-by-Step Usage Tutorial */}
-        <Card className="mb-16 block-shadow border-0 bg-gradient-to-br from-accent/5 to-primary/5">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Book className="h-7 w-7 text-primary" />
-              <CardTitle className="text-2xl font-minecraft text-primary">Complete Usage Tutorial</CardTitle>
-            </div>
-            <CardDescription>Follow these steps to successfully use a schematic</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">1</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Download and Place Schematic File</h4>
-                  <p className="text-sm text-muted-foreground mb-2">Download the .litematic file from our builds page. Place it in: <code className="bg-muted px-2 py-1 rounded text-xs">.minecraft/schematics/</code></p>
-                  <p className="text-xs text-muted-foreground italic">Tip: You can organize files in subfolders within the schematics directory</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">2</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Load Schematic in Game</h4>
-                  <p className="text-sm text-muted-foreground mb-2">Launch Minecraft and join your world. Press <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">M</kbd> to open Litematica menu, then click "Load Schematics"</p>
-                  <p className="text-xs text-muted-foreground italic">If your file doesn't appear, click the folder icon to refresh</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">3</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Select and Load</h4>
-                  <p className="text-sm text-muted-foreground mb-2">Find your schematic in the list and click on it, then click the "Load" button at the bottom</p>
-                  <p className="text-xs text-muted-foreground italic">The schematic is now loaded but not yet placed in your world</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">4</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Position the Schematic</h4>
-                  <p className="text-sm text-muted-foreground mb-2">The schematic will appear as a preview. Move to where you want to build, then press <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">M</kbd> + <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">P</kbd> for placement menu</p>
-                  <p className="text-xs text-muted-foreground italic">Use the move tool to adjust position. Arrow keys nudge it one block at a time</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">5</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Check Material List</h4>
-                  <p className="text-sm text-muted-foreground mb-2">In the placement menu, click "Material List" to see all required blocks. Gather these materials before building</p>
-                  <p className="text-xs text-muted-foreground italic">The list shows exact quantities and highlights what you're missing</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">6</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Start Building</h4>
-                  <p className="text-sm text-muted-foreground mb-2">Press <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">ESC</kbd> to close menus. You'll see the holographic overlay. Place blocks following the ghost blocks</p>
-                  <p className="text-xs text-muted-foreground italic">Pro tip: Enable Easy Place mode (M → Config → easyPlaceMode) to place blocks by right-clicking</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">7</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Use Layer Mode (Optional)</h4>
-                  <p className="text-sm text-muted-foreground mb-2">Press <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">M</kbd> → Render Settings → Enable "Render Layers". Use scroll wheel to move through layers</p>
-                  <p className="text-xs text-muted-foreground italic">Perfect for building tall structures one layer at a time</p>
-                </div>
-              </div>
-
-              <div className="flex gap-4 p-4 bg-card rounded-lg border border-border">
-                <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">8</div>
-                <div className="flex-1">
-                  <h4 className="font-bold mb-2">Verify Your Build</h4>
-                  <p className="text-sm text-muted-foreground mb-2">Enable "Schematic Verifier" overlay in render settings. Misplaced blocks show in red, missing blocks in orange</p>
-                  <p className="text-xs text-muted-foreground italic">This helps you spot mistakes and ensures accuracy</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Keybinds Reference */}
-        <Card className="mb-16 block-shadow border-0">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Keyboard className="h-7 w-7 text-primary" />
-              <CardTitle className="text-2xl font-minecraft text-primary">Essential Keybinds</CardTitle>
-            </div>
-            <CardDescription>Master these shortcuts for efficient building</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {keybinds.map((bind, index) => (
-                <div key={index} className="flex items-start gap-4 p-4 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors">
-                  <kbd className="px-3 py-2 bg-card border-2 border-border rounded font-mono text-sm font-bold min-w-[80px] text-center shadow-sm">
-                    {bind.key}
-                  </kbd>
-                  <div className="flex-1">
-                    <h4 className="font-semibold mb-1">{bind.action}</h4>
-                    <p className="text-xs text-muted-foreground">{bind.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
-              <p className="text-sm text-foreground">
-                <strong>Note:</strong> All keybinds can be customized in Options → Controls → Litematica
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Mid-page Ad */}
-        <AdBanner adSlot="YOUR_BANNER_SLOT" className="mb-16" />
-
-        {/* Advanced Tips */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold font-minecraft text-primary mb-8 text-center">
-            Advanced Tips & Tricks
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {advancedTips.map((tip, index) => (
-              <Card key={index} className="block-shadow border-0 hover-lift">
-                <CardHeader>
-                  <div className="bg-accent/10 rounded-block p-3 mb-3 inline-block">
-                    <tip.icon className="h-6 w-6 text-accent" />
-                  </div>
-                  <CardTitle className="text-lg">{tip.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{tip.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        {/* Configuration Guide */}
-        <Card className="mb-16 block-shadow border-0">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Settings className="h-7 w-7 text-primary" />
-              <CardTitle className="text-2xl font-minecraft text-primary">Important Settings</CardTitle>
-            </div>
-            <CardDescription>Optimize Litematica for your workflow</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="p-4 bg-muted/30 rounded-lg space-y-2">
-                <h4 className="font-bold flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-accent" />
-                  Easy Place Mode
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  <strong>Path:</strong> M → Config → Generic → easyPlaceMode
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Enable this to automatically place blocks when right-clicking with the correct item. Essential for fast building!
-                </p>
-              </div>
-
-              <div className="p-4 bg-muted/30 rounded-lg space-y-2">
-                <h4 className="font-bold flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-accent" />
-                  Render Layers
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  <strong>Path:</strong> M → Config → Visuals → enableRendering → renderLayers
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Shows one layer at a time. Use scroll wheel to navigate layers. Perfect for complex builds.
-                </p>
-              </div>
-
-              <div className="p-4 bg-muted/30 rounded-lg space-y-2">
-                <h4 className="font-bold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-accent" />
-                  Schematic Verifier
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  <strong>Path:</strong> M → Config → Visuals → enableSchematicRendering → schematicVerifier
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Highlights misplaced (red) and missing (orange) blocks. Helps ensure perfect accuracy.
-                </p>
-              </div>
-
-              <div className="p-4 bg-muted/30 rounded-lg space-y-2">
-                <h4 className="font-bold flex items-center gap-2">
-                  <MousePointer className="h-4 w-4 text-accent" />
-                  Pick Block from Schematic
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  <strong>Path:</strong> M → Config → Generic → pickBlockEnabled
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Middle-click on schematic blocks to pick them, even if you don't have them in inventory.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Troubleshooting */}
-        <Card className="mb-16 block-shadow border-0">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Wrench className="h-7 w-7 text-primary" />
-              <CardTitle className="text-2xl font-minecraft text-primary">Troubleshooting</CardTitle>
-            </div>
-            <CardDescription>Solutions to common problems</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {troubleshooting.map((item, index) => (
-              <div key={index} className="p-4 bg-muted/30 rounded-lg border-l-4 border-accent/50 hover:border-accent transition-colors">
-                <h4 className="font-bold text-destructive mb-2 flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4" />
-                  {item.problem}
-                </h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Solution:</strong> {item.solution}
-                </p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Video Resources */}
-        <Card className="mb-16 block-shadow border-0 bg-gradient-to-br from-primary/5 to-accent/5">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Video className="h-7 w-7 text-primary" />
-              <CardTitle className="text-2xl font-minecraft text-primary">Video Tutorials</CardTitle>
-            </div>
-            <CardDescription>Visual guides for different learning styles</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-muted-foreground">
-              Prefer watching videos? Check out these comprehensive YouTube tutorials that cover everything from installation to advanced techniques:
-            </p>
-            <ul className="space-y-2 text-sm text-muted-foreground ml-4">
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-1">▸</span>
-                <span>Search "Litematica tutorial" on YouTube for complete installation guides</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-1">▸</span>
-                <span>Look for tutorials specific to your Minecraft version</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary mt-1">▸</span>
-                <span>Watch creator-specific tutorials for building techniques and tips</span>
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        {/* FAQ Section */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold font-minecraft text-primary mb-8 text-center">
-            Frequently Asked Questions
-          </h2>
-          <Card className="block-shadow border-0">
-            <CardContent className="pt-6">
-              <Accordion type="single" collapsible className="w-full">
-                {faqs.map((faq, index) => (
-                  <AccordionItem key={index} value={`item-${index}`}>
-                    <AccordionTrigger className="text-left font-semibold">
-                      {faq.question}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground">
-                      {faq.answer}
-                    </AccordionContent>
-                  </AccordionItem>
+            {/* Quick Start Steps */}
+            <div>
+              <h2 className="text-3xl font-bold font-minecraft text-primary mb-8 text-center">
+                Quick Start Guide
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {steps.map((step) => (
+                  <Card 
+                    key={step.step} 
+                    className="text-center hover-lift block-shadow border-0 bg-card-pattern"
+                  >
+                    <CardHeader>
+                      <div className="bg-primary/10 rounded-block p-4 mb-3 inline-block">
+                        <step.icon className="h-8 w-8 text-primary mx-auto" />
+                      </div>
+                      <div className="bg-accent text-accent-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mx-auto mb-2">
+                        {step.step}
+                      </div>
+                      <CardTitle className="text-lg font-minecraft">{step.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <CardDescription className="text-sm leading-relaxed">
+                        {step.description}
+                      </CardDescription>
+                    </CardContent>
+                  </Card>
                 ))}
-              </Accordion>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Resources Section */}
-        <Card className="block-shadow border-0 bg-gradient-to-br from-primary/5 to-accent/5">
-          <CardContent className="p-8 text-center">
-            <h3 className="text-2xl font-bold font-minecraft text-primary mb-4">
-              Ready to Start Building?
-            </h3>
-            <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-              Browse our collection of amazing builds and download schematics to use with Litematica.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" onClick={() => window.location.href = '/builds'}>
-                <Download className="mr-2 h-5 w-5" />
-                Browse Builds
-              </Button>
-              <Button 
-                size="lg" 
-                variant="outline"
-                onClick={() => window.open('https://www.curseforge.com/minecraft/mc-mods/litematica', '_blank')}
-              >
-                <ExternalLink className="mr-2 h-5 w-5" />
-                Download Litematica
-              </Button>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+
+            {/* Detailed Guide Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+              <Card className="block-shadow border-0">
+                <CardHeader>
+                  <CardTitle className="text-2xl font-minecraft text-primary">
+                    What is Litematica?
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 text-muted-foreground">
+                  <p>
+                    Litematica is a powerful Minecraft mod that allows you to create, save, and load 
+                    schematic files. It provides a holographic overlay in your world that shows you 
+                    exactly where to place each block.
+                  </p>
+                  <p>
+                    With Litematica, you can build complex structures with precision and speed. 
+                    It's especially useful for recreating builds from tutorials or sharing your 
+                    own creations with the community.
+                  </p>
+                  <div className="bg-primary/10 rounded-block p-4 border-l-4 border-primary">
+                    <p className="text-foreground font-medium">
+                      💡 Pro Tip: Use the Easy Place mode to automatically place blocks 
+                      when you right-click with the correct item in hand!
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="block-shadow border-0">
+                <CardHeader>
+                  <CardTitle className="text-2xl font-minecraft text-primary">
+                    Detailed Installation Guide
+                  </CardTitle>
+                  <CardDescription>Follow these exact steps for a successful installation</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
+                      <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+                        1
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-2">Install Fabric or Forge Mod Loader</h4>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          <strong>For Fabric (Recommended):</strong> Go to <a href="https://fabricmc.net/use/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">fabricmc.net</a>, download the installer, run it, select your Minecraft version, and click Install.
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          <strong>For Forge:</strong> Visit <a href="https://files.minecraftforge.net/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">minecraftforge.net</a>, select your version, download the installer, and run it.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
+                      <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+                        2
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-2">Download MaLiLib Library (Required)</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Litematica REQUIRES MaLiLib to work. Download from <a href="https://modrinth.com/mod/malilib" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Modrinth</a> matching your MC version and mod loader.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
+                      <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+                        3
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-2">Download Litematica Mod</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Get it from <a href="https://modrinth.com/mod/litematica" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Modrinth</a>. Match your Minecraft version and mod loader.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-muted/30 rounded-lg">
+                      <div className="bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+                        4
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-2">Install Both Mods</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Copy both .jar files to <code className="bg-card px-2 py-1 rounded text-xs">.minecraft/mods/</code>. Don't unzip them!
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Keybinds Reference */}
+            <Card className="block-shadow border-0">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Keyboard className="h-7 w-7 text-primary" />
+                  <CardTitle className="text-2xl font-minecraft text-primary">Essential Keybinds</CardTitle>
+                </div>
+                <CardDescription>Master these shortcuts for efficient building</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {keybinds.map((bind, index) => (
+                    <div key={index} className="flex items-start gap-4 p-4 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors">
+                      <kbd className="px-3 py-2 bg-card border-2 border-border rounded font-mono text-sm font-bold min-w-[80px] text-center shadow-sm">
+                        {bind.key}
+                      </kbd>
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-1">{bind.action}</h4>
+                        <p className="text-xs text-muted-foreground">{bind.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Mid-page Ad */}
+            <AdBanner adSlot="YOUR_BANNER_SLOT" />
+
+            {/* Advanced Tips */}
+            <div>
+              <h2 className="text-3xl font-bold font-minecraft text-primary mb-8 text-center">
+                Advanced Tips & Tricks
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {advancedTips.map((tip, index) => (
+                  <Card key={index} className="block-shadow border-0 hover-lift">
+                    <CardHeader>
+                      <div className="bg-accent/10 rounded-block p-3 mb-3 inline-block">
+                        <tip.icon className="h-6 w-6 text-accent" />
+                      </div>
+                      <CardTitle className="text-lg">{tip.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{tip.description}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* Troubleshooting */}
+            <Card className="block-shadow border-0">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Wrench className="h-7 w-7 text-primary" />
+                  <CardTitle className="text-2xl font-minecraft text-primary">Troubleshooting</CardTitle>
+                </div>
+                <CardDescription>Solutions to common problems</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Accordion type="single" collapsible className="w-full">
+                  {troubleshooting.map((item, index) => (
+                    <AccordionItem key={index} value={`item-${index}`}>
+                      <AccordionTrigger className="text-left hover:no-underline">
+                        <span className="font-semibold">{item.problem}</span>
+                      </AccordionTrigger>
+                      <AccordionContent className="text-muted-foreground">
+                        {item.solution}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </CardContent>
+            </Card>
+
+            {/* FAQ Section */}
+            <Card className="block-shadow border-0">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Book className="h-7 w-7 text-primary" />
+                  <CardTitle className="text-2xl font-minecraft text-primary">Frequently Asked Questions</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Accordion type="single" collapsible className="w-full">
+                  {faqs.map((faq, index) => (
+                    <AccordionItem key={index} value={`faq-${index}`}>
+                      <AccordionTrigger className="text-left hover:no-underline">
+                        <span className="font-semibold">{faq.question}</span>
+                      </AccordionTrigger>
+                      <AccordionContent className="text-muted-foreground">
+                        {faq.answer}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </CardContent>
+            </Card>
+
+            {/* Video Tutorial Section */}
+            <Card className="block-shadow border-0 bg-gradient-to-br from-accent/5 to-primary/5">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Video className="h-7 w-7 text-primary" />
+                  <CardTitle className="text-2xl font-minecraft text-primary">Video Tutorial</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="text-center space-y-4">
+                <p className="text-muted-foreground">
+                  Prefer watching? Check out our video guide for a complete walkthrough of Litematica.
+                </p>
+                <Button 
+                  size="lg" 
+                  className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block"
+                  onClick={() => window.open('https://youtube.com/@CrafTech26', '_blank')}
+                >
+                  <Video className="mr-2 h-5 w-5" />
+                  Watch on YouTube
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Bottom Ad */}
+            <AdBanner adSlot="YOUR_BANNER_SLOT" />
+          </TabsContent>
+        </Tabs>
       </main>
       
       <Footer />

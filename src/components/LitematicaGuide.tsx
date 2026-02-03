@@ -1,33 +1,29 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Book, Download, Play, ExternalLink } from "lucide-react";
+import { Book, Download, Package, Palette, Sparkles } from "lucide-react";
 
 const LitematicaGuide = () => {
-  const steps = [
+  const highlights = [
     {
-      step: 1,
-      title: "Install Litematica",
-      description: "Download and install the Litematica mod for your Minecraft version",
-      icon: Download,
+      title: "Popular Mods",
+      description: "Litematica, WorldEdit, Axiom, and more essential building mods",
+      icon: Package,
     },
     {
-      step: 2,
-      title: "Download Schematics",
-      description: "Get the .litematic files from our build collection",
-      icon: Download,
+      title: "Best Shaders",
+      description: "Stunning shaders for showcasing and cinematic shots",
+      icon: Palette,
     },
     {
-      step: 3,
-      title: "Load in Game",
-      description: "Use Litematica hotkeys to load and position your schematic",
-      icon: Play,
-    },
-    {
-      step: 4,
-      title: "Start Building",
-      description: "Follow the holographic overlay to build block by block",
+      title: "Complete Guides",
+      description: "Step-by-step tutorials for installation and usage",
       icon: Book,
+    },
+    {
+      title: "Editor's Picks",
+      description: "Hand-picked recommendations for builders and creators",
+      icon: Sparkles,
     },
   ];
 
@@ -37,37 +33,35 @@ const LitematicaGuide = () => {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
             <Badge variant="secondary" className="rounded-block font-bold px-4 py-2">
-              Tutorial Guide
+              <Sparkles className="w-4 h-4 mr-1" />
+              Resources Hub
             </Badge>
           </div>
           <h2 className="text-4xl font-bold font-minecraft text-primary mb-4">
-            LITEMATICA GUIDE
+            MINECRAFT TOOLS & MODS
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Learn how to use Litematica to easily build any of our schematics in your own world. 
-            Perfect for both beginners and experienced builders.
+            Discover the best mods, shaders, and tools to enhance your building experience. 
+            Everything you need in one place.
           </p>
         </div>
 
-        {/* Quick Start Steps */}
+        {/* Highlights Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {steps.map((step) => (
+          {highlights.map((item, index) => (
             <Card 
-              key={step.step} 
+              key={index} 
               className="text-center hover-lift block-shadow border-0 bg-card-pattern"
             >
               <CardHeader>
                 <div className="bg-primary/10 rounded-block p-4 mb-3 inline-block">
-                  <step.icon className="h-8 w-8 text-primary mx-auto" />
+                  <item.icon className="h-8 w-8 text-primary mx-auto" />
                 </div>
-                <div className="bg-accent text-accent-foreground rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mx-auto mb-2">
-                  {step.step}
-                </div>
-                <CardTitle className="text-lg font-minecraft">{step.title}</CardTitle>
+                <CardTitle className="text-lg font-minecraft">{item.title}</CardTitle>
               </CardHeader>
               <CardContent>
                 <CardDescription className="text-sm leading-relaxed">
-                  {step.description}
+                  {item.description}
                 </CardDescription>
               </CardContent>
             </Card>
@@ -81,8 +75,8 @@ const LitematicaGuide = () => {
             className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block font-bold px-8"
             onClick={() => window.location.href = '/litematica-guide'}
           >
-            <Book className="mr-2 h-5 w-5" />
-            Detailed Litematica Guide
+            <Package className="mr-2 h-5 w-5" />
+            Browse Mods & Shaders
           </Button>
         </div>
       </div>
