@@ -12,7 +12,7 @@ const Navigation = () => {
   const navItems = [
     { name: "Builds", href: "/builds", isRoute: true },
     { name: "Community", href: "/community-builds", isRoute: true },
-    { name: "Litematica Guide", href: "/litematica-guide", isRoute: true },
+    { name: "Tools & Mods", href: "/litematica-guide", isRoute: true },
   ];
 
   return (
