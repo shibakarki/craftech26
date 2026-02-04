@@ -1,4 +1,87 @@
-import { MinecraftMod, MinecraftShader, EditorPick } from '@/types/minecraft-resources';
+import { MinecraftMod, MinecraftShader, EditorPick, ResourcePreviewImage } from '@/types/minecraft-resources';
+
+// Local image imports for mods
+import litematicaMaterialList from '@/assets/resources/litematica-material-list.webp';
+import litematicaHud from '@/assets/resources/litematica-hud.webp';
+import litematicaVerifier from '@/assets/resources/litematica-verifier.webp';
+import litematicaHighlights from '@/assets/resources/litematica-highlights.webp';
+
+import sodiumUnderwater from '@/assets/resources/sodium-underwater.webp';
+import sodiumBiomeBlending from '@/assets/resources/sodium-biome-blending.webp';
+import sodiumFluidRendering from '@/assets/resources/sodium-fluid-rendering.webp';
+import sodiumShading from '@/assets/resources/sodium-shading.webp';
+
+import irisSunset from '@/assets/resources/iris-sunset.webp';
+import irisMountain from '@/assets/resources/iris-mountain.webp';
+
+import distantHorizonsHero from '@/assets/resources/distant-horizons-hero.webp';
+import distantHorizonsModded from '@/assets/resources/distant-horizons-modded.webp';
+import distantHorizonsNether from '@/assets/resources/distant-horizons-nether.webp';
+import distantHorizonsCliff from '@/assets/resources/distant-horizons-cliff.webp';
+
+import axiomEditor from '@/assets/resources/axiom-editor.webp';
+import axiomMove from '@/assets/resources/axiom-move.webp';
+import axiomReplace from '@/assets/resources/axiom-replace.webp';
+import axiomContext from '@/assets/resources/axiom-context.webp';
+
+// Local image imports for shaders
+import complementaryHero from '@/assets/resources/complementary-hero.webp';
+import complementaryLighting from '@/assets/resources/complementary-lighting.webp';
+import complementaryWater from '@/assets/resources/complementary-water.webp';
+import complementaryVillage from '@/assets/resources/complementary-village.webp';
+
+import bslHero from '@/assets/resources/bsl-hero.webp';
+import bslSunset from '@/assets/resources/bsl-sunset.webp';
+import bslWater from '@/assets/resources/bsl-water.webp';
+import bslBloom from '@/assets/resources/bsl-bloom.webp';
+
+// Preview images organized by resource
+const litematicaImages: ResourcePreviewImage[] = [
+  { url: litematicaMaterialList, alt: 'Litematica material list screen showing required blocks', caption: 'Material List Screen' },
+  { url: litematicaHud, alt: 'Litematica HUD displaying shopping list overlay', caption: 'Material List HUD' },
+  { url: litematicaVerifier, alt: 'Litematica schematic verifier checking build accuracy', caption: 'Schematic Verifier' },
+  { url: litematicaHighlights, alt: 'Litematica in-world highlights showing block placement', caption: 'Verifier Highlights' }
+];
+
+const sodiumImages: ResourcePreviewImage[] = [
+  { url: sodiumUnderwater, alt: 'Sodium underwater lighting improvements in Minecraft', caption: 'Underwater Lighting' },
+  { url: sodiumBiomeBlending, alt: 'Sodium biome blending with smooth gradients', caption: 'Biome Blending' },
+  { url: sodiumFluidRendering, alt: 'Sodium fluid rendering with smooth water lighting', caption: 'Fluid Rendering' },
+  { url: sodiumShading, alt: 'Sodium block shading improvements for smoother shadows', caption: 'Block Shading' }
+];
+
+const irisImages: ResourcePreviewImage[] = [
+  { url: irisSunset, alt: 'Iris Shaders beautiful sunset with Complementary Shaders', caption: 'Sunset with Shaders' },
+  { url: irisMountain, alt: 'Iris Shaders wide mountain vista in Minecraft', caption: 'Mountain Vista' }
+];
+
+const distantHorizonsImages: ResourcePreviewImage[] = [
+  { url: distantHorizonsHero, alt: 'Distant Horizons showing far terrain render in Minecraft', caption: 'A Distant Horizon' },
+  { url: distantHorizonsModded, alt: 'Distant Horizons with modded terrain generation', caption: 'Modded Terrain' },
+  { url: distantHorizonsNether, alt: 'Distant Horizons nether cave support', caption: 'Nether Support' },
+  { url: distantHorizonsCliff, alt: 'Distant Horizons cliffside view at 512 render distance', caption: 'Cliffside View' }
+];
+
+const axiomImages: ResourcePreviewImage[] = [
+  { url: axiomEditor, alt: 'Axiom editor mode showing 3D editing tools', caption: 'Editor Mode' },
+  { url: axiomContext, alt: 'Axiom builder context menu with capabilities', caption: 'Context Menu' },
+  { url: axiomMove, alt: 'Axiom move builder tool demonstration', caption: 'Move Tool' },
+  { url: axiomReplace, alt: 'Axiom replace mode for efficient block swapping', caption: 'Replace Mode' }
+];
+
+const complementaryImages: ResourcePreviewImage[] = [
+  { url: complementaryHero, alt: 'Complementary Reimagined shader sunset scene', caption: 'Stunning Sunset' },
+  { url: complementaryLighting, alt: 'Complementary Reimagined volumetric lighting', caption: 'Volumetric Lighting' },
+  { url: complementaryWater, alt: 'Complementary Reimagined water reflections', caption: 'Water Reflections' },
+  { url: complementaryVillage, alt: 'Complementary Reimagined village scene', caption: 'Village Scene' }
+];
+
+const bslImages: ResourcePreviewImage[] = [
+  { url: bslHero, alt: 'BSL Shaders colorful minecraft scene', caption: 'Vibrant Colors' },
+  { url: bslSunset, alt: 'BSL Shaders sunset with bloom effects', caption: 'Sunset Bloom' },
+  { url: bslWater, alt: 'BSL Shaders water reflections and lighting', caption: 'Water Effects' },
+  { url: bslBloom, alt: 'BSL Shaders bloom and lighting effects', caption: 'Bloom Effects' }
+];
 
 export const minecraftMods: MinecraftMod[] = [
   {
@@ -9,7 +92,8 @@ export const minecraftMods: MinecraftMod[] = [
     minecraftVersions: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4'],
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/litematica',
-    thumbnailUrl: 'https://cdn.modrinth.com/data/ccKDOlHs/icon.png',
+    thumbnailUrl: 'https://cdn.modrinth.com/data/bEpr0Arc/25b5529d7a3b030ac136a6ce879d8ed2a1aa4a8d.png',
+    previewImages: litematicaImages,
     featured: true,
     popularity: 'high',
     tags: ['schematic', 'building', 'utility']
@@ -35,7 +119,8 @@ export const minecraftMods: MinecraftMod[] = [
     minecraftVersions: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1'],
     modLoaders: ['fabric'],
     downloadUrl: 'https://modrinth.com/mod/axiom',
-    thumbnailUrl: 'https://cdn.modrinth.com/data/T6auz5G6/icon.png',
+    thumbnailUrl: 'https://cdn.modrinth.com/data/N6n5dqoA/dd175669d5ac228dc00453d13528ad26c1f056ac.png',
+    previewImages: axiomImages,
     featured: true,
     popularity: 'high',
     tags: ['sculpting', 'terrain', 'professional']
@@ -48,7 +133,8 @@ export const minecraftMods: MinecraftMod[] = [
     minecraftVersions: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4'],
     modLoaders: ['fabric'],
     downloadUrl: 'https://modrinth.com/mod/sodium',
-    thumbnailUrl: 'https://cdn.modrinth.com/data/AANobbMI/icon.png',
+    thumbnailUrl: 'https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp',
+    previewImages: sodiumImages,
     featured: true,
     popularity: 'high',
     tags: ['performance', 'optimization', 'fps']
@@ -61,7 +147,8 @@ export const minecraftMods: MinecraftMod[] = [
     minecraftVersions: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4'],
     modLoaders: ['fabric'],
     downloadUrl: 'https://modrinth.com/mod/iris',
-    thumbnailUrl: 'https://cdn.modrinth.com/data/YL57xq9U/icon.png',
+    thumbnailUrl: 'https://cdn.modrinth.com/data/YL57xq9U/18d0e7f076d3d6ed5bedd472b853909aac5da202_96.webp',
+    previewImages: irisImages,
     featured: true,
     popularity: 'high',
     tags: ['shaders', 'graphics', 'performance']
@@ -152,7 +239,8 @@ export const minecraftMods: MinecraftMod[] = [
     minecraftVersions: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1'],
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/distanthorizons',
-    thumbnailUrl: 'https://cdn.modrinth.com/data/uCdwusMi/icon.png',
+    thumbnailUrl: 'https://cdn.modrinth.com/data/uCdwusMi/e716cda9bb568b5373ff76e363fb4c6d7278fba6_96.webp',
+    previewImages: distantHorizonsImages,
     featured: true,
     popularity: 'high',
     tags: ['lod', 'render-distance', 'visual']
@@ -164,7 +252,8 @@ export const minecraftShaders: MinecraftShader[] = [
     id: 'complementary-reimagined',
     name: 'Complementary Reimagined',
     description: 'Stunning visuals with excellent performance. Perfect balance for builders who want beauty without lag.',
-    previewImageUrl: 'https://cdn.modrinth.com/data/HVnmMxH1/images/fba7ce9e60a0c0d3c7af52bd0d6d7ad0a1c6c3e2.png',
+    previewImageUrl: complementaryHero,
+    previewImages: complementaryImages,
     performanceLevel: 'medium',
     recommendedGpuTier: 'mid-range',
     downloadUrl: 'https://modrinth.com/shader/complementary-reimagined',
@@ -175,7 +264,8 @@ export const minecraftShaders: MinecraftShader[] = [
     id: 'bsl',
     name: 'BSL Shaders',
     description: 'Beautiful, customizable shaders with vibrant colors and smooth lighting transitions.',
-    previewImageUrl: 'https://cdn.modrinth.com/data/Q1vvjJYV/images/5c7f3b9e8d5a1c2b3d4e5f6a7b8c9d0e1f2a3b4c.png',
+    previewImageUrl: bslHero,
+    previewImages: bslImages,
     performanceLevel: 'medium',
     recommendedGpuTier: 'mid-range',
     downloadUrl: 'https://modrinth.com/shader/bsl-shaders',
