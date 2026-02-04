@@ -1,10 +1,10 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, ExternalLink, Star, CheckCircle2, Cpu, Gauge } from 'lucide-react';
+import { Download, ExternalLink, Star, Cpu, Gauge } from 'lucide-react';
 import { MinecraftMod, MinecraftShader } from '@/types/minecraft-resources';
-import { AspectRatio } from '@/components/ui/aspect-ratio';
-import { useState } from 'react';
+import { ImageGallery } from './ImageGallery';
+import { ResourceAttribution } from './ResourceAttribution';
 
 interface ResourceDetailModalProps {
   resource: MinecraftMod | MinecraftShader | null;
@@ -34,13 +34,13 @@ const categoryIcons = {
 };
 
 export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceDetailModalProps) => {
-  const [imageError, setImageError] = useState(false);
-
   if (!resource || !type) return null;
 
   const isMod = type === 'mod';
   const mod = resource as MinecraftMod;
   const shader = resource as MinecraftShader;
+
+  const previewImages = isMod ? mod.previewImages : shader.previewImages;
 
   const installSteps = isMod ? [
     `Download from ${mod.downloadUrl.includes('modrinth') ? 'Modrinth' : 'the official site'}`,
@@ -60,7 +60,7 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-start gap-4">
             {isMod && mod.thumbnailUrl ? (
@@ -68,6 +68,7 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
                 src={mod.thumbnailUrl}
                 alt={mod.name}
                 className="w-16 h-16 rounded-lg object-cover pixelated bg-muted"
+                loading="lazy"
               />
             ) : isMod ? (
               <div className="w-16 h-16 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -90,22 +91,28 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
           </div>
         </DialogHeader>
 
-        {/* Shader Preview */}
-        {!isMod && !imageError && (
-          <div className="rounded-lg overflow-hidden">
-            <AspectRatio ratio={16 / 9}>
+        <div className="space-y-6">
+          {/* Image Gallery */}
+          {previewImages && previewImages.length > 0 && (
+            <ImageGallery 
+              images={previewImages} 
+              resourceName={resource.name} 
+            />
+          )}
+
+          {/* Fallback for shaders without gallery */}
+          {!isMod && (!shader.previewImages || shader.previewImages.length === 0) && shader.previewImageUrl && (
+            <div className="rounded-lg overflow-hidden">
               <img 
                 src={shader.previewImageUrl}
-                alt={shader.name}
-                className="w-full h-full object-cover"
-                onError={() => setImageError(true)}
+                alt={`${shader.name} preview`}
+                className="w-full aspect-video object-cover"
+                loading="lazy"
               />
-            </AspectRatio>
-          </div>
-        )}
+            </div>
+          )}
 
-        <div className="space-y-6">
-          {/* Quick Info */}
+          {/* Quick Info Badges */}
           <div className="flex flex-wrap gap-2">
             {isMod ? (
               <>
@@ -138,7 +145,7 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
             )}
           </div>
 
-          {/* Compatibility */}
+          {/* Compatibility Info */}
           <div className="bg-muted/30 rounded-lg p-4 space-y-3">
             <h4 className="font-bold flex items-center gap-2">
               <Cpu className="w-4 h-4 text-primary" />
@@ -180,7 +187,17 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
             </ol>
           </div>
 
-          {/* Download Button */}
+          {/* Attribution */}
+          <ResourceAttribution 
+            resourceName={resource.name}
+            sourceUrl={isMod ? mod.downloadUrl : shader.downloadUrl}
+            sourceName={isMod 
+              ? (mod.downloadUrl.includes('modrinth') ? 'Modrinth' : 'Official Site')
+              : (shader.downloadUrl.includes('modrinth') ? 'Modrinth' : 'Official Site')
+            }
+          />
+
+          {/* Download Buttons */}
           <div className="flex gap-3 pt-2">
             <Button 
               size="lg" 

@@ -1,5 +1,11 @@
 // Type definitions for Minecraft Resources Hub
 
+export interface ResourcePreviewImage {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface MinecraftMod {
   id: string;
   name: string;
@@ -9,6 +15,7 @@ export interface MinecraftMod {
   modLoaders: ('fabric' | 'forge')[];
   downloadUrl: string;
   thumbnailUrl?: string;
+  previewImages?: ResourcePreviewImage[];
   featured?: boolean;
   popularity: 'high' | 'medium' | 'low';
   tags: string[];
@@ -19,6 +26,7 @@ export interface MinecraftShader {
   name: string;
   description: string;
   previewImageUrl: string;
+  previewImages?: ResourcePreviewImage[];
   performanceLevel: 'low' | 'medium' | 'high';
   recommendedGpuTier: 'integrated' | 'entry' | 'mid-range' | 'high-end';
   downloadUrl: string;
