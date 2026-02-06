@@ -1,4 +1,4 @@
-import { MinecraftMod, MinecraftShader, EditorPick, ResourcePreviewImage } from '@/types/minecraft-resources';
+import { MinecraftMod, MinecraftShader, EditorPick, ResourcePreviewImage, ShaderComparisonImage } from '@/types/minecraft-resources';
 
 // Local image imports for mods
 import litematicaMaterialList from '@/assets/resources/litematica-material-list.webp';
@@ -24,6 +24,8 @@ import axiomMove from '@/assets/resources/axiom-move.webp';
 import axiomReplace from '@/assets/resources/axiom-replace.webp';
 import axiomContext from '@/assets/resources/axiom-context.webp';
 
+import effortlessBuildingHero from '@/assets/resources/effortless-building-hero.webp';
+
 // Local image imports for shaders
 import complementaryHero from '@/assets/resources/complementary-hero.webp';
 import complementaryLighting from '@/assets/resources/complementary-lighting.webp';
@@ -34,6 +36,21 @@ import bslHero from '@/assets/resources/bsl-hero.webp';
 import bslSunset from '@/assets/resources/bsl-sunset.webp';
 import bslWater from '@/assets/resources/bsl-water.webp';
 import bslBloom from '@/assets/resources/bsl-bloom.webp';
+
+import nostalgiaHero from '@/assets/resources/nostalgia-hero.webp';
+import nostalgiaSunset from '@/assets/resources/nostalgia-sunset.webp';
+import nostalgiaMorning from '@/assets/resources/nostalgia-morning.webp';
+import nostalgiaWater from '@/assets/resources/nostalgia-water.webp';
+
+import sdvHero from '@/assets/resources/sdv-hero.webp';
+import sdvGolden from '@/assets/resources/sdv-golden.webp';
+import sdvNether from '@/assets/resources/sdv-nether.webp';
+import sdvEnd from '@/assets/resources/sdv-end.webp';
+
+import kappaHero from '@/assets/resources/kappa-hero.webp';
+import kappaSunset from '@/assets/resources/kappa-sunset.webp';
+import kappaWater from '@/assets/resources/kappa-water.webp';
+import kappaClouds from '@/assets/resources/kappa-clouds.webp';
 
 // Preview images organized by resource
 const litematicaImages: ResourcePreviewImage[] = [
@@ -69,6 +86,10 @@ const axiomImages: ResourcePreviewImage[] = [
   { url: axiomReplace, alt: 'Axiom replace mode for efficient block swapping', caption: 'Replace Mode' }
 ];
 
+const effortlessBuildingImages: ResourcePreviewImage[] = [
+  { url: effortlessBuildingHero, alt: 'Effortless Building radial menu showing build modes', caption: 'Build Modes Menu' }
+];
+
 const complementaryImages: ResourcePreviewImage[] = [
   { url: complementaryHero, alt: 'Complementary Reimagined shader sunset scene', caption: 'Stunning Sunset' },
   { url: complementaryLighting, alt: 'Complementary Reimagined volumetric lighting', caption: 'Volumetric Lighting' },
@@ -82,6 +103,68 @@ const bslImages: ResourcePreviewImage[] = [
   { url: bslWater, alt: 'BSL Shaders water reflections and lighting', caption: 'Water Effects' },
   { url: bslBloom, alt: 'BSL Shaders bloom and lighting effects', caption: 'Bloom Effects' }
 ];
+
+const nostalgiaImages: ResourcePreviewImage[] = [
+  { url: nostalgiaHero, alt: 'Nostalgia Shader scenic Minecraft landscape', caption: 'Classic Beauty' },
+  { url: nostalgiaSunset, alt: 'Nostalgia Shader warm sunset lighting', caption: 'Warm Sunset' },
+  { url: nostalgiaMorning, alt: 'Nostalgia Shader soft morning light', caption: 'Morning Light' },
+  { url: nostalgiaWater, alt: 'Nostalgia Shader water reflections', caption: 'Water Effects' }
+];
+
+const sdvImages: ResourcePreviewImage[] = [
+  { url: sdvHero, alt: 'Super Duper Vanilla shader four biome collage', caption: 'Four Wonders' },
+  { url: sdvGolden, alt: 'Super Duper Vanilla golden hour lighting', caption: 'Golden Hour' },
+  { url: sdvNether, alt: 'Super Duper Vanilla nether crimson forest', caption: 'Crimson Forest' },
+  { url: sdvEnd, alt: 'Super Duper Vanilla end dimension nostalgia', caption: 'End Shores' }
+];
+
+const kappaImages: ResourcePreviewImage[] = [
+  { url: kappaHero, alt: 'Kappa Shader realistic Minecraft landscape', caption: 'Realistic Vista' },
+  { url: kappaSunset, alt: 'Kappa Shader atmospheric sunset scene', caption: 'Atmospheric Sunset' },
+  { url: kappaWater, alt: 'Kappa Shader realistic water reflections', caption: 'Realistic Water' },
+  { url: kappaClouds, alt: 'Kappa Shader procedural cloud layers', caption: 'Cloud Layers' }
+];
+
+// Comparison images for shaders (before/after vanilla)
+const complementaryComparison: ShaderComparisonImage = {
+  before: sodiumUnderwater, // Using vanilla-like image
+  after: complementaryWater,
+  beforeAlt: 'Vanilla Minecraft water scene',
+  afterAlt: 'Complementary Reimagined shader water with reflections',
+  caption: 'Water Effects Comparison'
+};
+
+const bslComparison: ShaderComparisonImage = {
+  before: sodiumShading,
+  after: bslBloom,
+  beforeAlt: 'Vanilla Minecraft lighting',
+  afterAlt: 'BSL Shaders with bloom effects',
+  caption: 'Bloom Effects Comparison'
+};
+
+const nostalgiaComparison: ShaderComparisonImage = {
+  before: sodiumBiomeBlending,
+  after: nostalgiaHero,
+  beforeAlt: 'Vanilla Minecraft terrain view',
+  afterAlt: 'Nostalgia Shader enhanced view',
+  caption: 'Visual Enhancement Comparison'
+};
+
+const sdvComparison: ShaderComparisonImage = {
+  before: sodiumFluidRendering,
+  after: sdvGolden,
+  beforeAlt: 'Vanilla Minecraft scene',
+  afterAlt: 'Super Duper Vanilla golden hour lighting',
+  caption: 'Lighting Comparison'
+};
+
+const kappaComparison: ShaderComparisonImage = {
+  before: sodiumUnderwater,
+  after: kappaWater,
+  beforeAlt: 'Vanilla Minecraft water',
+  afterAlt: 'Kappa Shader realistic water',
+  caption: 'Water Realism Comparison'
+};
 
 export const minecraftMods: MinecraftMod[] = [
   {
@@ -227,6 +310,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/effortless-building',
     thumbnailUrl: 'https://cdn.modrinth.com/data/jhgHTxCh/icon.png',
+    previewImages: effortlessBuildingImages,
     featured: false,
     popularity: 'medium',
     tags: ['symmetry', 'building', 'utility']
@@ -254,6 +338,7 @@ export const minecraftShaders: MinecraftShader[] = [
     description: 'Stunning visuals with excellent performance. Perfect balance for builders who want beauty without lag.',
     previewImageUrl: complementaryHero,
     previewImages: complementaryImages,
+    comparisonImage: complementaryComparison,
     performanceLevel: 'medium',
     recommendedGpuTier: 'mid-range',
     downloadUrl: 'https://modrinth.com/shader/complementary-reimagined',
@@ -266,6 +351,7 @@ export const minecraftShaders: MinecraftShader[] = [
     description: 'Beautiful, customizable shaders with vibrant colors and smooth lighting transitions.',
     previewImageUrl: bslHero,
     previewImages: bslImages,
+    comparisonImage: bslComparison,
     performanceLevel: 'medium',
     recommendedGpuTier: 'mid-range',
     downloadUrl: 'https://modrinth.com/shader/bsl-shaders',
@@ -298,7 +384,9 @@ export const minecraftShaders: MinecraftShader[] = [
     id: 'nostalgia',
     name: 'Nostalgia Shader',
     description: 'Enhances vanilla Minecraft aesthetics without going overboard. Clean and subtle.',
-    previewImageUrl: 'https://cdn.modrinth.com/data/nostalgia/images/main.png',
+    previewImageUrl: nostalgiaHero,
+    previewImages: nostalgiaImages,
+    comparisonImage: nostalgiaComparison,
     performanceLevel: 'low',
     recommendedGpuTier: 'integrated',
     downloadUrl: 'https://modrinth.com/shader/nostalgia-shader',
@@ -309,10 +397,12 @@ export const minecraftShaders: MinecraftShader[] = [
     id: 'kappa',
     name: 'Kappa Shader',
     description: 'Photorealistic lighting with emphasis on natural sky and atmosphere. Great for landscapes.',
-    previewImageUrl: 'https://rre36.com/media/kappa/kappa_1.jpg',
+    previewImageUrl: kappaHero,
+    previewImages: kappaImages,
+    comparisonImage: kappaComparison,
     performanceLevel: 'high',
     recommendedGpuTier: 'high-end',
-    downloadUrl: 'https://rre36.com/kappa',
+    downloadUrl: 'https://modrinth.com/shader/kappa-shader',
     featured: true,
     features: ['Realistic sky', 'Atmospheric scattering', 'Cloud shadows', 'PBR materials']
   },
@@ -331,7 +421,9 @@ export const minecraftShaders: MinecraftShader[] = [
     id: 'super-duper-vanilla',
     name: 'Super Duper Vanilla',
     description: 'The shader Minecraft deserved. Enhances vanilla look with subtle improvements.',
-    previewImageUrl: 'https://cdn.modrinth.com/data/sdv/images/main.png',
+    previewImageUrl: sdvHero,
+    previewImages: sdvImages,
+    comparisonImage: sdvComparison,
     performanceLevel: 'low',
     recommendedGpuTier: 'integrated',
     downloadUrl: 'https://modrinth.com/shader/super-duper-vanilla',

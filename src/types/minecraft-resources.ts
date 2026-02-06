@@ -21,12 +21,21 @@ export interface MinecraftMod {
   tags: string[];
 }
 
+export interface ShaderComparisonImage {
+  before: string;
+  after: string;
+  beforeAlt: string;
+  afterAlt: string;
+  caption?: string;
+}
+
 export interface MinecraftShader {
   id: string;
   name: string;
   description: string;
   previewImageUrl: string;
   previewImages?: ResourcePreviewImage[];
+  comparisonImage?: ShaderComparisonImage;
   performanceLevel: 'low' | 'medium' | 'high';
   recommendedGpuTier: 'integrated' | 'entry' | 'mid-range' | 'high-end';
   downloadUrl: string;
