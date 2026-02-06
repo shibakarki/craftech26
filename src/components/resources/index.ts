@@ -6,3 +6,4 @@ export { ResourceDetailModal } from './ResourceDetailModal';
 export { ResourcesHub } from './ResourcesHub';
 export { ImageGallery } from './ImageGallery';
 export { ResourceAttribution } from './ResourceAttribution';
+export { ImageComparisonSlider } from './ImageComparisonSlider';
