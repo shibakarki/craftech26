@@ -1,4 +1,4 @@
-import { MinecraftMod, MinecraftShader, EditorPick, ResourcePreviewImage, ShaderComparisonImage } from '@/types/minecraft-resources';
+import { MinecraftMod, MinecraftShader, EditorPick, ResourcePreviewImage, ShaderComparisonImage, AnimatedComparison } from '@/types/minecraft-resources';
 
 // Local image imports for mods
 import litematicaMaterialList from '@/assets/resources/litematica-material-list.webp';
@@ -51,6 +51,12 @@ import kappaHero from '@/assets/resources/kappa-hero.webp';
 import kappaSunset from '@/assets/resources/kappa-sunset.webp';
 import kappaWater from '@/assets/resources/kappa-water.webp';
 import kappaClouds from '@/assets/resources/kappa-clouds.webp';
+
+// Vanilla Minecraft comparison images (no shaders)
+import vanillaWater from '@/assets/resources/vanilla-water.webp';
+import vanillaSunset from '@/assets/resources/vanilla-sunset.webp';
+import vanillaLandscape from '@/assets/resources/vanilla-landscape.webp';
+import vanillaForest from '@/assets/resources/vanilla-forest.webp';
 
 // Preview images organized by resource
 const litematicaImages: ResourcePreviewImage[] = [
@@ -125,45 +131,63 @@ const kappaImages: ResourcePreviewImage[] = [
   { url: kappaClouds, alt: 'Kappa Shader procedural cloud layers', caption: 'Cloud Layers' }
 ];
 
-// Comparison images for shaders (before/after vanilla)
+// Comparison images for shaders (before/after with proper vanilla screenshots)
 const complementaryComparison: ShaderComparisonImage = {
-  before: sodiumUnderwater, // Using vanilla-like image
+  before: vanillaWater,
   after: complementaryWater,
-  beforeAlt: 'Vanilla Minecraft water scene',
-  afterAlt: 'Complementary Reimagined shader water with reflections',
+  beforeAlt: 'Vanilla Minecraft water with default graphics',
+  afterAlt: 'Complementary Reimagined shader with realistic water reflections',
   caption: 'Water Effects Comparison'
 };
 
 const bslComparison: ShaderComparisonImage = {
-  before: sodiumShading,
+  before: vanillaForest,
   after: bslBloom,
-  beforeAlt: 'Vanilla Minecraft lighting',
-  afterAlt: 'BSL Shaders with bloom effects',
-  caption: 'Bloom Effects Comparison'
+  beforeAlt: 'Vanilla Minecraft forest at dusk with flat lighting',
+  afterAlt: 'BSL Shaders with bloom and volumetric lighting effects',
+  caption: 'Lighting & Bloom Effects'
 };
 
 const nostalgiaComparison: ShaderComparisonImage = {
-  before: sodiumBiomeBlending,
+  before: vanillaLandscape,
   after: nostalgiaHero,
-  beforeAlt: 'Vanilla Minecraft terrain view',
-  afterAlt: 'Nostalgia Shader enhanced view',
+  beforeAlt: 'Vanilla Minecraft landscape with default rendering',
+  afterAlt: 'Nostalgia Shader enhanced landscape with subtle improvements',
   caption: 'Visual Enhancement Comparison'
 };
 
 const sdvComparison: ShaderComparisonImage = {
-  before: sodiumFluidRendering,
+  before: vanillaSunset,
   after: sdvGolden,
-  beforeAlt: 'Vanilla Minecraft scene',
-  afterAlt: 'Super Duper Vanilla golden hour lighting',
-  caption: 'Lighting Comparison'
+  beforeAlt: 'Vanilla Minecraft sunset with simple sky gradient',
+  afterAlt: 'Super Duper Vanilla golden hour with enhanced sky colors',
+  caption: 'Sunset & Sky Comparison'
 };
 
 const kappaComparison: ShaderComparisonImage = {
-  before: sodiumUnderwater,
+  before: vanillaWater,
   after: kappaWater,
-  beforeAlt: 'Vanilla Minecraft water',
-  afterAlt: 'Kappa Shader realistic water',
-  caption: 'Water Realism Comparison'
+  beforeAlt: 'Vanilla Minecraft water without shaders',
+  afterAlt: 'Kappa Shader realistic water with reflections and caustics',
+  caption: 'Realistic Water Comparison'
+};
+
+// Placeholder for animated comparisons (to be populated with official GIFs when available)
+// These can be sourced from shader developers' official showcases
+const complementaryAnimated: AnimatedComparison = {
+  url: '', // Placeholder - official animated comparison would go here
+  alt: 'Complementary Reimagined day-night cycle animation',
+  caption: 'Day-Night Cycle',
+  effectType: 'day-night',
+  duration: 10
+};
+
+const bslAnimated: AnimatedComparison = {
+  url: '', // Placeholder - official animated comparison would go here
+  alt: 'BSL Shaders weather effects animation',
+  caption: 'Weather Effects',
+  effectType: 'weather',
+  duration: 8
 };
 
 export const minecraftMods: MinecraftMod[] = [

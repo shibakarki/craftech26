@@ -29,6 +29,17 @@ export interface ShaderComparisonImage {
   caption?: string;
 }
 
+export interface AnimatedComparison {
+  /** GIF or video URL showing shader effects in motion */
+  url: string;
+  alt: string;
+  caption?: string;
+  /** Duration of the animation in seconds (for display purposes) */
+  duration?: number;
+  /** Type of effect shown: day-night cycle, weather, lighting, etc. */
+  effectType?: 'day-night' | 'weather' | 'lighting' | 'water' | 'other';
+}
+
 export interface MinecraftShader {
   id: string;
   name: string;
@@ -36,6 +47,7 @@ export interface MinecraftShader {
   previewImageUrl: string;
   previewImages?: ResourcePreviewImage[];
   comparisonImage?: ShaderComparisonImage;
+  animatedComparison?: AnimatedComparison;
   performanceLevel: 'low' | 'medium' | 'high';
   recommendedGpuTier: 'integrated' | 'entry' | 'mid-range' | 'high-end';
   downloadUrl: string;
