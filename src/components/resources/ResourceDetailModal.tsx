@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Download, ExternalLink, Star, Cpu, Gauge, SlidersHorizontal } from 'lucide-react';
+import { Download, ExternalLink, Star, Cpu, Gauge, SlidersHorizontal, Play } from 'lucide-react';
 import { MinecraftMod, MinecraftShader } from '@/types/minecraft-resources';
 import { ImageGallery } from './ImageGallery';
 import { ResourceAttribution } from './ResourceAttribution';
@@ -95,16 +95,24 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
 
         <div className="space-y-6">
           {/* Shader with comparison - show tabbed interface */}
-          {!isMod && shader.comparisonImage && previewImages && previewImages.length > 0 ? (
+          {!isMod && (shader.comparisonImage || shader.animatedComparison) && previewImages && previewImages.length > 0 ? (
             <Tabs defaultValue="gallery" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-3">
                 <TabsTrigger value="gallery" className="gap-2">
                   Gallery
                 </TabsTrigger>
-                <TabsTrigger value="compare" className="gap-2">
-                  <SlidersHorizontal className="w-4 h-4" />
-                  Before/After
-                </TabsTrigger>
+                {shader.comparisonImage && (
+                  <TabsTrigger value="compare" className="gap-2">
+                    <SlidersHorizontal className="w-4 h-4" />
+                    Before/After
+                  </TabsTrigger>
+                )}
+                {shader.animatedComparison && shader.animatedComparison.url && (
+                  <TabsTrigger value="animated" className="gap-2">
+                    <Play className="w-4 h-4" />
+                    Animation
+                  </TabsTrigger>
+                )}
               </TabsList>
               <TabsContent value="gallery" className="mt-4">
                 <ImageGallery 
@@ -112,21 +120,49 @@ export const ResourceDetailModal = ({ resource, type, open, onClose }: ResourceD
                   resourceName={resource.name} 
                 />
               </TabsContent>
-              <TabsContent value="compare" className="mt-4">
-                <ImageComparisonSlider
-                  beforeImage={shader.comparisonImage.before}
-                  afterImage={shader.comparisonImage.after}
-                  beforeAlt={shader.comparisonImage.beforeAlt}
-                  afterAlt={shader.comparisonImage.afterAlt}
-                  beforeLabel="Vanilla"
-                  afterLabel={shader.name}
-                />
-                {shader.comparisonImage.caption && (
-                  <p className="text-sm text-muted-foreground text-center mt-2">
-                    {shader.comparisonImage.caption}
-                  </p>
-                )}
-              </TabsContent>
+              {shader.comparisonImage && (
+                <TabsContent value="compare" className="mt-4">
+                  <ImageComparisonSlider
+                    beforeImage={shader.comparisonImage.before}
+                    afterImage={shader.comparisonImage.after}
+                    beforeAlt={shader.comparisonImage.beforeAlt}
+                    afterAlt={shader.comparisonImage.afterAlt}
+                    beforeLabel="Vanilla"
+                    afterLabel={shader.name}
+                  />
+                  {shader.comparisonImage.caption && (
+                    <p className="text-sm text-muted-foreground text-center mt-2">
+                      {shader.comparisonImage.caption}
+                    </p>
+                  )}
+                </TabsContent>
+              )}
+              {shader.animatedComparison && shader.animatedComparison.url && (
+                <TabsContent value="animated" className="mt-4">
+                  <div className="rounded-lg overflow-hidden bg-muted/30">
+                    <img 
+                      src={shader.animatedComparison.url}
+                      alt={shader.animatedComparison.alt}
+                      className="w-full aspect-video object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                  {shader.animatedComparison.caption && (
+                    <div className="flex items-center justify-center gap-2 mt-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {shader.animatedComparison.effectType === 'day-night' && '🌅 Day-Night Cycle'}
+                        {shader.animatedComparison.effectType === 'weather' && '🌧️ Weather Effects'}
+                        {shader.animatedComparison.effectType === 'lighting' && '💡 Lighting'}
+                        {shader.animatedComparison.effectType === 'water' && '🌊 Water Effects'}
+                        {shader.animatedComparison.effectType === 'other' && '✨ Effects'}
+                      </Badge>
+                      <p className="text-sm text-muted-foreground">
+                        {shader.animatedComparison.caption}
+                      </p>
+                    </div>
+                  )}
+                </TabsContent>
+              )}
             </Tabs>
           ) : previewImages && previewImages.length > 0 ? (
             /* Regular Image Gallery for mods or shaders without comparison */
