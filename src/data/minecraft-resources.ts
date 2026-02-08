@@ -26,6 +26,16 @@ import axiomContext from '@/assets/resources/axiom-context.webp';
 
 import effortlessBuildingHero from '@/assets/resources/effortless-building-hero.webp';
 
+// New mod gallery images
+import worldeditSelection from '@/assets/resources/worldedit-selection.webp';
+import minihudOverlay from '@/assets/resources/minihud-overlay.webp';
+import createContraption from '@/assets/resources/create-contraption.webp';
+import replaymodCamera from '@/assets/resources/replaymod-camera.webp';
+import journeymapFullscreen from '@/assets/resources/journeymap-fullscreen.webp';
+import xaerosMinimap from '@/assets/resources/xaeros-minimap-view.webp';
+import reiInterface from '@/assets/resources/rei-interface.webp';
+import rethinkingVoxelsInterior from '@/assets/resources/rethinking-voxels-interior.webp';
+
 // Local image imports for shaders
 import complementaryHero from '@/assets/resources/complementary-hero.webp';
 import complementaryLighting from '@/assets/resources/complementary-lighting.webp';
@@ -52,11 +62,14 @@ import kappaSunset from '@/assets/resources/kappa-sunset.webp';
 import kappaWater from '@/assets/resources/kappa-water.webp';
 import kappaClouds from '@/assets/resources/kappa-clouds.webp';
 
-// Vanilla Minecraft comparison images (no shaders)
-import vanillaWater from '@/assets/resources/vanilla-water.webp';
-import vanillaSunset from '@/assets/resources/vanilla-sunset.webp';
-import vanillaLandscape from '@/assets/resources/vanilla-landscape.webp';
-import vanillaForest from '@/assets/resources/vanilla-forest.webp';
+// Vanilla Minecraft comparison images (matched scenes)
+import comparisonSceneVanilla from '@/assets/resources/comparison-scene-vanilla.webp';
+import comparisonSceneComplementary from '@/assets/resources/comparison-scene-complementary.webp';
+import comparisonBeachVanilla from '@/assets/resources/comparison-beach-vanilla.webp';
+import comparisonSceneBsl from '@/assets/resources/comparison-scene-bsl.webp';
+import comparisonSunsetVanilla from '@/assets/resources/comparison-sunset-vanilla.webp';
+import comparisonUnderwaterVanilla from '@/assets/resources/comparison-underwater-vanilla.webp';
+import comparisonUnderwaterKappa from '@/assets/resources/comparison-underwater-kappa.webp';
 
 // Preview images organized by resource
 const litematicaImages: ResourcePreviewImage[] = [
@@ -96,6 +109,39 @@ const effortlessBuildingImages: ResourcePreviewImage[] = [
   { url: effortlessBuildingHero, alt: 'Effortless Building radial menu showing build modes', caption: 'Build Modes Menu' }
 ];
 
+// New mod gallery images
+const worldeditImages: ResourcePreviewImage[] = [
+  { url: worldeditSelection, alt: 'WorldEdit selection visualization with red and blue markers', caption: 'Selection Tool' }
+];
+
+const minihudImages: ResourcePreviewImage[] = [
+  { url: minihudOverlay, alt: 'MiniHUD overlay showing coordinates, light level, and spawn sphere', caption: 'HUD Overlay' }
+];
+
+const createImages: ResourcePreviewImage[] = [
+  { url: createContraption, alt: 'Create mod contraption with gears, trains, and steam automation', caption: 'Mechanical Factory' }
+];
+
+const replaymodImages: ResourcePreviewImage[] = [
+  { url: replaymodCamera, alt: 'Replay Mod cinematic camera path around castle with timeline', caption: 'Camera Path Editor' }
+];
+
+const journeymapImages: ResourcePreviewImage[] = [
+  { url: journeymapFullscreen, alt: 'JourneyMap fullscreen world map with waypoints and fog of war', caption: 'World Map View' }
+];
+
+const xaerosImages: ResourcePreviewImage[] = [
+  { url: xaerosMinimap, alt: 'Xaeros Minimap in corner showing terrain, entities, and waypoints', caption: 'Minimap Display' }
+];
+
+const reiImages: ResourcePreviewImage[] = [
+  { url: reiInterface, alt: 'REI recipe browser interface with item grid and crafting guide', caption: 'Recipe Browser' }
+];
+
+const rethinkingVoxelsImages: ResourcePreviewImage[] = [
+  { url: rethinkingVoxelsInterior, alt: 'Rethinking Voxels path-traced interior with realistic light bouncing', caption: 'Global Illumination' }
+];
+
 const complementaryImages: ResourcePreviewImage[] = [
   { url: complementaryHero, alt: 'Complementary Reimagined shader sunset scene', caption: 'Stunning Sunset' },
   { url: complementaryLighting, alt: 'Complementary Reimagined volumetric lighting', caption: 'Volumetric Lighting' },
@@ -131,25 +177,25 @@ const kappaImages: ResourcePreviewImage[] = [
   { url: kappaClouds, alt: 'Kappa Shader procedural cloud layers', caption: 'Cloud Layers' }
 ];
 
-// Comparison images for shaders (before/after with proper vanilla screenshots)
+// Comparison images for shaders (before/after with matching scenes)
 const complementaryComparison: ShaderComparisonImage = {
-  before: vanillaWater,
-  after: complementaryWater,
-  beforeAlt: 'Vanilla Minecraft water with default graphics',
-  afterAlt: 'Complementary Reimagined shader with realistic water reflections',
-  caption: 'Water Effects Comparison'
+  before: comparisonSceneVanilla,
+  after: comparisonSceneComplementary,
+  beforeAlt: 'Vanilla Minecraft forest with river and mountains - default graphics',
+  afterAlt: 'Same scene with Complementary Reimagined shader - volumetric lighting and reflections',
+  caption: 'Forest & River Comparison'
 };
 
 const bslComparison: ShaderComparisonImage = {
-  before: vanillaForest,
-  after: bslBloom,
-  beforeAlt: 'Vanilla Minecraft forest at dusk with flat lighting',
-  afterAlt: 'BSL Shaders with bloom and volumetric lighting effects',
-  caption: 'Lighting & Bloom Effects'
+  before: comparisonBeachVanilla,
+  after: comparisonSceneBsl,
+  beforeAlt: 'Vanilla Minecraft beach sunset with simple lighting',
+  afterAlt: 'Same beach scene with BSL Shaders - bloom, god rays, and vibrant colors',
+  caption: 'Beach Sunset Comparison'
 };
 
 const nostalgiaComparison: ShaderComparisonImage = {
-  before: vanillaLandscape,
+  before: comparisonSceneVanilla,
   after: nostalgiaHero,
   beforeAlt: 'Vanilla Minecraft landscape with default rendering',
   afterAlt: 'Nostalgia Shader enhanced landscape with subtle improvements',
@@ -157,7 +203,7 @@ const nostalgiaComparison: ShaderComparisonImage = {
 };
 
 const sdvComparison: ShaderComparisonImage = {
-  before: vanillaSunset,
+  before: comparisonSunsetVanilla,
   after: sdvGolden,
   beforeAlt: 'Vanilla Minecraft sunset with simple sky gradient',
   afterAlt: 'Super Duper Vanilla golden hour with enhanced sky colors',
@@ -165,11 +211,11 @@ const sdvComparison: ShaderComparisonImage = {
 };
 
 const kappaComparison: ShaderComparisonImage = {
-  before: vanillaWater,
-  after: kappaWater,
-  beforeAlt: 'Vanilla Minecraft water without shaders',
-  afterAlt: 'Kappa Shader realistic water with reflections and caustics',
-  caption: 'Realistic Water Comparison'
+  before: comparisonUnderwaterVanilla,
+  after: comparisonUnderwaterKappa,
+  beforeAlt: 'Vanilla Minecraft underwater with basic blue tint',
+  afterAlt: 'Same underwater scene with Kappa Shader - caustics, light rays, and realistic water',
+  caption: 'Underwater Comparison'
 };
 
 // Placeholder for animated comparisons (to be populated with official GIFs when available)
@@ -214,6 +260,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/worldedit',
     thumbnailUrl: 'https://cdn.modrinth.com/data/1u6JkXh5/icon.png',
+    previewImages: worldeditImages,
     featured: true,
     popularity: 'high',
     tags: ['editing', 'terrain', 'building']
@@ -269,6 +316,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/minihud',
     thumbnailUrl: 'https://cdn.modrinth.com/data/4EBEJxjr/icon.png',
+    previewImages: minihudImages,
     featured: false,
     popularity: 'high',
     tags: ['hud', 'coordinates', 'utility']
@@ -295,6 +343,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/replaymod',
     thumbnailUrl: 'https://cdn.modrinth.com/data/Nv2fQJo5/icon.png',
+    previewImages: replaymodImages,
     featured: true,
     popularity: 'high',
     tags: ['recording', 'cinematic', 'youtube']
@@ -362,6 +411,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/create',
     thumbnailUrl: 'https://cdn.modrinth.com/data/LNytGWDc/0732f69d1a97f7c2f296316a91a52a7b981a9c4c_96.webp',
+    previewImages: createImages,
     featured: true,
     popularity: 'high',
     tags: ['automation', 'mechanical', 'building']
@@ -375,6 +425,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/xaeros-minimap',
     thumbnailUrl: 'https://cdn.modrinth.com/data/1bokaNcj/icon.png',
+    previewImages: xaerosImages,
     featured: false,
     popularity: 'high',
     tags: ['minimap', 'navigation', 'utility']
@@ -401,6 +452,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/journeymap',
     thumbnailUrl: 'https://cdn.modrinth.com/data/lfHFW1mp/icon.png',
+    previewImages: journeymapImages,
     featured: false,
     popularity: 'high',
     tags: ['map', 'navigation', 'waypoints']
@@ -414,6 +466,7 @@ export const minecraftMods: MinecraftMod[] = [
     modLoaders: ['fabric', 'forge'],
     downloadUrl: 'https://modrinth.com/mod/rei',
     thumbnailUrl: 'https://cdn.modrinth.com/data/nfn13YXA/icon.png',
+    previewImages: reiImages,
     featured: false,
     popularity: 'high',
     tags: ['recipes', 'items', 'utility']
@@ -614,7 +667,8 @@ export const minecraftShaders: MinecraftShader[] = [
     id: 'rethinking-voxels',
     name: 'Rethinking Voxels',
     description: 'Path-traced global illumination and reflections. Cutting-edge realistic lighting.',
-    previewImageUrl: 'https://cdn.modrinth.com/data/kmwfVOoi/images/82c98a7e11d5ebcf22c85dc3d40ce70d1bc5eb01.png',
+    previewImageUrl: rethinkingVoxelsInterior,
+    previewImages: rethinkingVoxelsImages,
     performanceLevel: 'high',
     recommendedGpuTier: 'high-end',
     downloadUrl: 'https://modrinth.com/shader/rethinking-voxels',
