@@ -152,118 +152,132 @@ const AdminBuildUpload = () => {
           Upload Build
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Admin: Upload Build</DialogTitle>
-          <DialogDescription>
-            Upload a new build to the community showcase with world files and schematics.
+      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader className="pb-2">
+          <DialogTitle className="text-base">Upload Build</DialogTitle>
+          <DialogDescription className="text-xs">
+            Add a new build with files and schematics.
           </DialogDescription>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="title">Build Title *</Label>
-            <Input
-              id="title"
-              placeholder="Epic Castle Build"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="title" className="text-xs">Title *</Label>
+              <Input
+                id="title"
+                placeholder="Epic Castle Build"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="h-8 text-sm"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="youtube" className="text-xs">YouTube Link</Label>
+              <Input
+                id="youtube"
+                type="url"
+                placeholder="https://youtube.com/..."
+                value={youtubeLink}
+                onChange={(e) => setYoutubeLink(e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+          <div className="space-y-1">
+            <Label htmlFor="description" className="text-xs">Description</Label>
             <Textarea
               id="description"
               placeholder="Describe your build..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="min-h-[100px]"
+              className="min-h-[60px] text-sm resize-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="categories">Categories (comma-separated)</Label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="categories" className="text-xs">Categories</Label>
               <Input
                 id="categories"
-                placeholder="castle, medieval, fortress"
+                placeholder="castle, medieval"
                 value={categories}
                 onChange={(e) => setCategories(e.target.value)}
+                className="h-8 text-sm"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="tags">Tags (comma-separated)</Label>
+            <div className="space-y-1">
+              <Label htmlFor="tags" className="text-xs">Tags</Label>
               <Input
                 id="tags"
-                placeholder="epic, detailed, survival-ready"
+                placeholder="epic, detailed"
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
+                className="h-8 text-sm"
               />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="youtube">YouTube Tutorial Link</Label>
-            <Input
-              id="youtube"
-              type="url"
-              placeholder="https://www.youtube.com/@crafTech26"
-              value={youtubeLink}
-              onChange={(e) => setYoutubeLink(e.target.value)}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="thumbnail" className="text-xs">Thumbnail</Label>
+              <Input
+                id="thumbnail"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setThumbnail(e.target.files?.[0] || null)}
+                className="h-8 text-xs file:text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="gallery" className="text-xs">Gallery Images</Label>
+              <Input
+                id="gallery"
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => setGalleryImages(Array.from(e.target.files || []))}
+                className="h-8 text-xs file:text-xs"
+              />
+              {galleryImages.length > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {galleryImages.length} selected
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="thumbnail">Thumbnail Image (Main)</Label>
-            <Input
-              id="thumbnail"
-              type="file"
-              accept="image/*"
-              onChange={(e) => setThumbnail(e.target.files?.[0] || null)}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="schematic" className="text-xs">Schematic (.litematic)</Label>
+              <Input
+                id="schematic"
+                type="file"
+                accept=".litematic,.schem,.schematic"
+                onChange={(e) => setSchematic(e.target.files?.[0] || null)}
+                className="h-8 text-xs file:text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="world" className="text-xs">World File (.zip)</Label>
+              <Input
+                id="world"
+                type="file"
+                accept=".zip,.rar,.7z"
+                onChange={(e) => setWorld(e.target.files?.[0] || null)}
+                className="h-8 text-xs file:text-xs"
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="gallery">Gallery Images (Multiple)</Label>
-            <Input
-              id="gallery"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => setGalleryImages(Array.from(e.target.files || []))}
-            />
-            {galleryImages.length > 0 && (
-              <p className="text-sm text-muted-foreground">
-                {galleryImages.length} image(s) selected
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="schematic">Schematic File (.litematic)</Label>
-            <Input
-              id="schematic"
-              type="file"
-              accept=".litematic,.schem,.schematic"
-              onChange={(e) => setSchematic(e.target.files?.[0] || null)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="world">World File (.zip)</Label>
-            <Input
-              id="world"
-              type="file"
-              accept=".zip,.rar,.7z"
-              onChange={(e) => setWorld(e.target.files?.[0] || null)}
-            />
-          </div>
-
-          <Button type="submit" disabled={uploading || !title.trim()} className="w-full">
-            <Send className="h-4 w-4 mr-2" />
+          <Button type="submit" disabled={uploading || !title.trim()} className="w-full h-9">
+            <Send className="h-3.5 w-3.5 mr-2" />
             {uploading ? 'Uploading...' : 'Upload Build'}
           </Button>
         </form>
