@@ -114,7 +114,7 @@ const CommunitySubmissions = () => {
         </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {submissions.map((submission, index) => {
+          {submissions.slice(0, 6).map((submission, index) => {
             const displayImage = submission.images && submission.images.length > 0 
               ? submission.images[0].image_url 
               : submission.image_url;

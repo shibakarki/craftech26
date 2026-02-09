@@ -26,7 +26,7 @@ const resourceCategories: { id: ResourceCategory; label: string }[] = [
   { id: 'all', label: 'All Resources' },
   { id: 'mods', label: 'Mods' },
   { id: 'shaders', label: 'Shaders' },
-  { id: 'tools', label: 'Tools' }
+  { id: 'modpacks', label: 'Modpacks' }
 ];
 
 const performanceLevels: { id: PerformanceFilter; label: string }[] = [

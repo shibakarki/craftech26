@@ -63,6 +63,21 @@ export interface EditorPick {
   reason: string;
 }
 
-export type ResourceCategory = 'all' | 'mods' | 'shaders' | 'tools';
+export interface MinecraftModpack {
+  id: string;
+  name: string;
+  description: string;
+  thumbnailUrl?: string;
+  downloadUrl: string;
+  modCount: number;
+  includedMods: string[]; // mod IDs from minecraftMods
+  minecraftVersions: string[];
+  modLoader: 'fabric' | 'forge';
+  featured?: boolean;
+  category: 'building' | 'performance' | 'visual' | 'all-in-one';
+  tags: string[];
+}
+
+export type ResourceCategory = 'all' | 'mods' | 'shaders' | 'modpacks';
 export type PerformanceFilter = 'all' | 'low' | 'medium' | 'high';
 export type MinecraftVersionFilter = string | 'all';

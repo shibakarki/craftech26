@@ -1,4 +1,4 @@
-import { MinecraftMod, MinecraftShader, EditorPick, ResourcePreviewImage, ShaderComparisonImage, AnimatedComparison } from '@/types/minecraft-resources';
+import { MinecraftMod, MinecraftShader, MinecraftModpack, EditorPick, ResourcePreviewImage, ShaderComparisonImage, AnimatedComparison } from '@/types/minecraft-resources';
 
 // Local image imports for mods
 import litematicaMaterialList from '@/assets/resources/litematica-material-list.webp';
@@ -821,6 +821,87 @@ export const editorPicks: EditorPick[] = [
     resourceType: 'mod',
     category: 'hardcore',
     reason: 'Essential info overlay for technical players'
+  }
+];
+
+export const minecraftModpacks: MinecraftModpack[] = [
+  {
+    id: 'builders-essentials',
+    name: 'Builder\'s Essentials',
+    description: 'Everything you need for creative building: Litematica, WorldEdit, Axiom, and more building tools in one pack.',
+    downloadUrl: 'https://modrinth.com/modpack/builders-essentials',
+    modCount: 15,
+    includedMods: ['litematica', 'worldedit', 'axiom', 'minihud', 'tweakeroo', 'itemscroller', 'effortless-building', 'sodium', 'iris', 'distant-horizons'],
+    minecraftVersions: ['1.21.1', '1.20.4', '1.20.1'],
+    modLoader: 'fabric',
+    featured: true,
+    category: 'building',
+    tags: ['building', 'creative', 'schematic', 'professional']
+  },
+  {
+    id: 'fabulously-optimized',
+    name: 'Fabulously Optimized',
+    description: 'Maximum performance with all essential optimization mods. Sodium, Lithium, and more for smooth gameplay.',
+    downloadUrl: 'https://modrinth.com/modpack/fabulously-optimized',
+    modCount: 30,
+    includedMods: ['sodium', 'lithium', 'starlight', 'entityculling', 'modmenu', 'lambdynamiclights', 'continuity'],
+    minecraftVersions: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1'],
+    modLoader: 'fabric',
+    featured: true,
+    category: 'performance',
+    tags: ['optimization', 'fps', 'performance', 'lightweight']
+  },
+  {
+    id: 'simply-shaders',
+    name: 'Simply Shaders',
+    description: 'Pre-configured shader setup with Iris, Sodium, and essential visual mods for stunning graphics.',
+    downloadUrl: 'https://modrinth.com/modpack/simply-shaders',
+    modCount: 12,
+    includedMods: ['sodium', 'iris', 'distant-horizons', 'lambdynamiclights', 'continuity', 'bobby'],
+    minecraftVersions: ['1.21.1', '1.20.4', '1.20.1'],
+    modLoader: 'fabric',
+    featured: true,
+    category: 'visual',
+    tags: ['shaders', 'graphics', 'visual', 'beautiful']
+  },
+  {
+    id: 'craftech-builders-pack',
+    name: 'CrafTech Builder\'s Pack',
+    description: 'Our recommended modpack for following along with CrafTech tutorials. Includes all essential building mods.',
+    downloadUrl: '#',
+    modCount: 20,
+    includedMods: ['litematica', 'worldedit', 'axiom', 'sodium', 'iris', 'minihud', 'tweakeroo', 'itemscroller', 'replaymod', 'distant-horizons', 'continuity', 'modmenu'],
+    minecraftVersions: ['1.21.1', '1.20.4', '1.20.1'],
+    modLoader: 'fabric',
+    featured: true,
+    category: 'all-in-one',
+    tags: ['craftech', 'tutorial', 'complete', 'recommended']
+  },
+  {
+    id: 'content-creator-kit',
+    name: 'Content Creator Kit',
+    description: 'Perfect for YouTubers and streamers: Replay Mod, shaders support, and recording-friendly optimizations.',
+    downloadUrl: 'https://modrinth.com/modpack/content-creator-kit',
+    modCount: 18,
+    includedMods: ['replaymod', 'sodium', 'iris', 'distant-horizons', 'bobby', 'continuity', 'lambdynamiclights'],
+    minecraftVersions: ['1.21.1', '1.20.4', '1.20.1'],
+    modLoader: 'fabric',
+    featured: false,
+    category: 'visual',
+    tags: ['youtube', 'streaming', 'recording', 'cinematic']
+  },
+  {
+    id: 'redstone-toolkit',
+    name: 'Redstone Toolkit',
+    description: 'Essential mods for redstone engineers: MiniHUD overlays, carpet features, and technical tools.',
+    downloadUrl: 'https://modrinth.com/modpack/redstone-toolkit',
+    modCount: 10,
+    includedMods: ['litematica', 'minihud', 'tweakeroo', 'itemscroller', 'sodium'],
+    minecraftVersions: ['1.21.1', '1.20.4', '1.20.1'],
+    modLoader: 'fabric',
+    featured: false,
+    category: 'building',
+    tags: ['redstone', 'technical', 'engineering', 'contraptions']
   }
 ];
 

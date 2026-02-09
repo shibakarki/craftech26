@@ -143,15 +143,27 @@ export const EnhancedFeaturedBuilds = () => {
 
         {/* Results Count */}
         <div className="mb-6 text-sm text-muted-foreground">
-          Showing {filteredBuilds.length} of {builds.length} builds
+          Showing {Math.min(filteredBuilds.length, 3)} of {builds.length} builds
         </div>
 
-        {/* Builds Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredBuilds.map((build) => (
-              <BuildCard key={build.id} build={build} />
-            ))}
+        {/* Builds Grid - Show only 3 on homepage */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredBuilds.slice(0, 3).map((build) => (
+            <BuildCard key={build.id} build={build} />
+          ))}
+        </div>
+
+        {/* View More Button */}
+        {filteredBuilds.length > 3 && (
+          <div className="text-center mt-8">
+            <Button
+              onClick={() => window.location.href = '/builds'}
+              className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-block font-bold"
+            >
+              View More Builds
+            </Button>
           </div>
+        )}
 
         {/* No Results */}
         {filteredBuilds.length === 0 && !loading && (

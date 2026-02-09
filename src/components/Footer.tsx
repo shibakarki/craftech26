@@ -13,10 +13,10 @@ const Footer = () => {
     {
       title: "Builds",
       links: [
-        { name: "Featured Builds", href: "#builds" },
-        { name: "Redstone Creations", href: "#redstone" },
-        { name: "Architecture", href: "#architecture" },
-        { name: "Modern Builds", href: "#modern" },
+        { name: "Featured Builds", href: "/#builds" },
+        { name: "Redstone Creations", href: "/builds?tag=redstone" },
+        { name: "Architecture", href: "/builds?category=architecture" },
+        { name: "Modern Builds", href: "/builds?tag=modern" },
       ],
     },
     {
@@ -33,10 +33,10 @@ const Footer = () => {
     {
       title: "Community",
       links: [
-        { name: "Showcase", href: "#community" },
-        { name: "Submit Build", href: "#submit" },
+        { name: "Showcase", href: "/community-builds" },
+        { name: "Submit Build", href: "/#community" },
         { name: "Discord Server", href: "#discord" },
-        { name: "Build Contest", href: "#contest" },
+        { name: "Build Contest", href: "#contest", comingSoon: true },
       ],
     },
   ];
@@ -91,23 +91,33 @@ const Footer = () => {
                     {link.href.startsWith('/') ? (
                       <Link
                         to={link.href}
-                        className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+                        className="text-primary-foreground/70 hover:text-primary-foreground transition-colors inline-flex items-center gap-2"
                       >
                         {link.name}
+                        {'comingSoon' in link && link.comingSoon && (
+                          <span className="text-xs bg-primary-foreground/20 px-1.5 py-0.5 rounded">Soon</span>
+                        )}
                       </Link>
                     ) : (
                       <button
                         onClick={() => {
                           if (link.href.startsWith('#')) {
+                            if (link.href === '#contest') {
+                              // Coming soon - do nothing for now
+                              return;
+                            }
                             const element = document.getElementById(link.href.substring(1));
                             element?.scrollIntoView({ behavior: 'smooth' });
                           } else {
                             window.open(link.href, '_blank');
                           }
                         }}
-                        className="text-primary-foreground/70 hover:text-primary-foreground transition-colors cursor-pointer bg-transparent border-none text-left"
+                        className="text-primary-foreground/70 hover:text-primary-foreground transition-colors cursor-pointer bg-transparent border-none text-left inline-flex items-center gap-2"
                       >
                         {link.name}
+                        {'comingSoon' in link && link.comingSoon && (
+                          <span className="text-xs bg-primary-foreground/20 px-1.5 py-0.5 rounded">Soon</span>
+                        )}
                       </button>
                     )}
                   </li>
