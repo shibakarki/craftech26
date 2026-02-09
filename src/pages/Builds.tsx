@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -7,7 +8,9 @@ import CommentsSection from '@/components/CommentsSection';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Search } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Search, X } from 'lucide-react';
 import { AdBanner, AdInFeed } from '@/components/ads';
 
 interface Build {
@@ -24,16 +27,35 @@ interface Build {
 }
 
 const Builds = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [filteredBuilds, setFilteredBuilds] = useState<Build[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedTag, setSelectedTag] = useState<string>('all');
   const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
   
   const allCategories = Array.from(
     new Set(builds.flatMap(build => build.categories || []))
   );
+
+  const allTags = Array.from(
+    new Set(builds.flatMap(build => build.tags || []))
+  );
+
+  // Parse URL params on mount
+  useEffect(() => {
+    const categoryParam = searchParams.get('category');
+    const tagParam = searchParams.get('tag');
+    
+    if (categoryParam) {
+      setSelectedCategory(categoryParam);
+    }
+    if (tagParam) {
+      setSelectedTag(tagParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     fetchBuilds();
@@ -69,12 +91,50 @@ const Builds = () => {
     
     if (selectedCategory && selectedCategory !== 'all') {
       filtered = filtered.filter(build =>
-        build.categories?.includes(selectedCategory)
+        build.categories?.some(cat => cat.toLowerCase() === selectedCategory.toLowerCase())
+      );
+    }
+
+    if (selectedTag && selectedTag !== 'all') {
+      // Match partial tags for flexibility (e.g., "modern" matches "modern", "modern house", etc.)
+      filtered = filtered.filter(build =>
+        build.tags?.some(tag => tag.toLowerCase().includes(selectedTag.toLowerCase()))
       );
     }
     
     setFilteredBuilds(filtered);
-  }, [searchTerm, selectedCategory, builds]);
+  }, [searchTerm, selectedCategory, selectedTag, builds]);
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value);
+    const newParams = new URLSearchParams(searchParams);
+    if (value === 'all') {
+      newParams.delete('category');
+    } else {
+      newParams.set('category', value);
+    }
+    setSearchParams(newParams);
+  };
+
+  const handleTagChange = (value: string) => {
+    setSelectedTag(value);
+    const newParams = new URLSearchParams(searchParams);
+    if (value === 'all') {
+      newParams.delete('tag');
+    } else {
+      newParams.set('tag', value);
+    }
+    setSearchParams(newParams);
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('all');
+    setSelectedTag('all');
+    setSearchParams({});
+  };
+
+  const hasActiveFilters = searchTerm || selectedCategory !== 'all' || selectedTag !== 'all';
 
   const handleOpenComments = (buildId: string) => {
     setSelectedBuildId(buildId);
@@ -110,7 +170,7 @@ const Builds = () => {
               />
             </div>
             
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <Select value={selectedCategory} onValueChange={handleCategoryChange}>
               <SelectTrigger className="w-full md:w-[200px]">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
@@ -123,7 +183,47 @@ const Builds = () => {
                 ))}
               </SelectContent>
             </Select>
+
+            <Select value={selectedTag} onValueChange={handleTagChange}>
+              <SelectTrigger className="w-full md:w-[200px]">
+                <SelectValue placeholder="All Tags" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Tags</SelectItem>
+                {allTags.map((tag) => (
+                  <SelectItem key={tag} value={tag}>
+                    {tag}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          {/* Active Filters */}
+          {hasActiveFilters && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-sm text-muted-foreground">Filters:</span>
+              {selectedCategory !== 'all' && (
+                <Badge variant="secondary" className="gap-1">
+                  Category: {selectedCategory}
+                  <button onClick={() => handleCategoryChange('all')} className="ml-1 hover:text-destructive">
+                    <X className="h-3 w-3" />
+                  </button>
+                </Badge>
+              )}
+              {selectedTag !== 'all' && (
+                <Badge variant="secondary" className="gap-1">
+                  Tag: {selectedTag}
+                  <button onClick={() => handleTagChange('all')} className="ml-1 hover:text-destructive">
+                    <X className="h-3 w-3" />
+                  </button>
+                </Badge>
+              )}
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="h-6 px-2 text-xs">
+                Clear All
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Top Banner Ad */}
