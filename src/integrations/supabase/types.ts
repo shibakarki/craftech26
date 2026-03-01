@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_activity_log: {
+        Row: {
+          action_type: string
+          admin_user_id: string
+          created_at: string
+          details: Json | null
+          id: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          action_type: string
+          admin_user_id: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          action_type?: string
+          admin_user_id?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
       build_images: {
         Row: {
           build_id: string
@@ -74,6 +104,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          is_public: boolean
           schematic_file_url: string | null
           tags: string[] | null
           thumbnail_url: string | null
@@ -87,6 +118,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_public?: boolean
           schematic_file_url?: string | null
           tags?: string[] | null
           thumbnail_url?: string | null
@@ -100,6 +132,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_public?: boolean
           schematic_file_url?: string | null
           tags?: string[] | null
           thumbnail_url?: string | null
