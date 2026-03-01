@@ -1,28 +1,28 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, User, FileText, Heart } from 'lucide-react';
+import { Calendar, User, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdmin } from '@/hooks/useAdmin';
 import { useFavorites } from '@/hooks/useFavorites';
 import BuildCard from '@/components/BuildCard';
+import AdminProfilePanel from '@/components/admin/AdminProfilePanel';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
-type Profile = Tables<'profiles'>;
 
 interface UserProfileData {
   user_id: string;
   username: string;
   avatar_url?: string;
   created_at: string;
-  favoriteBuilds: Build[];
-  totalFavorites: number;
 }
 
 const UserProfile = () => {
   const { user } = useAuth();
+  const { isAdmin } = useAdmin();
   const { favorites } = useFavorites();
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [favoriteBuilds, setFavoriteBuilds] = useState<Build[]>([]);
@@ -31,29 +31,28 @@ const UserProfile = () => {
   useEffect(() => {
     if (user) {
       loadUserProfile();
-      loadFavoriteBuilds();
+      if (!isAdmin) {
+        loadFavoriteBuilds();
+      } else {
+        setLoading(false);
+      }
     }
-  }, [user, favorites]);
+  }, [user, favorites, isAdmin]);
 
   const loadUserProfile = async () => {
     if (!user) return;
-
     try {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
         .single();
-
       if (error) throw error;
-
       setProfile({
         user_id: data.user_id,
         username: data.username,
-        avatar_url: data.avatar_url,
+        avatar_url: data.avatar_url ?? undefined,
         created_at: data.created_at,
-        favoriteBuilds: [],
-        totalFavorites: favorites.length,
       });
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -66,14 +65,12 @@ const UserProfile = () => {
       setLoading(false);
       return;
     }
-
     try {
       const { data, error } = await supabase
         .from('builds')
         .select('*')
         .in('id', favorites)
         .order('created_at', { ascending: false });
-
       if (error) throw error;
       setFavoriteBuilds(data || []);
     } catch (error) {
@@ -83,7 +80,6 @@ const UserProfile = () => {
     }
   };
 
-
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
@@ -91,12 +87,8 @@ const UserProfile = () => {
           <Card>
             <CardContent className="p-8 text-center">
               <h2 className="text-2xl font-bold mb-4">Sign In Required</h2>
-              <p className="text-muted-foreground mb-6">
-                Please sign in to view your profile and favorites.
-              </p>
-              <Button onClick={() => window.location.href = '/auth'}>
-                Sign In
-              </Button>
+              <p className="text-muted-foreground mb-6">Please sign in to view your profile.</p>
+              <Button onClick={() => window.location.href = '/auth'}>Sign In</Button>
             </CardContent>
           </Card>
         </div>
@@ -108,39 +100,39 @@ const UserProfile = () => {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <Card>
-            <CardContent className="p-8 text-center text-muted-foreground">
-              Loading profile...
-            </CardContent>
-          </Card>
+          <Card><CardContent className="p-8 text-center text-muted-foreground">Loading profile...</CardContent></Card>
         </div>
       </div>
     );
   }
 
+  // Admin profile — no favorites, show management panel
+  if (isAdmin) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <AdminProfilePanel />
+        </div>
+      </div>
+    );
+  }
+
+  // Regular user profile with favorites
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        {/* Profile Header */}
         <Card className="mb-8 block-shadow border-0">
           <CardContent className="p-8">
             <div className="flex items-center gap-6">
               <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
                 {profile.avatar_url ? (
-                  <img
-                    src={profile.avatar_url}
-                    alt={profile.username}
-                    className="w-full h-full rounded-full object-cover"
-                  />
+                  <img src={profile.avatar_url} alt={profile.username} className="w-full h-full rounded-full object-cover" />
                 ) : (
                   <User className="w-8 h-8 text-primary" />
                 )}
               </div>
-              
               <div className="flex-1">
-                <h1 className="text-3xl font-bold font-minecraft text-primary mb-2">
-                  {profile.username}
-                </h1>
+                <h1 className="text-3xl font-bold font-minecraft text-primary mb-2">{profile.username}</h1>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
@@ -156,15 +148,10 @@ const UserProfile = () => {
           </CardContent>
         </Card>
 
-        {/* Profile Content */}
         <Tabs defaultValue="favorites" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 bg-muted/30">
-            <TabsTrigger value="favorites" className="font-medium">
-              Favorite Builds ({favorites.length})
-            </TabsTrigger>
-            <TabsTrigger value="activity" className="font-medium">
-              Recent Activity
-            </TabsTrigger>
+            <TabsTrigger value="favorites">Favorite Builds ({favorites.length})</TabsTrigger>
+            <TabsTrigger value="activity">Recent Activity</TabsTrigger>
           </TabsList>
 
           <TabsContent value="favorites">
@@ -179,12 +166,8 @@ const UserProfile = () => {
                 <CardContent className="p-8 text-center">
                   <div className="text-6xl mb-4">💔</div>
                   <h3 className="text-xl font-semibold mb-2">No favorites yet</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Start exploring builds and add them to your favorites!
-                  </p>
-                  <Button onClick={() => window.location.href = '/#featured'}>
-                    Browse Builds
-                  </Button>
+                  <p className="text-muted-foreground mb-4">Start exploring builds and add them to your favorites!</p>
+                  <Button onClick={() => window.location.href = '/#featured'}>Browse Builds</Button>
                 </CardContent>
               </Card>
             )}
@@ -195,9 +178,7 @@ const UserProfile = () => {
               <CardContent className="p-8 text-center">
                 <div className="text-6xl mb-4">🚧</div>
                 <h3 className="text-xl font-semibold mb-2">Coming Soon</h3>
-                <p className="text-muted-foreground">
-                  Activity tracking and history will be available in a future update.
-                </p>
+                <p className="text-muted-foreground">Activity tracking will be available in a future update.</p>
               </CardContent>
             </Card>
           </TabsContent>
