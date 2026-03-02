@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Upload, Send, X } from 'lucide-react';
+import UploadProgressBar from './UploadProgressBar';
 
 interface CommunitySubmissionFormProps {
   onSubmissionSuccess?: () => void;
@@ -18,6 +19,8 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
   const [description, setDescription] = useState('');
   const [screenshots, setScreenshots] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadComplete, setUploadComplete] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -52,9 +55,11 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
   };
 
   const uploadScreenshots = async (files: File[]): Promise<string[]> => {
-    const uploadPromises = files.map(async (file, index) => {
+    const urls: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       const fileExt = file.name.split('.').pop();
-      const fileName = `${user!.id}/${Date.now()}_${index}.${fileExt}`;
+      const fileName = `${user!.id}/${Date.now()}_${i}.${fileExt}`;
       
       const { data, error } = await supabase.storage
         .from('community-images')
@@ -66,10 +71,11 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
         .from('community-images')
         .getPublicUrl(data.path);
 
-      return urlData.publicUrl;
-    });
-
-    return Promise.all(uploadPromises);
+      urls.push(urlData.publicUrl);
+      // Update progress: uploading screenshots is 70% of total
+      setUploadProgress(((i + 1) / files.length) * 70);
+    }
+    return urls;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,11 +83,13 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
     if (!user || !title.trim() || screenshots.length === 0) return;
 
     setUploading(true);
+    setUploadProgress(0);
+    setUploadComplete(false);
     try {
-      // Upload screenshots first
       const screenshotUrls = await uploadScreenshots(screenshots);
       
-      // Create submission
+      setUploadProgress(80);
+
       const { data: submissionData, error: submissionError } = await supabase
         .from('community_submissions')
         .insert([
@@ -89,7 +97,7 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
             user_id: user.id,
             title: title.trim(),
             description: description.trim() || null,
-            image_url: screenshotUrls[0], // Primary screenshot
+            image_url: screenshotUrls[0],
             status: 'pending'
           }
         ])
@@ -98,7 +106,8 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
 
       if (submissionError) throw submissionError;
 
-      // Insert all images into community_submission_images table
+      setUploadProgress(90);
+
       const imageRecords = screenshotUrls.map((url, index) => ({
         submission_id: submissionData.id,
         image_url: url,
@@ -111,9 +120,17 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
 
       if (imagesError) throw imagesError;
 
+      setUploadProgress(100);
+      setUploadComplete(true);
+
+      // Wait a moment to show completion
+      await new Promise(r => setTimeout(r, 1500));
+
       setTitle('');
       setDescription('');
       setScreenshots([]);
+      setUploadProgress(0);
+      setUploadComplete(false);
       
       toast({
         title: "Submission sent!",
@@ -160,55 +177,22 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="title">Build Title *</Label>
-            <Input
-              id="title"
-              placeholder="My Awesome Castle"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
+            <Input id="title" placeholder="My Awesome Castle" value={title} onChange={(e) => setTitle(e.target.value)} required />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              placeholder="Tell us about your build..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="min-h-[100px]"
-            />
+            <Textarea id="description" placeholder="Tell us about your build..." value={description} onChange={(e) => setDescription(e.target.value)} className="min-h-[100px]" />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="screenshots">Screenshots * (1-5 images)</Label>
-            <Input
-              id="screenshots"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleScreenshotChange}
-              disabled={screenshots.length >= 5}
-            />
-            <p className="text-sm text-muted-foreground">
-              {screenshots.length}/5 screenshots uploaded
-            </p>
+            <Input id="screenshots" type="file" accept="image/*" multiple onChange={handleScreenshotChange} disabled={screenshots.length >= 5} />
+            <p className="text-sm text-muted-foreground">{screenshots.length}/5 screenshots uploaded</p>
             {screenshots.length > 0 && (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
                 {screenshots.map((screenshot, index) => (
                   <div key={index} className="relative">
-                    <img
-                      src={URL.createObjectURL(screenshot)}
-                      alt={`Screenshot ${index + 1}`}
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="absolute top-1 right-1 h-6 w-6 p-0"
-                      onClick={() => removeScreenshot(index)}
-                    >
+                    <img src={URL.createObjectURL(screenshot)} alt={`Screenshot ${index + 1}`} className="w-full h-24 object-cover rounded border" />
+                    <Button type="button" variant="destructive" size="sm" className="absolute top-1 right-1 h-6 w-6 p-0" onClick={() => removeScreenshot(index)}>
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
@@ -216,6 +200,10 @@ const CommunitySubmissionForm = ({ onSubmissionSuccess }: CommunitySubmissionFor
               </div>
             )}
           </div>
+
+          {uploading && (
+            <UploadProgressBar progress={uploadProgress} isComplete={uploadComplete} label="Uploading screenshots..." />
+          )}
 
           <Button type="submit" disabled={uploading || !title.trim() || screenshots.length === 0} className="w-full">
             <Send className="h-4 w-4 mr-2" />

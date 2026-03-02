@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { MessageCircle, Heart, Clock, ChevronDown, Reply, X } from 'lucide-react';
+import { MessageCircle, Heart, Clock, ChevronDown, Reply, X, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdmin } from '@/hooks/useAdmin';
 import { toast } from '@/hooks/use-toast';
 
 type Comment = {
@@ -28,6 +29,7 @@ const INITIAL_COMMENTS_SHOWN = 3;
 
 const CommentSystem = ({ buildId }: CommentSystemProps) => {
   const { user } = useAuth();
+  const { isAdmin } = useAdmin();
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
@@ -218,6 +220,17 @@ const CommentSystem = ({ buildId }: CommentSystemProps) => {
     }
   };
 
+  const handleAdminDeleteComment = async (commentId: string) => {
+    if (!isAdmin) return;
+    const { error } = await supabase.from('comments').delete().eq('id', commentId);
+    if (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Comment deleted', description: 'The comment has been removed.' });
+    await loadComments();
+  };
+
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -272,6 +285,16 @@ const CommentSystem = ({ buildId }: CommentSystemProps) => {
           >
             <Reply className="w-3.5 h-3.5" />
             Reply
+          </button>
+        )}
+
+        {isAdmin && (
+          <button
+            onClick={() => handleAdminDeleteComment(comment.id)}
+            className="flex items-center gap-1 hover:text-destructive transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Delete
           </button>
         )}
       </div>

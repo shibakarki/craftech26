@@ -11,6 +11,7 @@ import { useFileUpload } from '@/hooks/useFileUpload';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Upload, Send, Plus } from 'lucide-react';
+import UploadProgressBar from './UploadProgressBar';
 
 const AdminBuildUpload = () => {
   const [title, setTitle] = useState('');
@@ -24,6 +25,8 @@ const AdminBuildUpload = () => {
   const [world, setWorld] = useState<File | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadComplete, setUploadComplete] = useState(false);
   
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
@@ -47,94 +50,71 @@ const AdminBuildUpload = () => {
     if (!user || !isAdmin || !title.trim()) return;
 
     setUploading(true);
+    setUploadProgress(0);
+    setUploadComplete(false);
     try {
       let thumbnailUrl = '';
       let schematicUrl = '';
       let worldUrl = '';
+      let progressStep = 0;
+      const totalSteps = (thumbnail ? 1 : 0) + (schematic ? 1 : 0) + (world ? 1 : 0) + galleryImages.length + 1;
+      const stepSize = 90 / totalSteps;
 
-      // Upload files
       if (thumbnail) {
-        thumbnailUrl = await uploadFile({
-          bucket: 'build-thumbnails',
-          path: `${Date.now()}-${thumbnail.name}`,
-          file: thumbnail
-        });
+        thumbnailUrl = await uploadFile({ bucket: 'build-thumbnails', path: `${Date.now()}-${thumbnail.name}`, file: thumbnail });
+        progressStep++; setUploadProgress(progressStep * stepSize);
       }
 
       if (schematic) {
-        schematicUrl = await uploadFile({
-          bucket: 'schematic-files',
-          path: `${Date.now()}-${schematic.name}`,
-          file: schematic
-        });
+        schematicUrl = await uploadFile({ bucket: 'schematic-files', path: `${Date.now()}-${schematic.name}`, file: schematic });
+        progressStep++; setUploadProgress(progressStep * stepSize);
       }
 
       if (world) {
-        worldUrl = await uploadFile({
-          bucket: 'world-files',
-          path: `${Date.now()}-${world.name}`,
-          file: world
-        });
+        worldUrl = await uploadFile({ bucket: 'world-files', path: `${Date.now()}-${world.name}`, file: world });
+        progressStep++; setUploadProgress(progressStep * stepSize);
       }
 
-      // Create build
       const { data: buildData, error } = await supabase
         .from('builds')
-        .insert([
-          {
-            title: title.trim(),
-            description: description.trim() || null,
-            thumbnail_url: thumbnailUrl || null,
-            schematic_file_url: schematicUrl || null,
-            world_file_url: worldUrl || null,
-            youtube_link: youtubeLink.trim() || null,
-            tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-            categories: categories.split(',').map(cat => cat.trim()).filter(Boolean)
-          }
-        ])
+        .insert([{
+          title: title.trim(),
+          description: description.trim() || null,
+          thumbnail_url: thumbnailUrl || null,
+          schematic_file_url: schematicUrl || null,
+          world_file_url: worldUrl || null,
+          youtube_link: youtubeLink.trim() || null,
+          tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
+          categories: categories.split(',').map(cat => cat.trim()).filter(Boolean)
+        }])
         .select()
         .single();
 
       if (error) throw error;
+      progressStep++; setUploadProgress(progressStep * stepSize);
 
-      // Upload gallery images if any
       if (galleryImages.length > 0 && buildData) {
-        const galleryUploads = await Promise.all(
-          galleryImages.map(async (image, index) => {
-            const imageUrl = await uploadFile({
-              bucket: 'build-thumbnails',
-              path: `gallery/${buildData.id}-${Date.now()}-${index}-${image.name}`,
-              file: image
-            });
-            return {
-              build_id: buildData.id,
-              image_url: imageUrl,
-              display_order: index
-            };
-          })
-        );
-
-        const { error: galleryError } = await supabase
-          .from('build_images')
-          .insert(galleryUploads);
-
-        if (galleryError) throw galleryError;
+        for (let i = 0; i < galleryImages.length; i++) {
+          const image = galleryImages[i];
+          const imageUrl = await uploadFile({ bucket: 'build-thumbnails', path: `gallery/${buildData.id}-${Date.now()}-${i}-${image.name}`, file: image });
+          await supabase.from('build_images').insert({ build_id: buildData.id, image_url: imageUrl, display_order: i });
+          progressStep++; setUploadProgress(progressStep * stepSize);
+        }
       }
 
+      setUploadProgress(100);
+      setUploadComplete(true);
+      await new Promise(r => setTimeout(r, 1500));
+
       resetForm();
+      setUploadProgress(0);
+      setUploadComplete(false);
       setIsOpen(false);
       
-      toast({
-        title: "Build uploaded!",
-        description: "Build has been added to the community showcase."
-      });
+      toast({ title: "Build uploaded!", description: "Build has been added to the community showcase." });
     } catch (error) {
       console.error('Error uploading build:', error);
-      toast({
-        title: "Upload failed",
-        description: "Failed to upload build. Please try again.",
-        variant: "destructive"
-      });
+      toast({ title: "Upload failed", description: "Failed to upload build. Please try again.", variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -275,6 +255,10 @@ const AdminBuildUpload = () => {
               />
             </div>
           </div>
+
+          {uploading && (
+            <UploadProgressBar progress={uploadProgress} isComplete={uploadComplete} label="Uploading build files..." />
+          )}
 
           <Button type="submit" disabled={uploading || !title.trim()} className="w-full h-9">
             <Send className="h-3.5 w-3.5 mr-2" />
