@@ -66,6 +66,7 @@ const Builds = () => {
       const { data, error } = await supabase
         .from('builds')
         .select('*')
+        .eq('is_public', true)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
