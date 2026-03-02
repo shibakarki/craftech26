@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Switch } from '@/components/ui/switch';
 import {
   Shield, Check, X, Edit, Eye, EyeOff, FileText, Clock,
-  Image as ImageIcon, Upload, Trash2,
+  Image as ImageIcon, Upload, Trash2, Bell, MessageCircle,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -30,6 +30,7 @@ const AdminProfilePanel = () => {
 
   const [submissions, setSubmissions] = useState<CommunitySubmission[]>([]);
   const [builds, setBuilds] = useState<(Build & { is_public?: boolean })[]>([]);
+  const [recentComments, setRecentComments] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(true);
 
   // Edit submission dialog
@@ -69,7 +70,7 @@ const AdminProfilePanel = () => {
 
   const fetchAll = async () => {
     setLoadingData(true);
-    await Promise.all([fetchSubmissions(), fetchBuilds()]);
+    await Promise.all([fetchSubmissions(), fetchBuilds(), fetchRecentComments()]);
     setLoadingData(false);
   };
 
@@ -88,6 +89,20 @@ const AdminProfilePanel = () => {
       .order('created_at', { ascending: false });
     setBuilds(data || []);
   };
+
+  const fetchRecentComments = async () => {
+    const { data } = await supabase
+      .from('comments_with_usernames')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(20);
+    setRecentComments(data || []);
+  };
+
+  // Notification counts
+  const pendingSubmissions = submissions.filter(s => s.status === 'pending');
+  const recentCommentsCount = recentComments.length;
+  const totalNotifications = pendingSubmissions.length + recentCommentsCount;
 
   // === Submission Actions ===
   const handleApproveSubmission = (sub: CommunitySubmission) => {
@@ -322,33 +337,137 @@ const AdminProfilePanel = () => {
 
   return (
     <div className="space-y-8">
-      {/* Admin Header */}
+      {/* Admin Header with Notifications */}
       <Card className="block-shadow border-0">
         <CardContent className="p-8">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <Shield className="w-8 h-8 text-primary" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                <Shield className="w-8 h-8 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold font-minecraft text-primary">Admin Profile</h2>
+                <p className="text-muted-foreground text-sm">Moderation & Management Panel</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold font-minecraft text-primary">Admin Profile</h2>
-              <p className="text-muted-foreground text-sm">Moderation & Management Panel</p>
-            </div>
+            {totalNotifications > 0 && (
+              <div className="flex items-center gap-3">
+                {pendingSubmissions.length > 0 && (
+                  <div className="flex items-center gap-2 bg-accent/10 border border-accent/30 rounded-lg px-3 py-2">
+                    <Upload className="h-4 w-4 text-accent" />
+                    <span className="text-sm font-medium">{pendingSubmissions.length} pending</span>
+                  </div>
+                )}
+                {recentCommentsCount > 0 && (
+                  <div className="flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-lg px-3 py-2">
+                    <MessageCircle className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium">{recentCommentsCount} recent comments</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="submissions" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 bg-muted/30">
+      <Tabs defaultValue="notifications" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4 bg-muted/30">
+          <TabsTrigger value="notifications" className="relative">
+            <Bell className="h-4 w-4 mr-1" />
+            Notifications
+            {totalNotifications > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded-full bg-destructive text-destructive-foreground">
+                {totalNotifications}
+              </span>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="submissions">
-            Community Submissions ({submissions.filter(s => s.status === 'pending').length} pending)
+            Submissions ({pendingSubmissions.length} pending)
           </TabsTrigger>
           <TabsTrigger value="builds">
-            Uploaded Builds ({builds.length})
+            Builds ({builds.length})
           </TabsTrigger>
           <TabsTrigger value="activity">
-            Recent Activity
+            Activity Log
           </TabsTrigger>
         </TabsList>
+
+        {/* === Notifications Tab === */}
+        <TabsContent value="notifications" className="space-y-6">
+          {loadingData ? (
+            <Card><CardContent className="p-6 text-center text-muted-foreground">Loading...</CardContent></Card>
+          ) : totalNotifications === 0 ? (
+            <Card><CardContent className="p-8 text-center">
+              <div className="text-5xl mb-4">✅</div>
+              <h3 className="text-xl font-semibold mb-2">All caught up!</h3>
+              <p className="text-muted-foreground">No pending items require your attention.</p>
+            </CardContent></Card>
+          ) : (
+            <>
+              {/* Pending Submissions */}
+              {pendingSubmissions.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                    <Upload className="h-5 w-5 text-accent" />
+                    Pending Submissions ({pendingSubmissions.length})
+                  </h3>
+                  <div className="space-y-3">
+                    {pendingSubmissions.map((sub) => (
+                      <Card key={sub.id} className="border-0 block-shadow">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="font-medium">{sub.title}</h4>
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(sub.created_at).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button size="sm" onClick={() => handleApproveSubmission(sub)} className="bg-green-600 hover:bg-green-700 text-white">
+                                <Check className="h-4 w-4 mr-1" /> Approve
+                              </Button>
+                              <Button size="sm" variant="destructive" onClick={() => handleRejectSubmission(sub)}>
+                                <X className="h-4 w-4 mr-1" /> Reject
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Recent Comments */}
+              {recentComments.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                    <MessageCircle className="h-5 w-5 text-primary" />
+                    Recent Comments ({recentComments.length})
+                  </h3>
+                  <Card className="border-0 block-shadow">
+                    <CardContent className="p-4 space-y-3">
+                      {recentComments.slice(0, 10).map((comment) => (
+                        <div key={comment.id} className="flex items-start gap-3 py-2 border-b border-border/50 last:border-0">
+                          <MessageCircle className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium">{comment.username || 'Anonymous'}</span>
+                              <span className="text-xs text-muted-foreground">
+                                {new Date(comment.created_at).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{comment.content}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+            </>
+          )}
+        </TabsContent>
 
         {/* === Community Submissions Tab === */}
         <TabsContent value="submissions" className="space-y-4">
