@@ -109,13 +109,23 @@ export const ShaderCard = ({ shader, onViewDetails }: ShaderCardProps) => {
           )}
         </div>
 
-        <Button 
-          className="w-full rounded-block"
-          onClick={() => window.open(shader.downloadUrl, '_blank')}
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Download Shader
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline"
+            className="flex-1 rounded-block"
+            onClick={() => onViewDetails(shader)}
+          >
+            <Eye className="w-4 h-4 mr-1" />
+            Details
+          </Button>
+          <Button 
+            className="flex-1 rounded-block"
+            onClick={() => window.open(shader.downloadUrl, '_blank')}
+          >
+            <Download className="w-4 h-4 mr-1" />
+            Download
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

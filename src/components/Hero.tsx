@@ -30,10 +30,10 @@ const Hero = () => {
 
       <div className="container relative z-10 text-center text-primary-foreground px-4">
         <div className="animate-fade-in-up">
-          <h1 className="text-5xl md:text-7xl font-bold font-minecraft mb-6 tracking-wider">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl 3xl:text-8xl 4k:text-9xl font-bold font-minecraft mb-6 tracking-wider">
             CRAFT & BUILD
           </h1>
-          <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto font-medium opacity-90">
+          <p className="text-lg sm:text-xl md:text-2xl 3xl:text-3xl mb-8 max-w-3xl 3xl:max-w-4xl mx-auto font-medium opacity-90">
             Discover amazing Minecraft builds, download world files and schematics, 
             and learn with comprehensive tutorials from an experienced builder.
           </p>

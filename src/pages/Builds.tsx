@@ -150,7 +150,7 @@ const Builds = () => {
       <Navigation />
       <main className="container mx-auto px-4 pt-24 pb-16">
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-primary font-minecraft mb-4">
+          <h1 className="text-4xl sm:text-5xl 3xl:text-6xl font-bold text-primary font-minecraft mb-4">
             MINECRAFT BUILDS
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -239,7 +239,7 @@ const Builds = () => {
             <p className="text-muted-foreground">No builds found matching your criteria.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4k:grid-cols-5 gap-4 md:gap-6">
             {filteredBuilds.map((build, index) => (
               <>
                 <BuildCard 
