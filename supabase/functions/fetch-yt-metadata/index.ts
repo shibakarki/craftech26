@@ -65,7 +65,11 @@ serve(async (req) => {
     }
 
     const apiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&part=snippet,contentDetails&key=${apiKey}`;
-    const apiRes = await fetch(apiUrl);
+    const apiRes = await fetch(apiUrl, {
+      headers: {
+        "Referer": "https://craftech26.lovable.app",
+      },
+    });
     const apiData = await apiRes.json();
 
     if (!apiRes.ok) {
