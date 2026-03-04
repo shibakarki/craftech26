@@ -3,14 +3,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Upload, Send, Plus } from 'lucide-react';
+import { Send, Plus, Loader2 } from 'lucide-react';
 import UploadProgressBar from './UploadProgressBar';
 
 const AdminBuildUpload = () => {
@@ -19,7 +18,10 @@ const AdminBuildUpload = () => {
   const [tags, setTags] = useState('');
   const [categories, setCategories] = useState('');
   const [youtubeLink, setYoutubeLink] = useState('');
-  const [thumbnail, setThumbnail] = useState<File | null>(null);
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
+  const [ytId, setYtId] = useState('');
+  const [ytDuration, setYtDuration] = useState('');
+  const [ytPublishedAt, setYtPublishedAt] = useState('');
   const [galleryImages, setGalleryImages] = useState<File[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
   const [world, setWorld] = useState<File | null>(null);
@@ -27,6 +29,8 @@ const AdminBuildUpload = () => {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadComplete, setUploadComplete] = useState(false);
+  const [ytFetching, setYtFetching] = useState(false);
+  const [ytError, setYtError] = useState('');
   
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
@@ -34,15 +38,37 @@ const AdminBuildUpload = () => {
   const { toast } = useToast();
 
   const resetForm = () => {
-    setTitle('');
-    setDescription('');
-    setTags('');
-    setCategories('');
-    setYoutubeLink('');
-    setThumbnail(null);
-    setGalleryImages([]);
-    setSchematic(null);
-    setWorld(null);
+    setTitle(''); setDescription(''); setTags(''); setCategories('');
+    setYoutubeLink(''); setThumbnailUrl(''); setYtId(''); setYtDuration(''); setYtPublishedAt('');
+    setGalleryImages([]); setSchematic(null); setWorld(null); setYtError('');
+  };
+
+  const handleYouTubeBlur = async () => {
+    const url = youtubeLink.trim();
+    if (!url || !url.match(/youtube\.com|youtu\.be/i)) return;
+
+    setYtFetching(true);
+    setYtError('');
+
+    try {
+      const { data, error } = await supabase.functions.invoke('fetch-yt-metadata', {
+        body: { url },
+      });
+      if (error) throw new Error(error.message || 'Failed to fetch metadata');
+      if (data?.error) throw new Error(data.error);
+
+      setTitle(prev => prev || data.title || '');
+      setDescription(prev => prev || data.description || '');
+      setTags(prev => prev || (data.tags || []).join(', '));
+      setThumbnailUrl(data.thumbnail_url || '');
+      setYtId(data.yt_id || '');
+      setYtDuration(data.yt_duration || '');
+      setYtPublishedAt(data.yt_published_at || '');
+    } catch (err: any) {
+      setYtError(err.message || 'Failed to fetch YouTube metadata');
+    } finally {
+      setYtFetching(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,17 +79,11 @@ const AdminBuildUpload = () => {
     setUploadProgress(0);
     setUploadComplete(false);
     try {
-      let thumbnailUrl = '';
       let schematicUrl = '';
       let worldUrl = '';
       let progressStep = 0;
-      const totalSteps = (thumbnail ? 1 : 0) + (schematic ? 1 : 0) + (world ? 1 : 0) + galleryImages.length + 1;
+      const totalSteps = (schematic ? 1 : 0) + (world ? 1 : 0) + galleryImages.length + 1;
       const stepSize = 90 / totalSteps;
-
-      if (thumbnail) {
-        thumbnailUrl = await uploadFile({ bucket: 'build-thumbnails', path: `${Date.now()}-${thumbnail.name}`, file: thumbnail });
-        progressStep++; setUploadProgress(progressStep * stepSize);
-      }
 
       if (schematic) {
         schematicUrl = await uploadFile({ bucket: 'schematic-files', path: `${Date.now()}-${schematic.name}`, file: schematic });
@@ -85,7 +105,10 @@ const AdminBuildUpload = () => {
           world_file_url: worldUrl || null,
           youtube_link: youtubeLink.trim() || null,
           tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-          categories: categories.split(',').map(cat => cat.trim()).filter(Boolean)
+          categories: categories.split(',').map(cat => cat.trim()).filter(Boolean),
+          yt_id: ytId || null,
+          yt_duration: ytDuration || null,
+          yt_published_at: ytPublishedAt || null,
         }])
         .select()
         .single();
@@ -120,9 +143,7 @@ const AdminBuildUpload = () => {
     }
   };
 
-  if (!user || !isAdmin) {
-    return null;
-  }
+  if (!user || !isAdmin) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -136,124 +157,75 @@ const AdminBuildUpload = () => {
         <DialogHeader className="pb-2">
           <DialogTitle className="text-base">Upload Build</DialogTitle>
           <DialogDescription className="text-xs">
-            Add a new build with files and schematics.
+            Paste a YouTube link to auto-fill metadata, or fill manually.
           </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="title" className="text-xs">Title *</Label>
-              <Input
-                id="title"
-                placeholder="Epic Castle Build"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="h-8 text-sm"
-                required
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="youtube" className="text-xs">YouTube Link</Label>
+          {/* YouTube Link — auto-fill trigger */}
+          <div className="space-y-1">
+            <Label htmlFor="youtube" className="text-xs">YouTube Link</Label>
+            <div className="relative">
               <Input
                 id="youtube"
                 type="url"
-                placeholder="https://youtube.com/..."
+                placeholder="https://youtube.com/watch?v=..."
                 value={youtubeLink}
                 onChange={(e) => setYoutubeLink(e.target.value)}
-                className="h-8 text-sm"
+                onBlur={handleYouTubeBlur}
+                className={`h-8 text-sm ${ytFetching ? 'pr-9' : ''}`}
               />
+              {ytFetching && (
+                <Loader2 className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin text-muted-foreground" />
+              )}
+            </div>
+            {ytError && <p className="text-xs text-destructive">{ytError}</p>}
+          </div>
+
+          {/* Thumbnail preview */}
+          {thumbnailUrl && (
+            <div className="space-y-1">
+              <Label className="text-xs">Thumbnail Preview</Label>
+              <img src={thumbnailUrl} alt="YouTube thumbnail" className="rounded-md border border-border max-h-36 w-auto object-contain" />
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="title" className="text-xs">Title *</Label>
+              <Input id="title" placeholder="Epic Castle Build" value={title} onChange={(e) => setTitle(e.target.value)} className="h-8 text-sm" required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="categories" className="text-xs">Categories</Label>
+              <Input id="categories" placeholder="castle, medieval" value={categories} onChange={(e) => setCategories(e.target.value)} className="h-8 text-sm" />
             </div>
           </div>
 
           <div className="space-y-1">
             <Label htmlFor="description" className="text-xs">Description</Label>
-            <Textarea
-              id="description"
-              placeholder="Describe your build..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="min-h-[60px] text-sm resize-none"
-            />
+            <Textarea id="description" placeholder="Describe your build..." value={description} onChange={(e) => setDescription(e.target.value)} className="min-h-[60px] text-sm resize-none" />
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="tags" className="text-xs">Tags</Label>
+            <Input id="tags" placeholder="epic, detailed" value={tags} onChange={(e) => setTags(e.target.value)} className="h-8 text-sm" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="categories" className="text-xs">Categories</Label>
-              <Input
-                id="categories"
-                placeholder="castle, medieval"
-                value={categories}
-                onChange={(e) => setCategories(e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="tags" className="text-xs">Tags</Label>
-              <Input
-                id="tags"
-                placeholder="epic, detailed"
-                value={tags}
-                onChange={(e) => setTags(e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="thumbnail" className="text-xs">Thumbnail</Label>
-              <Input
-                id="thumbnail"
-                type="file"
-                accept="image/*"
-                onChange={(e) => setThumbnail(e.target.files?.[0] || null)}
-                className="h-8 text-xs file:text-xs"
-              />
-            </div>
-
             <div className="space-y-1">
               <Label htmlFor="gallery" className="text-xs">Gallery Images</Label>
-              <Input
-                id="gallery"
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => setGalleryImages(Array.from(e.target.files || []))}
-                className="h-8 text-xs file:text-xs"
-              />
-              {galleryImages.length > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {galleryImages.length} selected
-                </p>
-              )}
+              <Input id="gallery" type="file" accept="image/*" multiple onChange={(e) => setGalleryImages(Array.from(e.target.files || []))} className="h-8 text-xs file:text-xs" />
+              {galleryImages.length > 0 && <p className="text-xs text-muted-foreground">{galleryImages.length} selected</p>}
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="schematic" className="text-xs">Schematic (.litematic)</Label>
+              <Input id="schematic" type="file" accept=".litematic,.schem,.schematic" onChange={(e) => setSchematic(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="schematic" className="text-xs">Schematic (.litematic)</Label>
-              <Input
-                id="schematic"
-                type="file"
-                accept=".litematic,.schem,.schematic"
-                onChange={(e) => setSchematic(e.target.files?.[0] || null)}
-                className="h-8 text-xs file:text-xs"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="world" className="text-xs">World File (.zip)</Label>
-              <Input
-                id="world"
-                type="file"
-                accept=".zip,.rar,.7z"
-                onChange={(e) => setWorld(e.target.files?.[0] || null)}
-                className="h-8 text-xs file:text-xs"
-              />
-            </div>
+          <div className="space-y-1">
+            <Label htmlFor="world" className="text-xs">World File (.zip)</Label>
+            <Input id="world" type="file" accept=".zip,.rar,.7z" onChange={(e) => setWorld(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
           </div>
 
           {uploading && (
