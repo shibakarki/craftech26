@@ -42,9 +42,14 @@ const BuildDetails = () => {
         .from('builds')
         .select('*')
         .eq('id', id)
+        .eq('is_public', true)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        // Build not found or not public — redirect to builds list
+        navigate('/builds');
+        return;
+      }
       setBuild(data);
 
       // Fetch gallery images
@@ -61,6 +66,7 @@ const BuildDetails = () => {
       const { data: relatedData } = await supabase
         .from('builds')
         .select('*')
+        .eq('is_public', true)
         .neq('id', id)
         .limit(8);
       
