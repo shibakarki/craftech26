@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Upload, Download } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Download, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from '@/hooks/use-toast';
@@ -27,13 +27,19 @@ export const BuildManager = () => {
     categories: '',
     tags: '',
     youtube_link: '',
+    yt_id: '',
+    yt_duration: '',
+    yt_published_at: '',
+    thumbnail_url: '',
   });
 
   const [files, setFiles] = useState({
-    thumbnail: null as File | null,
     schematic: null as File | null,
     world: null as File | null,
   });
+
+  const [ytFetching, setYtFetching] = useState(false);
+  const [ytError, setYtError] = useState('');
 
   useEffect(() => {
     fetchBuilds();
@@ -50,13 +56,44 @@ export const BuildManager = () => {
       setBuilds(data || []);
     } catch (error) {
       console.error('Error fetching builds:', error);
-      toast({
-        title: "Error",
-        description: "Failed to fetch builds",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: "Failed to fetch builds", variant: "destructive" });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleYouTubeBlur = async () => {
+    const url = formData.youtube_link.trim();
+    if (!url) return;
+
+    // Basic URL check
+    if (!url.match(/youtube\.com|youtu\.be/i)) return;
+
+    setYtFetching(true);
+    setYtError('');
+
+    try {
+      const { data, error } = await supabase.functions.invoke('fetch-yt-metadata', {
+        body: { url },
+      });
+
+      if (error) throw new Error(error.message || 'Failed to fetch video metadata');
+      if (data?.error) throw new Error(data.error);
+
+      setFormData(prev => ({
+        ...prev,
+        title: prev.title || data.title || '',
+        description: prev.description || data.description || '',
+        tags: prev.tags || (data.tags || []).join(', '),
+        yt_id: data.yt_id || '',
+        yt_duration: data.yt_duration || '',
+        yt_published_at: data.yt_published_at || '',
+        thumbnail_url: data.thumbnail_url || '',
+      }));
+    } catch (err: any) {
+      setYtError(err.message || 'Failed to fetch YouTube metadata');
+    } finally {
+      setYtFetching(false);
     }
   };
 
@@ -65,34 +102,21 @@ export const BuildManager = () => {
     setLoading(true);
 
     try {
-      let thumbnailUrl = editingBuild?.thumbnail_url;
       let schematicUrl = editingBuild?.schematic_file_url;
       let worldUrl = editingBuild?.world_file_url;
 
-      // Upload files if provided
-      if (files.thumbnail) {
-        const fileName = `${Date.now()}-${files.thumbnail.name}`;
-        thumbnailUrl = await uploadFile({
-          bucket: 'build-thumbnails',
-          path: fileName,
-          file: files.thumbnail,
-        });
-      }
-
       if (files.schematic) {
-        const fileName = `${Date.now()}-${files.schematic.name}`;
         schematicUrl = await uploadFile({
           bucket: 'schematic-files',
-          path: fileName,
+          path: `${Date.now()}-${files.schematic.name}`,
           file: files.schematic,
         });
       }
 
       if (files.world) {
-        const fileName = `${Date.now()}-${files.world.name}`;
         worldUrl = await uploadFile({
           bucket: 'world-files',
-          path: fileName,
+          path: `${Date.now()}-${files.world.name}`,
           file: files.world,
         });
       }
@@ -103,43 +127,29 @@ export const BuildManager = () => {
         categories: formData.categories ? formData.categories.split(',').map(c => c.trim()) : [],
         tags: formData.tags ? formData.tags.split(',').map(t => t.trim()) : [],
         youtube_link: formData.youtube_link || null,
-        thumbnail_url: thumbnailUrl,
+        thumbnail_url: formData.thumbnail_url || null,
         schematic_file_url: schematicUrl,
         world_file_url: worldUrl,
+        yt_id: formData.yt_id || null,
+        yt_duration: formData.yt_duration || null,
+        yt_published_at: formData.yt_published_at || null,
       };
 
       if (editingBuild) {
-        const { error } = await supabase
-          .from('builds')
-          .update(buildData)
-          .eq('id', editingBuild.id);
-
+        const { error } = await supabase.from('builds').update(buildData).eq('id', editingBuild.id);
         if (error) throw error;
-        toast({
-          title: "Success",
-          description: "Build updated successfully",
-        });
+        toast({ title: "Success", description: "Build updated successfully" });
       } else {
-        const { error } = await supabase
-          .from('builds')
-          .insert([buildData]);
-
+        const { error } = await supabase.from('builds').insert([buildData]);
         if (error) throw error;
-        toast({
-          title: "Success",
-          description: "Build created successfully",
-        });
+        toast({ title: "Success", description: "Build created successfully" });
       }
 
       resetForm();
       setIsDialogOpen(false);
       fetchBuilds();
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to save build",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message || "Failed to save build", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -147,18 +157,12 @@ export const BuildManager = () => {
 
   const resetForm = () => {
     setFormData({
-      title: '',
-      description: '',
-      categories: '',
-      tags: '',
-      youtube_link: '',
+      title: '', description: '', categories: '', tags: '', youtube_link: '',
+      yt_id: '', yt_duration: '', yt_published_at: '', thumbnail_url: '',
     });
-    setFiles({
-      thumbnail: null,
-      schematic: null,
-      world: null,
-    });
+    setFiles({ schematic: null, world: null });
     setEditingBuild(null);
+    setYtError('');
   };
 
   const handleEdit = (build: Build) => {
@@ -169,32 +173,23 @@ export const BuildManager = () => {
       categories: build.categories?.join(', ') || '',
       tags: build.tags?.join(', ') || '',
       youtube_link: build.youtube_link || '',
+      yt_id: build.yt_id || '',
+      yt_duration: build.yt_duration || '',
+      yt_published_at: build.yt_published_at || '',
+      thumbnail_url: build.thumbnail_url || '',
     });
     setIsDialogOpen(true);
   };
 
   const handleDelete = async (buildId: string) => {
     if (!confirm('Are you sure you want to delete this build?')) return;
-
     try {
-      const { error } = await supabase
-        .from('builds')
-        .delete()
-        .eq('id', buildId);
-
+      const { error } = await supabase.from('builds').delete().eq('id', buildId);
       if (error) throw error;
-
-      toast({
-        title: "Success",
-        description: "Build deleted successfully",
-      });
+      toast({ title: "Success", description: "Build deleted successfully" });
       fetchBuilds();
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete build",
-        variant: "destructive",
-      });
+      toast({ title: "Error", description: error.message || "Failed to delete build", variant: "destructive" });
     }
   };
 
@@ -227,6 +222,39 @@ export const BuildManager = () => {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4">
+                {/* YouTube Link — top, triggers auto-fill */}
+                <div>
+                  <Label htmlFor="youtube_link">YouTube Link</Label>
+                  <div className="relative">
+                    <Input
+                      id="youtube_link"
+                      value={formData.youtube_link}
+                      onChange={(e) => setFormData({ ...formData, youtube_link: e.target.value })}
+                      onBlur={handleYouTubeBlur}
+                      placeholder="https://youtube.com/watch?v=..."
+                      className={ytFetching ? 'pr-10' : ''}
+                    />
+                    {ytFetching && (
+                      <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+                    )}
+                  </div>
+                  {ytError && (
+                    <p className="text-xs text-destructive mt-1">{ytError}</p>
+                  )}
+                </div>
+
+                {/* Thumbnail preview from YouTube */}
+                {formData.thumbnail_url && (
+                  <div>
+                    <Label>Thumbnail Preview</Label>
+                    <img
+                      src={formData.thumbnail_url}
+                      alt="YouTube thumbnail"
+                      className="mt-1 rounded-md border border-border max-h-48 w-auto object-contain"
+                    />
+                  </div>
+                )}
+
                 <div>
                   <Label htmlFor="title">Title *</Label>
                   <Input
@@ -267,27 +295,7 @@ export const BuildManager = () => {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="youtube_link">YouTube Link</Label>
-                  <Input
-                    id="youtube_link"
-                    value={formData.youtube_link}
-                    onChange={(e) => setFormData({ ...formData, youtube_link: e.target.value })}
-                    placeholder="https://youtube.com/watch?v=..."
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <Label htmlFor="thumbnail">Thumbnail Image</Label>
-                    <Input
-                      id="thumbnail"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setFiles({ ...files, thumbnail: e.target.files?.[0] || null })}
-                    />
-                  </div>
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="schematic">Schematic File</Label>
                     <Input
@@ -331,7 +339,7 @@ export const BuildManager = () => {
                 <div>
                   <CardTitle className="text-lg">{build.title}</CardTitle>
                   {build.description && (
-                    <p className="text-sm text-muted-foreground mt-1">
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
                       {build.description}
                     </p>
                   )}
@@ -340,12 +348,7 @@ export const BuildManager = () => {
                   <Button size="sm" variant="outline" onClick={() => handleEdit(build)}>
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={() => handleDelete(build.id)}
-                    className="text-destructive hover:text-destructive"
-                  >
+                  <Button size="sm" variant="outline" onClick={() => handleDelete(build.id)} className="text-destructive hover:text-destructive">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -356,34 +359,21 @@ export const BuildManager = () => {
                 {build.categories && build.categories.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {build.categories.map((category, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs">
-                        {category}
-                      </Badge>
+                      <Badge key={index} variant="secondary" className="text-xs">{category}</Badge>
                     ))}
                   </div>
                 )}
-                
                 <div className="flex gap-4 text-sm text-muted-foreground">
                   {build.schematic_file_url && (
-                    <div className="flex items-center gap-1">
-                      <Download className="h-4 w-4" />
-                      Schematic
-                    </div>
+                    <div className="flex items-center gap-1"><Download className="h-4 w-4" />Schematic</div>
                   )}
                   {build.world_file_url && (
-                    <div className="flex items-center gap-1">
-                      <Download className="h-4 w-4" />
-                      World
-                    </div>
+                    <div className="flex items-center gap-1"><Download className="h-4 w-4" />World</div>
                   )}
                   {build.youtube_link && (
-                    <div className="flex items-center gap-1">
-                      <Upload className="h-4 w-4" />
-                      Video
-                    </div>
+                    <div className="flex items-center gap-1"><Upload className="h-4 w-4" />Video</div>
                   )}
                 </div>
-
                 <div className="text-xs text-muted-foreground">
                   Created: {new Date(build.created_at).toLocaleDateString()}
                 </div>
