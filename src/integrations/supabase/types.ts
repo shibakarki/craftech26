@@ -73,36 +73,63 @@ export type Database = {
       }
       build_materials: {
         Row: {
+          block_id: string | null
           build_id: string
           created_at: string
           id: string
+          item_name: string | null
+          manually_edited: boolean | null
           materials: Json
+          minecraft_item_id: string | null
+          quantity: number | null
+          sort_order: number | null
           total_blocks: number
           updated_at: string
         }
         Insert: {
+          block_id?: string | null
           build_id: string
           created_at?: string
           id?: string
+          item_name?: string | null
+          manually_edited?: boolean | null
           materials?: Json
+          minecraft_item_id?: string | null
+          quantity?: number | null
+          sort_order?: number | null
           total_blocks?: number
           updated_at?: string
         }
         Update: {
+          block_id?: string | null
           build_id?: string
           created_at?: string
           id?: string
+          item_name?: string | null
+          manually_edited?: boolean | null
           materials?: Json
+          minecraft_item_id?: string | null
+          quantity?: number | null
+          sort_order?: number | null
           total_blocks?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "build_materials_minecraft_item_id_fkey"
+            columns: ["minecraft_item_id"]
+            isOneToOne: false
+            referencedRelation: "minecraft_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       builds: {
         Row: {
           categories: string[] | null
           created_at: string
           description: string | null
+          has_schematic: boolean | null
           id: string
           is_public: boolean
           schematic_file_url: string | null
@@ -112,11 +139,15 @@ export type Database = {
           updated_at: string
           world_file_url: string | null
           youtube_link: string | null
+          yt_duration: string | null
+          yt_id: string | null
+          yt_published_at: string | null
         }
         Insert: {
           categories?: string[] | null
           created_at?: string
           description?: string | null
+          has_schematic?: boolean | null
           id?: string
           is_public?: boolean
           schematic_file_url?: string | null
@@ -126,11 +157,15 @@ export type Database = {
           updated_at?: string
           world_file_url?: string | null
           youtube_link?: string | null
+          yt_duration?: string | null
+          yt_id?: string | null
+          yt_published_at?: string | null
         }
         Update: {
           categories?: string[] | null
           created_at?: string
           description?: string | null
+          has_schematic?: boolean | null
           id?: string
           is_public?: boolean
           schematic_file_url?: string | null
@@ -140,6 +175,9 @@ export type Database = {
           updated_at?: string
           world_file_url?: string | null
           youtube_link?: string | null
+          yt_duration?: string | null
+          yt_id?: string | null
+          yt_published_at?: string | null
         }
         Relationships: []
       }
@@ -303,6 +341,33 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      minecraft_items: {
+        Row: {
+          block_id: string
+          category: string | null
+          created_at: string | null
+          id: string
+          image_url: string | null
+          name: string
+        }
+        Insert: {
+          block_id: string
+          category?: string | null
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+        }
+        Update: {
+          block_id?: string
+          category?: string | null
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
         }
         Relationships: []
       }
