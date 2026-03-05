@@ -1,0 +1,1 @@
+ALTER TABLE build_materials DROP CONSTRAINT IF EXISTS build_materials_build_id_key;
