@@ -40,6 +40,9 @@ export const BuildManager = () => {
 
   const [ytFetching, setYtFetching] = useState(false);
   const [ytError, setYtError] = useState('');
+  const [schematicParsing, setSchematicParsing] = useState(false);
+  const [schematicResult, setSchematicResult] = useState<string | null>(null);
+  const [schematicError, setSchematicError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchBuilds();
@@ -135,14 +138,36 @@ export const BuildManager = () => {
         yt_published_at: formData.yt_published_at || null,
       };
 
+      let buildId = editingBuild?.id;
+
       if (editingBuild) {
         const { error } = await supabase.from('builds').update(buildData).eq('id', editingBuild.id);
         if (error) throw error;
         toast({ title: "Success", description: "Build updated successfully" });
       } else {
-        const { error } = await supabase.from('builds').insert([buildData]);
+        const { data: newBuild, error } = await supabase.from('builds').insert([buildData]).select().single();
         if (error) throw error;
+        buildId = newBuild.id;
         toast({ title: "Success", description: "Build created successfully" });
+      }
+
+      // Parse schematic if a new one was uploaded
+      if (files.schematic && schematicUrl && buildId) {
+        setSchematicParsing(true);
+        setSchematicResult(null);
+        setSchematicError(null);
+        try {
+          const { data: parseData, error: parseErr } = await supabase.functions.invoke('parse-schematic', {
+            body: { build_id: buildId, file_url: schematicUrl },
+          });
+          if (parseErr) throw new Error(parseErr.message);
+          if (parseData?.error) throw new Error(parseData.error);
+          setSchematicResult(`Found ${parseData.unique_materials} materials (${parseData.total_blocks.toLocaleString()} blocks)`);
+        } catch (err: any) {
+          setSchematicError(err.message || 'Failed to parse schematic');
+        } finally {
+          setSchematicParsing(false);
+        }
       }
 
       resetForm();
@@ -163,6 +188,7 @@ export const BuildManager = () => {
     setFiles({ schematic: null, world: null });
     setEditingBuild(null);
     setYtError('');
+    setSchematicParsing(false); setSchematicResult(null); setSchematicError(null);
   };
 
   const handleEdit = (build: Build) => {
@@ -314,8 +340,22 @@ export const BuildManager = () => {
                       accept=".zip,.rar,.7z"
                       onChange={(e) => setFiles({ ...files, world: e.target.files?.[0] || null })}
                     />
-                  </div>
                 </div>
+              </div>
+
+              {/* Schematic parsing status */}
+              {schematicParsing && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Parsing schematic...
+                </div>
+              )}
+              {schematicResult && (
+                <p className="text-sm text-green-600 dark:text-green-400">✓ {schematicResult}</p>
+              )}
+              {schematicError && (
+                <p className="text-sm text-destructive">✗ {schematicError}</p>
+              )}
               </div>
 
               <div className="flex justify-end gap-2">

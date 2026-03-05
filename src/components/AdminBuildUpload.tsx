@@ -31,6 +31,9 @@ const AdminBuildUpload = () => {
   const [uploadComplete, setUploadComplete] = useState(false);
   const [ytFetching, setYtFetching] = useState(false);
   const [ytError, setYtError] = useState('');
+  const [schematicParsing, setSchematicParsing] = useState(false);
+  const [schematicResult, setSchematicResult] = useState<string | null>(null);
+  const [schematicError, setSchematicError] = useState<string | null>(null);
   
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
@@ -41,6 +44,7 @@ const AdminBuildUpload = () => {
     setTitle(''); setDescription(''); setTags(''); setCategories('');
     setYoutubeLink(''); setThumbnailUrl(''); setYtId(''); setYtDuration(''); setYtPublishedAt('');
     setGalleryImages([]); setSchematic(null); setWorld(null); setYtError('');
+    setSchematicParsing(false); setSchematicResult(null); setSchematicError(null);
   };
 
   const handleYouTubeBlur = async () => {
@@ -122,6 +126,25 @@ const AdminBuildUpload = () => {
           const imageUrl = await uploadFile({ bucket: 'build-thumbnails', path: `gallery/${buildData.id}-${Date.now()}-${i}-${image.name}`, file: image });
           await supabase.from('build_images').insert({ build_id: buildData.id, image_url: imageUrl, display_order: i });
           progressStep++; setUploadProgress(progressStep * stepSize);
+        }
+      }
+
+      // Parse schematic if uploaded
+      if (schematicUrl && buildData) {
+        setSchematicParsing(true);
+        setSchematicResult(null);
+        setSchematicError(null);
+        try {
+          const { data: parseData, error: parseErr } = await supabase.functions.invoke('parse-schematic', {
+            body: { build_id: buildData.id, file_url: schematicUrl },
+          });
+          if (parseErr) throw new Error(parseErr.message);
+          if (parseData?.error) throw new Error(parseData.error);
+          setSchematicResult(`Found ${parseData.unique_materials} materials (${parseData.total_blocks.toLocaleString()} blocks)`);
+        } catch (err: any) {
+          setSchematicError(err.message || 'Failed to parse schematic');
+        } finally {
+          setSchematicParsing(false);
         }
       }
 
@@ -222,6 +245,20 @@ const AdminBuildUpload = () => {
               <Input id="schematic" type="file" accept=".litematic,.schem,.schematic" onChange={(e) => setSchematic(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
             </div>
           </div>
+
+          {/* Schematic parsing status */}
+          {schematicParsing && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Parsing schematic...
+            </div>
+          )}
+          {schematicResult && (
+            <p className="text-xs text-green-600 dark:text-green-400">✓ {schematicResult}</p>
+          )}
+          {schematicError && (
+            <p className="text-xs text-destructive">✗ {schematicError}</p>
+          )}
 
           <div className="space-y-1">
             <Label htmlFor="world" className="text-xs">World File (.zip)</Label>
