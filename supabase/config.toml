@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.parse-schematic]
 verify_jwt = false
+
+[functions.sync-youtube]
+verify_jwt = false
