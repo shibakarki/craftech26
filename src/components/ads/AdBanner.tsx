@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAdminMode } from '@/contexts/AdminModeContext';
 
 interface AdBannerProps {
   adSlot: string;
@@ -16,38 +17,34 @@ declare global {
 const AdBanner = ({ adSlot, adFormat = 'auto', fullWidth = true, className = '' }: AdBannerProps) => {
   const adRef = useRef<HTMLModElement>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const { isAdmin } = useAdminMode();
 
   useEffect(() => {
+    if (isAdmin) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (e) {
       console.error('AdSense error:', e);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
-    if (!adRef.current) return;
+    if (isAdmin || !adRef.current) return;
     
     const checkAdStatus = () => {
       const status = adRef.current?.getAttribute('data-ad-status');
-      if (status === 'filled') {
-        setIsLoaded(true);
-      } else if (status === 'unfilled') {
-        setIsLoaded(false);
-      }
+      if (status === 'filled') setIsLoaded(true);
+      else if (status === 'unfilled') setIsLoaded(false);
     };
 
-    // Initial check after delay
     const timer = setTimeout(checkAdStatus, 1500);
-
     const observer = new MutationObserver(checkAdStatus);
     observer.observe(adRef.current, { attributes: true, attributeFilter: ['data-ad-status'] });
     
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, []);
+    return () => { clearTimeout(timer); observer.disconnect(); };
+  }, [isAdmin]);
+
+  if (isAdmin) return null;
 
   if (!isLoaded) {
     return (

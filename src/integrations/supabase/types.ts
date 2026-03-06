@@ -44,6 +44,38 @@ export type Database = {
         }
         Relationships: []
       }
+      build_downloads: {
+        Row: {
+          build_id: string
+          created_at: string
+          file_type: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          file_type: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          file_type?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "build_downloads_build_id_fkey"
+            columns: ["build_id"]
+            isOneToOne: false
+            referencedRelation: "builds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       build_images: {
         Row: {
           build_id: string
@@ -120,6 +152,35 @@ export type Database = {
             columns: ["minecraft_item_id"]
             isOneToOne: false
             referencedRelation: "minecraft_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      build_views: {
+        Row: {
+          build_id: string
+          created_at: string
+          id: string
+          viewer_id: string | null
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          id?: string
+          viewer_id?: string | null
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          id?: string
+          viewer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "build_views_build_id_fkey"
+            columns: ["build_id"]
+            isOneToOne: false
+            referencedRelation: "builds"
             referencedColumns: ["id"]
           },
         ]

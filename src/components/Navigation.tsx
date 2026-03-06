@@ -1,13 +1,15 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Shield, Eye } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
+import { useAdminMode } from "@/contexts/AdminModeContext";
 import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isAdmin, isModeration, toggleMode } = useAdminMode();
 
   const navItems = [
     { name: "Builds", href: "/builds", isRoute: true },
@@ -44,12 +46,36 @@ const Navigation = () => {
                 {item.name}
               </Link>
             ))}
+            {isAdmin && (
+              <Button
+                variant={isModeration ? "default" : "outline"}
+                size="sm"
+                onClick={toggleMode}
+                className={isModeration ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground" : ""}
+              >
+                {isModeration ? (
+                  <><Shield className="h-4 w-4 mr-1.5" /> Moderation</>
+                ) : (
+                  <><Eye className="h-4 w-4 mr-1.5" /> View Mode</>
+                )}
+              </Button>
+            )}
             <ThemeToggle />
             <AuthButton />
           </div>
 
           {/* Mobile Menu Button and Theme Toggle */}
           <div className="md:hidden flex items-center gap-2">
+            {isAdmin && (
+              <Button
+                variant={isModeration ? "default" : "outline"}
+                size="icon"
+                onClick={toggleMode}
+                className={`h-8 w-8 ${isModeration ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground" : ""}`}
+              >
+                {isModeration ? <Shield className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+            )}
             <ThemeToggle />
             <Button
               variant="ghost"

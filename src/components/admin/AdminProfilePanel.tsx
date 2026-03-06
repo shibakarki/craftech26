@@ -12,7 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import {
   Shield, Check, X, Edit, Eye, EyeOff, FileText, Clock,
   Image as ImageIcon, Upload, Trash2, Bell, MessageCircle,
-  ChevronDown, ChevronRight, ExternalLink,
+  ChevronDown, ChevronRight, ExternalLink, BarChart3, Download, RefreshCw,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -34,6 +34,13 @@ const AdminProfilePanel = () => {
   const [builds, setBuilds] = useState<(Build & { is_public?: boolean })[]>([]);
   const [recentComments, setRecentComments] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+
+  // Stats
+  const [totalViews, setTotalViews] = useState(0);
+  const [totalDownloads, setTotalDownloads] = useState(0);
+
+  // YouTube sync
+  const [syncing, setSyncing] = useState(false);
 
   // Submission detail viewer
   const [viewingSubmission, setViewingSubmission] = useState<CommunitySubmission | null>(null);
@@ -68,8 +75,44 @@ const AdminProfilePanel = () => {
 
   const fetchAll = async () => {
     setLoadingData(true);
-    await Promise.all([fetchSubmissions(), fetchBuilds(), fetchRecentComments()]);
+    await Promise.all([fetchSubmissions(), fetchBuilds(), fetchRecentComments(), fetchStats()]);
     setLoadingData(false);
+  };
+
+  const fetchStats = async () => {
+    try {
+      const [viewsRes, downloadsRes] = await Promise.all([
+        (supabase as any).from('build_views').select('id', { count: 'exact', head: true }),
+        (supabase as any).from('build_downloads').select('id', { count: 'exact', head: true }),
+      ]);
+      setTotalViews(viewsRes.count || 0);
+      setTotalDownloads(downloadsRes.count || 0);
+    } catch (err) {
+      console.error('Error fetching stats:', err);
+    }
+  };
+
+  const handleSyncYouTube = async () => {
+    setSyncing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('sync-youtube', {
+        body: { channel_id: 'PUT_YOUR_CHANNEL_ID_HERE' },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        toast({
+          title: 'YouTube Sync Complete',
+          description: `Synced ${data.synced} new video(s). ${data.already_exists} already existed.`,
+        });
+        if (data.synced > 0) fetchBuilds();
+      } else {
+        throw new Error(data?.error || 'Sync failed');
+      }
+    } catch (err: any) {
+      toast({ title: 'Sync Failed', description: err.message, variant: 'destructive' });
+    } finally {
+      setSyncing(false);
+    }
   };
 
   const fetchSubmissions = async () => {
@@ -313,6 +356,38 @@ const AdminProfilePanel = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="border-0 block-shadow">
+          <CardContent className="p-4 text-center">
+            <BarChart3 className="h-5 w-5 text-primary mx-auto mb-1" />
+            <div className="text-2xl font-bold text-primary">{totalViews}</div>
+            <p className="text-xs text-muted-foreground">Total Views</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 block-shadow">
+          <CardContent className="p-4 text-center">
+            <Download className="h-5 w-5 text-primary mx-auto mb-1" />
+            <div className="text-2xl font-bold text-primary">{totalDownloads}</div>
+            <p className="text-xs text-muted-foreground">Total Downloads</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 block-shadow">
+          <CardContent className="p-4 text-center">
+            <Upload className="h-5 w-5 text-accent mx-auto mb-1" />
+            <div className="text-2xl font-bold text-accent">{submissions.length}</div>
+            <p className="text-xs text-muted-foreground">Total Submissions</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 block-shadow cursor-pointer hover:bg-muted/30 transition-colors" onClick={handleSyncYouTube}>
+          <CardContent className="p-4 text-center">
+            <RefreshCw className={`h-5 w-5 text-primary mx-auto mb-1 ${syncing ? 'animate-spin' : ''}`} />
+            <div className="text-sm font-bold text-primary">{syncing ? 'Syncing...' : 'Sync YT'}</div>
+            <p className="text-xs text-muted-foreground">Import new videos</p>
+          </CardContent>
+        </Card>
+      </div>
 
       <Tabs defaultValue="notifications" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4 bg-muted/30">

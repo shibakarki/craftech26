@@ -5,10 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar, User, Heart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { useAdmin } from '@/hooks/useAdmin';
 import { useFavorites } from '@/hooks/useFavorites';
 import BuildCard from '@/components/BuildCard';
-import AdminProfilePanel from '@/components/admin/AdminProfilePanel';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -22,7 +20,6 @@ interface UserProfileData {
 
 const UserProfile = () => {
   const { user } = useAuth();
-  const { isAdmin } = useAdmin();
   const { favorites } = useFavorites();
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [favoriteBuilds, setFavoriteBuilds] = useState<Build[]>([]);
@@ -31,13 +28,9 @@ const UserProfile = () => {
   useEffect(() => {
     if (user) {
       loadUserProfile();
-      if (!isAdmin) {
-        loadFavoriteBuilds();
-      } else {
-        setLoading(false);
-      }
+      loadFavoriteBuilds();
     }
-  }, [user, favorites, isAdmin]);
+  }, [user, favorites]);
 
   const loadUserProfile = async () => {
     if (!user) return;
@@ -106,18 +99,6 @@ const UserProfile = () => {
     );
   }
 
-  // Admin profile — no favorites, show management panel
-  if (isAdmin) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <AdminProfilePanel />
-        </div>
-      </div>
-    );
-  }
-
-  // Regular user profile with favorites
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
