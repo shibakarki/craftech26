@@ -34,9 +34,7 @@ serve(async (req) => {
     // Fetch latest videos from the channel
     const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&maxResults=25&order=date&type=video&key=${YOUTUBE_API_KEY}`;
     
-    const searchRes = await fetch(searchUrl, {
-      headers: { Referer: SUPABASE_URL },
-    });
+    const searchRes = await fetch(searchUrl);
 
     if (!searchRes.ok) {
       const errText = await searchRes.text();
