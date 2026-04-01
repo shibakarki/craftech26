@@ -55,9 +55,7 @@ serve(async (req) => {
     const videoIds = videoItems.map((v: any) => v.id.videoId).join(",");
     const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds}&key=${YOUTUBE_API_KEY}`;
     
-    const detailsRes = await fetch(detailsUrl, {
-      headers: { Referer: SUPABASE_URL },
-    });
+    const detailsRes = await fetch(detailsUrl);
 
     if (!detailsRes.ok) {
       throw new Error(`YouTube API details failed: ${detailsRes.status}`);
