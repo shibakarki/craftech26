@@ -83,8 +83,18 @@ const BuildDetails = () => {
     }
   };
 
-  const handleDownload = (url: string) => {
+  const handleDownload = async (url: string, fileType: string) => {
     if (!url) return;
+    // Track the download
+    try {
+      await supabase.from('build_downloads').insert({
+        build_id: id!,
+        file_type: fileType,
+        user_id: null,
+      });
+    } catch (err) {
+      console.error('Failed to track download:', err);
+    }
     window.open(url, '_blank');
   };
 

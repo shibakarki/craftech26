@@ -96,7 +96,7 @@ const AdminProfilePanel = () => {
     setSyncing(true);
     try {
       const { data, error } = await supabase.functions.invoke('sync-youtube', {
-        body: { channel_id: 'PUT_YOUR_CHANNEL_ID_HERE' },
+        body: { channel_id: 'UCl5FHXJQ0LQXtaLnRzPxfcw' },
       });
       if (error) throw error;
       if (data?.success) {
