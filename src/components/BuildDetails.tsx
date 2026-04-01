@@ -83,8 +83,18 @@ const BuildDetails = () => {
     }
   };
 
-  const handleDownload = (url: string) => {
+  const handleDownload = async (url: string, fileType: string) => {
     if (!url) return;
+    // Track the download
+    try {
+      await supabase.from('build_downloads').insert({
+        build_id: id!,
+        file_type: fileType,
+        user_id: null,
+      });
+    } catch (err) {
+      console.error('Failed to track download:', err);
+    }
     window.open(url, '_blank');
   };
 
@@ -284,7 +294,7 @@ const BuildDetails = () => {
                         <Button
                           size="sm"
                           className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
-                          onClick={() => handleDownload(build.schematic_file_url!)}
+                          onClick={() => handleDownload(build.schematic_file_url!, 'schematic')}
                         >
                           <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
                           Schematic (.litematic)
@@ -295,7 +305,7 @@ const BuildDetails = () => {
                           variant="secondary"
                           size="sm"
                           className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
-                          onClick={() => handleDownload(build.world_file_url!)}
+                          onClick={() => handleDownload(build.world_file_url!, 'world')}
                         >
                           <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
                           World File
