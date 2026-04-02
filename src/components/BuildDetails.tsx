@@ -208,6 +208,12 @@ const BuildDetails = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 mt-2 sm:mt-3">
                   {/* Meta Info */}
                   <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-muted-foreground">
+                    {(build as any).channel_name && (
+                      <>
+                        <span className="font-medium text-foreground/80">By {(build as any).channel_name}</span>
+                        <span>·</span>
+                      </>
+                    )}
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       {new Date(build.created_at).toLocaleDateString('en-US', { 
