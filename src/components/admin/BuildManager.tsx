@@ -113,6 +113,10 @@ export const BuildManager = () => {
       let schematicUrl = editingBuild?.schematic_file_url;
       let worldUrl = editingBuild?.world_file_url;
 
+      // Handle removals
+      if (removeSchematic) schematicUrl = null;
+      if (removeWorld) worldUrl = null;
+
       if (files.schematic) {
         schematicUrl = await uploadFile({
           bucket: 'schematic-files',
