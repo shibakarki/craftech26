@@ -96,6 +96,7 @@ export const BuildManager = () => {
         yt_duration: data.yt_duration || '',
         yt_published_at: data.yt_published_at || '',
         thumbnail_url: data.thumbnail_url || '',
+        channel_name: prev.channel_name || data.channel_name || '',
       }));
     } catch (err: any) {
       setYtError(err.message || 'Failed to fetch YouTube metadata');
