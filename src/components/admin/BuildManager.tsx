@@ -31,7 +31,11 @@ export const BuildManager = () => {
     yt_duration: '',
     yt_published_at: '',
     thumbnail_url: '',
+    channel_name: '',
   });
+
+  const [removeSchematic, setRemoveSchematic] = useState(false);
+  const [removeWorld, setRemoveWorld] = useState(false);
 
   const [files, setFiles] = useState({
     schematic: null as File | null,
