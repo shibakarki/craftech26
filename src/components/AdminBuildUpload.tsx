@@ -125,6 +125,7 @@ const AdminBuildUpload = () => {
           yt_id: ytId || null,
           yt_duration: ytDuration || null,
           yt_published_at: ytPublishedAt || null,
+          channel_name: channelName || null,
         }])
         .select()
         .single();
