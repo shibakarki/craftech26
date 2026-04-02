@@ -9,21 +9,18 @@ const corsHeaders = {
 function extractVideoId(url: string): string | null {
   try {
     const u = new URL(url);
-    // youtube.com/watch?v=ID
     if (
       (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
       u.pathname === "/watch"
     ) {
       return u.searchParams.get("v");
     }
-    // youtube.com/shorts/ID
     if (
       (u.hostname === "www.youtube.com" || u.hostname === "youtube.com") &&
       u.pathname.startsWith("/shorts/")
     ) {
       return u.pathname.split("/shorts/")[1]?.split(/[?&#]/)[0] || null;
     }
-    // youtu.be/ID
     if (u.hostname === "youtu.be") {
       return u.pathname.slice(1).split(/[?&#]/)[0] || null;
     }
@@ -90,9 +87,7 @@ serve(async (req) => {
     const snippet = item.snippet;
     const contentDetails = item.contentDetails;
 
-    // Try maxresdefault, fall back to hqdefault
     const maxres = snippet.thumbnails?.maxres?.url;
-    const hq = snippet.thumbnails?.high?.url || snippet.thumbnails?.default?.url;
     const thumbnailUrl = maxres || `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 
     const result = {
@@ -103,6 +98,7 @@ serve(async (req) => {
       tags: snippet.tags || [],
       yt_duration: contentDetails.duration || "",
       yt_published_at: snippet.publishedAt || "",
+      channel_name: snippet.channelTitle || "",
     };
 
     return new Response(JSON.stringify(result), {

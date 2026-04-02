@@ -1,0 +1,1 @@
+ALTER TABLE public.builds ADD COLUMN IF NOT EXISTS channel_name text DEFAULT NULL;

@@ -188,6 +188,7 @@ export type Database = {
       builds: {
         Row: {
           categories: string[] | null
+          channel_name: string | null
           created_at: string
           description: string | null
           has_schematic: boolean | null
@@ -206,6 +207,7 @@ export type Database = {
         }
         Insert: {
           categories?: string[] | null
+          channel_name?: string | null
           created_at?: string
           description?: string | null
           has_schematic?: boolean | null
@@ -224,6 +226,7 @@ export type Database = {
         }
         Update: {
           categories?: string[] | null
+          channel_name?: string | null
           created_at?: string
           description?: string | null
           has_schematic?: boolean | null
