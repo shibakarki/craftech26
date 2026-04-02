@@ -133,7 +133,7 @@ export const BuildManager = () => {
         });
       }
 
-      const buildData = {
+      const buildData: any = {
         title: formData.title,
         description: formData.description,
         categories: formData.categories ? formData.categories.split(',').map(c => c.trim()) : [],
@@ -145,7 +145,15 @@ export const BuildManager = () => {
         yt_id: formData.yt_id || null,
         yt_duration: formData.yt_duration || null,
         yt_published_at: formData.yt_published_at || null,
+        channel_name: formData.channel_name || null,
       };
+
+      // Set has_schematic based on whether we have a schematic
+      if (removeSchematic && !files.schematic) {
+        buildData.has_schematic = false;
+      } else if (files.schematic) {
+        buildData.has_schematic = true;
+      }
 
       let buildId = editingBuild?.id;
 
