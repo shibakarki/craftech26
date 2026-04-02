@@ -343,26 +343,57 @@ export const BuildManager = () => {
                   />
                 </div>
 
+                {/* File Management */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="schematic">Schematic File</Label>
+                    {editingBuild?.schematic_file_url && !removeSchematic && !files.schematic ? (
+                      <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                        <FileText className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span className="text-muted-foreground truncate flex-1">Schematic attached</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setRemoveSchematic(true)}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ) : removeSchematic ? (
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className="text-destructive">Schematic will be removed</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setRemoveSchematic(false)}>Undo</Button>
+                      </div>
+                    ) : null}
                     <Input
                       id="schematic"
                       type="file"
                       accept=".litematic,.schem,.schematic"
-                      onChange={(e) => setFiles({ ...files, schematic: e.target.files?.[0] || null })}
+                      onChange={(e) => { setFiles({ ...files, schematic: e.target.files?.[0] || null }); setRemoveSchematic(false); }}
                     />
+                    <p className="text-xs text-muted-foreground">.litematic, .schem, .schematic • Max 20MB</p>
                   </div>
 
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="world">World File</Label>
+                    {editingBuild?.world_file_url && !removeWorld && !files.world ? (
+                      <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                        <Globe className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span className="text-muted-foreground truncate flex-1">World file attached</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setRemoveWorld(true)}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ) : removeWorld ? (
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className="text-destructive">World file will be removed</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setRemoveWorld(false)}>Undo</Button>
+                      </div>
+                    ) : null}
                     <Input
                       id="world"
                       type="file"
                       accept=".zip,.rar,.7z"
-                      onChange={(e) => setFiles({ ...files, world: e.target.files?.[0] || null })}
+                      onChange={(e) => { setFiles({ ...files, world: e.target.files?.[0] || null }); setRemoveWorld(false); }}
                     />
-                </div>
+                    <p className="text-xs text-muted-foreground">.zip, .rar, .7z • Max 20MB</p>
+                  </div>
               </div>
 
               {/* Schematic parsing status */}
