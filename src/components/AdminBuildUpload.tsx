@@ -79,6 +79,7 @@ const AdminBuildUpload = () => {
       setYtId(data.yt_id || '');
       setYtDuration(data.yt_duration || '');
       setYtPublishedAt(data.yt_published_at || '');
+      setChannelName(data.channel_name || '');
     } catch (err: any) {
       setYtError(err.message || 'Failed to fetch YouTube metadata');
     } finally {
