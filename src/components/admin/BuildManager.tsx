@@ -222,7 +222,10 @@ export const BuildManager = () => {
       yt_duration: build.yt_duration || '',
       yt_published_at: build.yt_published_at || '',
       thumbnail_url: build.thumbnail_url || '',
+      channel_name: (build as any).channel_name || '',
     });
+    setRemoveSchematic(false);
+    setRemoveWorld(false);
     setIsDialogOpen(true);
   };
 
