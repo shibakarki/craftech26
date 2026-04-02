@@ -22,6 +22,7 @@ const AdminBuildUpload = () => {
   const [ytId, setYtId] = useState('');
   const [ytDuration, setYtDuration] = useState('');
   const [ytPublishedAt, setYtPublishedAt] = useState('');
+  const [channelName, setChannelName] = useState('');
   const [galleryImages, setGalleryImages] = useState<File[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
   const [world, setWorld] = useState<File | null>(null);
