@@ -46,6 +46,7 @@ const AdminBuildUpload = () => {
   const resetForm = () => {
     setTitle(''); setDescription(''); setTags(''); setCategories('');
     setYoutubeLink(''); setThumbnailUrl(''); setYtId(''); setYtDuration(''); setYtPublishedAt('');
+    setChannelName('');
     setGalleryImages([]); setSchematic(null); setWorld(null); setYtError('');
     setSchematicParsing(false); setSchematicResult(null); setSchematicError(null);
     setUploadSuccess(false); setUploadedSummary(null);
