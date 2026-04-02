@@ -23,7 +23,6 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Get channel ID from request body or use default
     const body = await req.json().catch(() => ({}));
     const channelId = body.channel_id;
 
@@ -33,7 +32,6 @@ serve(async (req) => {
 
     // Fetch latest videos from the channel
     const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&maxResults=25&order=date&type=video&key=${YOUTUBE_API_KEY}`;
-    
     const searchRes = await fetch(searchUrl);
 
     if (!searchRes.ok) {
@@ -51,10 +49,12 @@ serve(async (req) => {
       );
     }
 
+    // Extract channel name from first result
+    const channelName = videoItems[0]?.snippet?.channelTitle || "";
+
     // Get video IDs to fetch detailed info
     const videoIds = videoItems.map((v: any) => v.id.videoId).join(",");
     const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds}&key=${YOUTUBE_API_KEY}`;
-    
     const detailsRes = await fetch(detailsUrl);
 
     if (!detailsRes.ok) {
@@ -73,7 +73,6 @@ serve(async (req) => {
 
     const existingYtIds = new Set((existingBuilds || []).map((b: any) => b.yt_id));
 
-    // Insert new videos as draft builds
     let synced = 0;
     for (const video of videos) {
       if (existingYtIds.has(video.id)) continue;
@@ -86,7 +85,6 @@ serve(async (req) => {
         snippet.thumbnails?.medium?.url ||
         snippet.thumbnails?.default?.url;
 
-      // Extract tags from YT
       const tags = snippet.tags?.slice(0, 10) || [];
 
       const { error } = await supabase.from("builds").insert({
@@ -98,8 +96,9 @@ serve(async (req) => {
         yt_duration: video.contentDetails?.duration || null,
         thumbnail_url: thumbnailUrl || null,
         tags,
-        is_public: false, // Draft - not visible until admin publishes
+        is_public: false,
         categories: [],
+        channel_name: snippet.channelTitle || channelName || null,
       });
 
       if (error) {

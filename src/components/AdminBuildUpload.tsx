@@ -22,6 +22,7 @@ const AdminBuildUpload = () => {
   const [ytId, setYtId] = useState('');
   const [ytDuration, setYtDuration] = useState('');
   const [ytPublishedAt, setYtPublishedAt] = useState('');
+  const [channelName, setChannelName] = useState('');
   const [galleryImages, setGalleryImages] = useState<File[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
   const [world, setWorld] = useState<File | null>(null);
@@ -45,6 +46,7 @@ const AdminBuildUpload = () => {
   const resetForm = () => {
     setTitle(''); setDescription(''); setTags(''); setCategories('');
     setYoutubeLink(''); setThumbnailUrl(''); setYtId(''); setYtDuration(''); setYtPublishedAt('');
+    setChannelName('');
     setGalleryImages([]); setSchematic(null); setWorld(null); setYtError('');
     setSchematicParsing(false); setSchematicResult(null); setSchematicError(null);
     setUploadSuccess(false); setUploadedSummary(null);
@@ -77,6 +79,7 @@ const AdminBuildUpload = () => {
       setYtId(data.yt_id || '');
       setYtDuration(data.yt_duration || '');
       setYtPublishedAt(data.yt_published_at || '');
+      setChannelName(data.channel_name || '');
     } catch (err: any) {
       setYtError(err.message || 'Failed to fetch YouTube metadata');
     } finally {
@@ -122,6 +125,7 @@ const AdminBuildUpload = () => {
           yt_id: ytId || null,
           yt_duration: ytDuration || null,
           yt_published_at: ytPublishedAt || null,
+          channel_name: channelName || null,
         }])
         .select()
         .single();

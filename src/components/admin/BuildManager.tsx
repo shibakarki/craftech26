@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Upload, Download, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Download, Loader2, FileText, Globe, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from '@/hooks/use-toast';
@@ -31,7 +31,11 @@ export const BuildManager = () => {
     yt_duration: '',
     yt_published_at: '',
     thumbnail_url: '',
+    channel_name: '',
   });
+
+  const [removeSchematic, setRemoveSchematic] = useState(false);
+  const [removeWorld, setRemoveWorld] = useState(false);
 
   const [files, setFiles] = useState({
     schematic: null as File | null,
@@ -92,6 +96,7 @@ export const BuildManager = () => {
         yt_duration: data.yt_duration || '',
         yt_published_at: data.yt_published_at || '',
         thumbnail_url: data.thumbnail_url || '',
+        channel_name: prev.channel_name || data.channel_name || '',
       }));
     } catch (err: any) {
       setYtError(err.message || 'Failed to fetch YouTube metadata');
@@ -107,6 +112,10 @@ export const BuildManager = () => {
     try {
       let schematicUrl = editingBuild?.schematic_file_url;
       let worldUrl = editingBuild?.world_file_url;
+
+      // Handle removals
+      if (removeSchematic) schematicUrl = null;
+      if (removeWorld) worldUrl = null;
 
       if (files.schematic) {
         schematicUrl = await uploadFile({
@@ -124,7 +133,7 @@ export const BuildManager = () => {
         });
       }
 
-      const buildData = {
+      const buildData: any = {
         title: formData.title,
         description: formData.description,
         categories: formData.categories ? formData.categories.split(',').map(c => c.trim()) : [],
@@ -136,7 +145,15 @@ export const BuildManager = () => {
         yt_id: formData.yt_id || null,
         yt_duration: formData.yt_duration || null,
         yt_published_at: formData.yt_published_at || null,
+        channel_name: formData.channel_name || null,
       };
+
+      // Set has_schematic based on whether we have a schematic
+      if (removeSchematic && !files.schematic) {
+        buildData.has_schematic = false;
+      } else if (files.schematic) {
+        buildData.has_schematic = true;
+      }
 
       let buildId = editingBuild?.id;
 
@@ -183,11 +200,13 @@ export const BuildManager = () => {
   const resetForm = () => {
     setFormData({
       title: '', description: '', categories: '', tags: '', youtube_link: '',
-      yt_id: '', yt_duration: '', yt_published_at: '', thumbnail_url: '',
+      yt_id: '', yt_duration: '', yt_published_at: '', thumbnail_url: '', channel_name: '',
     });
     setFiles({ schematic: null, world: null });
     setEditingBuild(null);
     setYtError('');
+    setRemoveSchematic(false);
+    setRemoveWorld(false);
     setSchematicParsing(false); setSchematicResult(null); setSchematicError(null);
   };
 
@@ -203,7 +222,10 @@ export const BuildManager = () => {
       yt_duration: build.yt_duration || '',
       yt_published_at: build.yt_published_at || '',
       thumbnail_url: build.thumbnail_url || '',
+      channel_name: (build as any).channel_name || '',
     });
+    setRemoveSchematic(false);
+    setRemoveWorld(false);
     setIsDialogOpen(true);
   };
 
@@ -321,26 +343,57 @@ export const BuildManager = () => {
                   />
                 </div>
 
+                {/* File Management */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="schematic">Schematic File</Label>
+                    {editingBuild?.schematic_file_url && !removeSchematic && !files.schematic ? (
+                      <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                        <FileText className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span className="text-muted-foreground truncate flex-1">Schematic attached</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setRemoveSchematic(true)}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ) : removeSchematic ? (
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className="text-destructive">Schematic will be removed</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setRemoveSchematic(false)}>Undo</Button>
+                      </div>
+                    ) : null}
                     <Input
                       id="schematic"
                       type="file"
                       accept=".litematic,.schem,.schematic"
-                      onChange={(e) => setFiles({ ...files, schematic: e.target.files?.[0] || null })}
+                      onChange={(e) => { setFiles({ ...files, schematic: e.target.files?.[0] || null }); setRemoveSchematic(false); }}
                     />
+                    <p className="text-xs text-muted-foreground">.litematic, .schem, .schematic • Max 20MB</p>
                   </div>
 
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="world">World File</Label>
+                    {editingBuild?.world_file_url && !removeWorld && !files.world ? (
+                      <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                        <Globe className="h-4 w-4 text-primary flex-shrink-0" />
+                        <span className="text-muted-foreground truncate flex-1">World file attached</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setRemoveWorld(true)}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ) : removeWorld ? (
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className="text-destructive">World file will be removed</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setRemoveWorld(false)}>Undo</Button>
+                      </div>
+                    ) : null}
                     <Input
                       id="world"
                       type="file"
                       accept=".zip,.rar,.7z"
-                      onChange={(e) => setFiles({ ...files, world: e.target.files?.[0] || null })}
+                      onChange={(e) => { setFiles({ ...files, world: e.target.files?.[0] || null }); setRemoveWorld(false); }}
                     />
-                </div>
+                    <p className="text-xs text-muted-foreground">.zip, .rar, .7z • Max 20MB</p>
+                  </div>
               </div>
 
               {/* Schematic parsing status */}

@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, X } from 'lucide-react';
+import { Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AdBanner, AdInFeed } from '@/components/ads';
 
 interface Build {
@@ -24,7 +24,10 @@ interface Build {
   tags: string[];
   categories: string[];
   created_at: string;
+  channel_name?: string;
 }
+
+const ITEMS_PER_PAGE = 18; // 6 rows × 3 columns
 
 const Builds = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,6 +38,7 @@ const Builds = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
   
   const allCategories = Array.from(
     new Set(builds.flatMap(build => build.categories || []))
@@ -44,17 +48,14 @@ const Builds = () => {
     new Set(builds.flatMap(build => build.tags || []))
   );
 
-  // Parse URL params on mount
   useEffect(() => {
     const categoryParam = searchParams.get('category');
     const tagParam = searchParams.get('tag');
+    const pageParam = searchParams.get('page');
     
-    if (categoryParam) {
-      setSelectedCategory(categoryParam);
-    }
-    if (tagParam) {
-      setSelectedTag(tagParam);
-    }
+    if (categoryParam) setSelectedCategory(categoryParam);
+    if (tagParam) setSelectedTag(tagParam);
+    if (pageParam) setCurrentPage(parseInt(pageParam, 10) || 1);
   }, [searchParams]);
 
   useEffect(() => {
@@ -97,34 +98,49 @@ const Builds = () => {
     }
 
     if (selectedTag && selectedTag !== 'all') {
-      // Match partial tags for flexibility (e.g., "modern" matches "modern", "modern house", etc.)
       filtered = filtered.filter(build =>
         build.tags?.some(tag => tag.toLowerCase().includes(selectedTag.toLowerCase()))
       );
     }
     
     setFilteredBuilds(filtered);
+    setCurrentPage(1); // Reset to page 1 on filter change
   }, [searchTerm, selectedCategory, selectedTag, builds]);
+
+  // Pagination logic
+  const totalPages = Math.max(1, Math.ceil(filteredBuilds.length / ITEMS_PER_PAGE));
+  const paginatedBuilds = filteredBuilds.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const newParams = new URLSearchParams(searchParams);
+    if (page === 1) {
+      newParams.delete('page');
+    } else {
+      newParams.set('page', String(page));
+    }
+    setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleCategoryChange = (value: string) => {
     setSelectedCategory(value);
     const newParams = new URLSearchParams(searchParams);
-    if (value === 'all') {
-      newParams.delete('category');
-    } else {
-      newParams.set('category', value);
-    }
+    if (value === 'all') newParams.delete('category');
+    else newParams.set('category', value);
+    newParams.delete('page');
     setSearchParams(newParams);
   };
 
   const handleTagChange = (value: string) => {
     setSelectedTag(value);
     const newParams = new URLSearchParams(searchParams);
-    if (value === 'all') {
-      newParams.delete('tag');
-    } else {
-      newParams.set('tag', value);
-    }
+    if (value === 'all') newParams.delete('tag');
+    else newParams.set('tag', value);
+    newParams.delete('page');
     setSearchParams(newParams);
   };
 
@@ -137,12 +153,23 @@ const Builds = () => {
 
   const hasActiveFilters = searchTerm || selectedCategory !== 'all' || selectedTag !== 'all';
 
-  const handleOpenComments = (buildId: string) => {
-    setSelectedBuildId(buildId);
-  };
+  const handleOpenComments = (buildId: string) => setSelectedBuildId(buildId);
+  const handleCloseComments = () => setSelectedBuildId(null);
 
-  const handleCloseComments = () => {
-    setSelectedBuildId(null);
+  const getPageNumbers = () => {
+    const pages: (number | 'ellipsis')[] = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('ellipsis');
+      for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+        pages.push(i);
+      }
+      if (currentPage < totalPages - 2) pages.push('ellipsis');
+      pages.push(totalPages);
+    }
+    return pages;
   };
 
   return (
@@ -178,9 +205,7 @@ const Builds = () => {
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
                 {allCategories.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
+                  <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -192,15 +217,12 @@ const Builds = () => {
               <SelectContent>
                 <SelectItem value="all">All Tags</SelectItem>
                 {allTags.map((tag) => (
-                  <SelectItem key={tag} value={tag}>
-                    {tag}
-                  </SelectItem>
+                  <SelectItem key={tag} value={tag}>{tag}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          {/* Active Filters */}
           {hasActiveFilters && (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sm text-muted-foreground">Filters:</span>
@@ -227,7 +249,6 @@ const Builds = () => {
           )}
         </div>
 
-        {/* Top Banner Ad */}
         <AdBanner adSlot="YOUR_BANNER_SLOT" />
 
         {loading ? (
@@ -239,27 +260,75 @@ const Builds = () => {
             <p className="text-muted-foreground">No builds found matching your criteria.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4k:grid-cols-5 gap-4 md:gap-6">
-            {filteredBuilds.map((build, index) => (
-              <>
-                <BuildCard 
-                  key={build.id} 
-                  build={build}
-                  onOpenComments={handleOpenComments}
-                />
-                {/* Insert in-feed ad after every 6 builds */}
-                {(index + 1) % 6 === 0 && index !== filteredBuilds.length - 1 && (
-                  <div key={`ad-${index}`} className="col-span-1 md:col-span-2 lg:col-span-3">
-                    <AdInFeed adSlot="YOUR_INFEED_SLOT" />
-                  </div>
-                )}
-              </>
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 4k:grid-cols-5 gap-4 md:gap-6">
+              {paginatedBuilds.map((build, index) => (
+                <div key={build.id}>
+                  <BuildCard 
+                    build={build}
+                    onOpenComments={handleOpenComments}
+                  />
+                  {(index + 1) % 6 === 0 && index !== paginatedBuilds.length - 1 && (
+                    <div className="col-span-1 md:col-span-2 lg:col-span-3 mt-4">
+                      <AdInFeed adSlot="YOUR_INFEED_SLOT" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <nav className="flex items-center justify-center gap-1 mt-8" aria-label="Pagination">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="gap-1"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span className="hidden sm:inline">Previous</span>
+                </Button>
+
+                <div className="flex items-center gap-1">
+                  {getPageNumbers().map((page, idx) =>
+                    page === 'ellipsis' ? (
+                      <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground">…</span>
+                    ) : (
+                      <Button
+                        key={page}
+                        variant={currentPage === page ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => handlePageChange(page)}
+                        className="w-9 h-9"
+                      >
+                        {page}
+                      </Button>
+                    )
+                  )}
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="gap-1"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </nav>
+            )}
+
+            <p className="text-center text-xs text-muted-foreground mt-3">
+              Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredBuilds.length)} of {filteredBuilds.length} builds
+            </p>
+          </>
         )}
       </main>
       
-      {/* Comments Dialog */}
       <Dialog open={!!selectedBuildId} onOpenChange={handleCloseComments}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
           {selectedBuildId && <CommentsSection buildId={selectedBuildId} />}
