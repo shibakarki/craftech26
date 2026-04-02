@@ -16,6 +16,7 @@ interface Build {
   categories: string[];
   tags: string[];
   created_at: string;
+  channel_name?: string;
 }
 
 interface BuildCardProps {
