@@ -3,7 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
-import { User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { User, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import ImageViewer from '@/components/SubmissionImageViewer';
 import { AdBanner, AdInFeed } from '@/components/ads';
@@ -27,10 +28,13 @@ interface Submission {
   images?: SubmissionImage[];
 }
 
+const ITEMS_PER_PAGE = 16; // 4 cols × 4 rows
+
 const CommunityBuilds = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     fetchAllSubmissions();
@@ -38,7 +42,6 @@ const CommunityBuilds = () => {
 
   const fetchAllSubmissions = async () => {
     try {
-      // Use the public view that excludes user_id for privacy
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('community_submissions_public')
         .select('*')
@@ -49,7 +52,6 @@ const CommunityBuilds = () => {
       if (submissionsData && submissionsData.length > 0) {
         const submissionIds = submissionsData.map(s => s.id);
 
-        // Fetch all images for these submissions
         const { data: imagesData } = await supabase
           .from('community_submission_images')
           .select('id, submission_id, image_url, display_order')
@@ -69,7 +71,6 @@ const CommunityBuilds = () => {
           });
         });
         
-        // The view already includes username, so just add images
         const enrichedData = submissionsData.map(submission => ({
           ...submission,
           profiles: { username: submission.username || 'Anonymous' },
@@ -83,6 +84,33 @@ const CommunityBuilds = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(submissions.length / ITEMS_PER_PAGE));
+  const paginatedSubmissions = submissions.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const getPageNumbers = () => {
+    const pages: (number | 'ellipsis')[] = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('ellipsis');
+      for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+        pages.push(i);
+      }
+      if (currentPage < totalPages - 2) pages.push('ellipsis');
+      pages.push(totalPages);
+    }
+    return pages;
   };
 
   return (
@@ -99,7 +127,6 @@ const CommunityBuilds = () => {
           </p>
         </div>
 
-        {/* Top Banner Ad */}
         <AdBanner adSlot="YOUR_BANNER_SLOT" />
 
         {loading ? (
@@ -111,60 +138,112 @@ const CommunityBuilds = () => {
             <p className="text-muted-foreground">No community builds yet. Be the first to share!</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {submissions.map((submission, index) => {
-              const displayImage = submission.images && submission.images.length > 0 
-                ? submission.images[0].image_url 
-                : submission.image_url;
-              const imageCount = submission.images?.length || 1;
-              
-              return (
-                <>
-                  <Card key={submission.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                    <div 
-                      className="aspect-video relative overflow-hidden bg-muted cursor-pointer group"
-                      onClick={() => setSelectedImageIndex(index)}
-                    >
-                      <img
-                        src={displayImage}
-                        alt={submission.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                        <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity font-semibold">
-                          Click to expand
-                        </span>
-                      </div>
-                      {imageCount > 1 && (
-                        <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-semibold">
-                          {imageCount} images
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {paginatedSubmissions.map((submission, index) => {
+                const displayImage = submission.images && submission.images.length > 0 
+                  ? submission.images[0].image_url 
+                  : submission.image_url;
+                const imageCount = submission.images?.length || 1;
+                // Calculate actual index in full list for image viewer
+                const actualIndex = (currentPage - 1) * ITEMS_PER_PAGE + index;
+                
+                return (
+                  <div key={submission.id}>
+                    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+                      <div 
+                        className="aspect-video relative overflow-hidden bg-muted cursor-pointer group"
+                        onClick={() => setSelectedImageIndex(actualIndex)}
+                      >
+                        <img
+                          src={displayImage}
+                          alt={submission.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                          <span className="text-white opacity-0 group-hover:opacity-100 transition-opacity font-semibold">
+                            Click to expand
+                          </span>
                         </div>
-                      )}
-                    </div>
-                    <CardContent className="p-4">
-                      <h3 className="font-bold text-lg mb-2 line-clamp-1">{submission.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                        {submission.description}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <User className="h-3 w-3" />
-                        <span>by {submission.profiles?.username || 'Anonymous'}</span>
+                        {imageCount > 1 && (
+                          <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-semibold">
+                            {imageCount} images
+                          </div>
+                        )}
                       </div>
-                      <div className="text-xs text-muted-foreground mt-2">
-                        {new Date(submission.created_at).toLocaleDateString()}
+                      <CardContent className="p-4">
+                        <h3 className="font-bold text-lg mb-2 line-clamp-1">{submission.title}</h3>
+                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                          {submission.description}
+                        </p>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <User className="h-3 w-3" />
+                          <span>by {submission.profiles?.username || 'Anonymous'}</span>
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-2">
+                          {new Date(submission.created_at).toLocaleDateString()}
+                        </div>
+                      </CardContent>
+                    </Card>
+                    {(index + 1) % 8 === 0 && index !== paginatedSubmissions.length - 1 && (
+                      <div className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4 mt-4">
+                        <AdInFeed adSlot="YOUR_INFEED_SLOT" />
                       </div>
-                    </CardContent>
-                  </Card>
-                  {/* Insert in-feed ad after every 8 submissions */}
-                  {(index + 1) % 8 === 0 && index !== submissions.length - 1 && (
-                    <div key={`ad-${index}`} className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4">
-                      <AdInFeed adSlot="YOUR_INFEED_SLOT" />
-                    </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <nav className="flex items-center justify-center gap-1 mt-8" aria-label="Pagination">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="gap-1"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span className="hidden sm:inline">Previous</span>
+                </Button>
+
+                <div className="flex items-center gap-1">
+                  {getPageNumbers().map((page, idx) =>
+                    page === 'ellipsis' ? (
+                      <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground">…</span>
+                    ) : (
+                      <Button
+                        key={page}
+                        variant={currentPage === page ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => handlePageChange(page)}
+                        className="w-9 h-9"
+                      >
+                        {page}
+                      </Button>
+                    )
                   )}
-                </>
-              );
-            })}
-          </div>
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="gap-1"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </nav>
+            )}
+
+            <p className="text-center text-xs text-muted-foreground mt-3">
+              Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, submissions.length)} of {submissions.length} builds
+            </p>
+          </>
         )}
       </main>
 
