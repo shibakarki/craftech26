@@ -200,11 +200,13 @@ export const BuildManager = () => {
   const resetForm = () => {
     setFormData({
       title: '', description: '', categories: '', tags: '', youtube_link: '',
-      yt_id: '', yt_duration: '', yt_published_at: '', thumbnail_url: '',
+      yt_id: '', yt_duration: '', yt_published_at: '', thumbnail_url: '', channel_name: '',
     });
     setFiles({ schematic: null, world: null });
     setEditingBuild(null);
     setYtError('');
+    setRemoveSchematic(false);
+    setRemoveWorld(false);
     setSchematicParsing(false); setSchematicResult(null); setSchematicError(null);
   };
 
