@@ -150,9 +150,15 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
             <h3 className="text-lg font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors duration-200">
               {build.title}
             </h3>
-            <p className="text-xs text-muted-foreground font-medium">
-              {formatDate(build.created_at)}
-            </p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
+              {build.channel_name && (
+                <>
+                  <span className="text-foreground/70">By {build.channel_name}</span>
+                  <span>·</span>
+                </>
+              )}
+              <span>{formatDate(build.created_at)}</span>
+            </div>
           </div>
 
           {/* Description */}
