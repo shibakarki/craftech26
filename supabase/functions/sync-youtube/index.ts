@@ -30,90 +30,109 @@ serve(async (req) => {
       throw new Error("channel_id is required in the request body");
     }
 
-    // Fetch latest videos from the channel
-    const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&maxResults=25&order=date&type=video&key=${YOUTUBE_API_KEY}`;
-    const searchRes = await fetch(searchUrl);
-
-    if (!searchRes.ok) {
-      const errText = await searchRes.text();
-      throw new Error(`YouTube API search failed: ${searchRes.status} - ${errText}`);
-    }
-
-    const searchData = await searchRes.json();
-    const videoItems = searchData.items || [];
-
-    if (videoItems.length === 0) {
-      return new Response(
-        JSON.stringify({ success: true, synced: 0, message: "No videos found" }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Extract channel name from first result
-    const channelName = videoItems[0]?.snippet?.channelTitle || "";
-
-    // Get video IDs to fetch detailed info
-    const videoIds = videoItems.map((v: any) => v.id.videoId).join(",");
-    const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds}&key=${YOUTUBE_API_KEY}`;
-    const detailsRes = await fetch(detailsUrl);
-
-    if (!detailsRes.ok) {
-      throw new Error(`YouTube API details failed: ${detailsRes.status}`);
-    }
-
-    const detailsData = await detailsRes.json();
-    const videos = detailsData.items || [];
-
-    // Get existing yt_ids to avoid duplicates
-    const ytIds = videos.map((v: any) => v.id);
+    // Get all existing yt_ids upfront to avoid duplicates
     const { data: existingBuilds } = await supabase
       .from("builds")
       .select("yt_id")
-      .in("yt_id", ytIds);
+      .not("yt_id", "is", null);
 
     const existingYtIds = new Set((existingBuilds || []).map((b: any) => b.yt_id));
 
     let synced = 0;
-    for (const video of videos) {
-      if (existingYtIds.has(video.id)) continue;
+    let totalChecked = 0;
+    let nextPageToken: string | undefined = undefined;
+    let channelName = "";
 
-      const snippet = video.snippet;
-      const youtubeLink = `https://www.youtube.com/watch?v=${video.id}`;
-      const thumbnailUrl =
-        snippet.thumbnails?.maxres?.url ||
-        snippet.thumbnails?.high?.url ||
-        snippet.thumbnails?.medium?.url ||
-        snippet.thumbnails?.default?.url;
-
-      const tags = snippet.tags?.slice(0, 10) || [];
-
-      const { error } = await supabase.from("builds").insert({
-        title: snippet.title,
-        description: snippet.description || null,
-        youtube_link: youtubeLink,
-        yt_id: video.id,
-        yt_published_at: snippet.publishedAt,
-        yt_duration: video.contentDetails?.duration || null,
-        thumbnail_url: thumbnailUrl || null,
-        tags,
-        is_public: false,
-        categories: [],
-        channel_name: snippet.channelTitle || channelName || null,
-      });
-
-      if (error) {
-        console.error(`Failed to insert video ${video.id}:`, error.message);
-      } else {
-        synced++;
+    // Paginate through ALL videos in the channel
+    do {
+      const searchUrl = new URL("https://www.googleapis.com/youtube/v3/search");
+      searchUrl.searchParams.set("part", "snippet");
+      searchUrl.searchParams.set("channelId", channelId);
+      searchUrl.searchParams.set("maxResults", "50");
+      searchUrl.searchParams.set("order", "date");
+      searchUrl.searchParams.set("type", "video");
+      searchUrl.searchParams.set("key", YOUTUBE_API_KEY);
+      if (nextPageToken) {
+        searchUrl.searchParams.set("pageToken", nextPageToken);
       }
-    }
+
+      const searchRes = await fetch(searchUrl.toString());
+
+      if (!searchRes.ok) {
+        const errText = await searchRes.text();
+        throw new Error(`YouTube API search failed: ${searchRes.status} - ${errText}`);
+      }
+
+      const searchData = await searchRes.json();
+      const videoItems = searchData.items || [];
+      nextPageToken = searchData.nextPageToken;
+
+      if (videoItems.length === 0) break;
+
+      if (!channelName) {
+        channelName = videoItems[0]?.snippet?.channelTitle || "";
+      }
+
+      // Filter out already-imported videos before fetching details
+      const newVideoIds = videoItems
+        .map((v: any) => v.id.videoId)
+        .filter((id: string) => !existingYtIds.has(id));
+
+      totalChecked += videoItems.length;
+
+      if (newVideoIds.length === 0) continue;
+
+      // Fetch details for new videos only
+      const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${newVideoIds.join(",")}&key=${YOUTUBE_API_KEY}`;
+      const detailsRes = await fetch(detailsUrl);
+
+      if (!detailsRes.ok) {
+        throw new Error(`YouTube API details failed: ${detailsRes.status}`);
+      }
+
+      const detailsData = await detailsRes.json();
+      const videos = detailsData.items || [];
+
+      for (const video of videos) {
+        const snippet = video.snippet;
+        const youtubeLink = `https://www.youtube.com/watch?v=${video.id}`;
+        const thumbnailUrl =
+          snippet.thumbnails?.maxres?.url ||
+          snippet.thumbnails?.high?.url ||
+          snippet.thumbnails?.medium?.url ||
+          snippet.thumbnails?.default?.url;
+
+        const tags = snippet.tags?.slice(0, 10) || [];
+
+        const { error } = await supabase.from("builds").insert({
+          title: snippet.title,
+          description: snippet.description || null,
+          youtube_link: youtubeLink,
+          yt_id: video.id,
+          yt_published_at: snippet.publishedAt,
+          yt_duration: video.contentDetails?.duration || null,
+          thumbnail_url: thumbnailUrl || null,
+          tags,
+          is_public: false,
+          categories: [],
+          channel_name: snippet.channelTitle || channelName || null,
+        });
+
+        if (error) {
+          console.error(`Failed to insert video ${video.id}:`, error.message);
+        } else {
+          synced++;
+          existingYtIds.add(video.id);
+        }
+      }
+    } while (nextPageToken);
 
     return new Response(
       JSON.stringify({
         success: true,
         synced,
-        total_checked: videos.length,
-        already_exists: videos.length - synced,
+        total_checked: totalChecked,
+        already_exists: totalChecked - synced,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
