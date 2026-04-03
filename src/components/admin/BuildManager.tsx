@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Upload, Download, Loader2, FileText, Globe, X } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Plus, Edit, Trash2, Upload, Download, Loader2, FileText, Globe, X, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from '@/hooks/use-toast';
@@ -19,6 +21,7 @@ export const BuildManager = () => {
   const [loading, setLoading] = useState(true);
   const [editingBuild, setEditingBuild] = useState<Build | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('public');
   const { uploadFile, uploading } = useFileUpload();
 
   const [formData, setFormData] = useState({
@@ -48,6 +51,9 @@ export const BuildManager = () => {
   const [schematicResult, setSchematicResult] = useState<string | null>(null);
   const [schematicError, setSchematicError] = useState<string | null>(null);
 
+  const publicBuilds = useMemo(() => builds.filter(b => b.is_public), [builds]);
+  const hiddenBuilds = useMemo(() => builds.filter(b => !b.is_public), [builds]);
+
   useEffect(() => {
     fetchBuilds();
   }, []);
@@ -69,12 +75,23 @@ export const BuildManager = () => {
     }
   };
 
+  const handleTogglePublic = async (build: Build) => {
+    try {
+      const { error } = await supabase
+        .from('builds')
+        .update({ is_public: !build.is_public })
+        .eq('id', build.id);
+      if (error) throw error;
+      toast({ title: "Success", description: `Build ${build.is_public ? 'hidden' : 'published'} successfully` });
+      fetchBuilds();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  };
+
   const handleYouTubeBlur = async () => {
     const url = formData.youtube_link.trim();
-    if (!url) return;
-
-    // Basic URL check
-    if (!url.match(/youtube\.com|youtu\.be/i)) return;
+    if (!url || !url.match(/youtube\.com|youtu\.be/i)) return;
 
     setYtFetching(true);
     setYtError('');
@@ -113,7 +130,6 @@ export const BuildManager = () => {
       let schematicUrl = editingBuild?.schematic_file_url;
       let worldUrl = editingBuild?.world_file_url;
 
-      // Handle removals
       if (removeSchematic) schematicUrl = null;
       if (removeWorld) worldUrl = null;
 
@@ -148,7 +164,6 @@ export const BuildManager = () => {
         channel_name: formData.channel_name || null,
       };
 
-      // Set has_schematic based on whether we have a schematic
       if (removeSchematic && !files.schematic) {
         buildData.has_schematic = false;
       } else if (files.schematic) {
@@ -168,7 +183,6 @@ export const BuildManager = () => {
         toast({ title: "Success", description: "Build created successfully" });
       }
 
-      // Parse schematic if a new one was uploaded
       if (files.schematic && schematicUrl && buildId) {
         setSchematicParsing(true);
         setSchematicResult(null);
@@ -222,7 +236,7 @@ export const BuildManager = () => {
       yt_duration: build.yt_duration || '',
       yt_published_at: build.yt_published_at || '',
       thumbnail_url: build.thumbnail_url || '',
-      channel_name: (build as any).channel_name || '',
+      channel_name: build.channel_name || '',
     });
     setRemoveSchematic(false);
     setRemoveWorld(false);
@@ -240,6 +254,82 @@ export const BuildManager = () => {
       toast({ title: "Error", description: error.message || "Failed to delete build", variant: "destructive" });
     }
   };
+
+  const renderBuildCard = (build: Build) => (
+    <Card key={build.id} className="bg-card border-0 block-shadow">
+      <CardHeader className="pb-3">
+        <div className="flex justify-between items-start gap-3">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <CardTitle className="text-lg truncate">{build.title}</CardTitle>
+              <Badge variant={build.is_public ? 'default' : 'secondary'} className="shrink-0 text-xs">
+                {build.is_public ? 'Public' : 'Hidden'}
+              </Badge>
+            </div>
+            {build.channel_name && (
+              <p className="text-xs text-muted-foreground">By {build.channel_name}</p>
+            )}
+            {build.description && (
+              <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                {build.description}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-1.5 shrink-0">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => handleTogglePublic(build)}
+              title={build.is_public ? 'Hide build' : 'Publish build'}
+              className="h-8 w-8 p-0"
+            >
+              {build.is_public ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => handleEdit(build)} className="h-8 w-8 p-0">
+              <Edit className="h-4 w-4" />
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => handleDelete(build.id)} className="text-destructive hover:text-destructive h-8 w-8 p-0">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="pt-0">
+        <div className="space-y-2">
+          {build.categories && build.categories.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {build.categories.map((category, index) => (
+                <Badge key={index} variant="secondary" className="text-xs">{category}</Badge>
+              ))}
+            </div>
+          )}
+          <div className="flex gap-3 text-xs text-muted-foreground">
+            {build.schematic_file_url && (
+              <div className="flex items-center gap-1">
+                <FileText className="h-3.5 w-3.5 text-primary" />
+                <span>Schematic</span>
+              </div>
+            )}
+            {build.world_file_url && (
+              <div className="flex items-center gap-1">
+                <Globe className="h-3.5 w-3.5 text-primary" />
+                <span>World</span>
+              </div>
+            )}
+            {build.youtube_link && (
+              <div className="flex items-center gap-1">
+                <Upload className="h-3.5 w-3.5" />
+                <span>Video</span>
+              </div>
+            )}
+            <span className="ml-auto">
+              {new Date(build.created_at).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
 
   if (loading && builds.length === 0) {
     return (
@@ -270,7 +360,7 @@ export const BuildManager = () => {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4">
-                {/* YouTube Link — top, triggers auto-fill */}
+                {/* YouTube Link */}
                 <div>
                   <Label htmlFor="youtube_link">YouTube Link</Label>
                   <div className="relative">
@@ -286,12 +376,9 @@ export const BuildManager = () => {
                       <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
                     )}
                   </div>
-                  {ytError && (
-                    <p className="text-xs text-destructive mt-1">{ytError}</p>
-                  )}
+                  {ytError && <p className="text-xs text-destructive mt-1">{ytError}</p>}
                 </div>
 
-                {/* Thumbnail preview from YouTube */}
                 {formData.thumbnail_url && (
                   <div>
                     <Label>Thumbnail Preview</Label>
@@ -346,69 +433,80 @@ export const BuildManager = () => {
                 {/* File Management */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="schematic">Schematic File</Label>
+                    <Label>Schematic File</Label>
                     {editingBuild?.schematic_file_url && !removeSchematic && !files.schematic ? (
-                      <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-muted/70 border border-border text-sm">
                         <FileText className="h-4 w-4 text-primary flex-shrink-0" />
-                        <span className="text-muted-foreground truncate flex-1">Schematic attached</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setRemoveSchematic(true)}>
-                          <X className="h-3 w-3" />
+                        <span className="text-foreground truncate flex-1">Schematic attached</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive" onClick={() => setRemoveSchematic(true)}>
+                          <X className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     ) : removeSchematic ? (
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="text-destructive">Schematic will be removed</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setRemoveSchematic(false)}>Undo</Button>
+                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-destructive/10 border border-destructive/20 text-sm">
+                        <span className="text-destructive flex-1">Will be removed on save</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs hover:bg-background" onClick={() => setRemoveSchematic(false)}>Undo</Button>
                       </div>
                     ) : null}
                     <Input
-                      id="schematic"
                       type="file"
                       accept=".litematic,.schem,.schematic"
                       onChange={(e) => { setFiles({ ...files, schematic: e.target.files?.[0] || null }); setRemoveSchematic(false); }}
                     />
+                    {files.schematic && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <FileText className="h-3 w-3" />
+                        <span className="truncate">{files.schematic.name}</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0 ml-auto" onClick={() => setFiles({ ...files, schematic: null })}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
                     <p className="text-xs text-muted-foreground">.litematic, .schem, .schematic • Max 20MB</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="world">World File</Label>
+                    <Label>World File</Label>
                     {editingBuild?.world_file_url && !removeWorld && !files.world ? (
-                      <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-muted/70 border border-border text-sm">
                         <Globe className="h-4 w-4 text-primary flex-shrink-0" />
-                        <span className="text-muted-foreground truncate flex-1">World file attached</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setRemoveWorld(true)}>
-                          <X className="h-3 w-3" />
+                        <span className="text-foreground truncate flex-1">World file attached</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive" onClick={() => setRemoveWorld(true)}>
+                          <X className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     ) : removeWorld ? (
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="text-destructive">World file will be removed</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setRemoveWorld(false)}>Undo</Button>
+                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-destructive/10 border border-destructive/20 text-sm">
+                        <span className="text-destructive flex-1">Will be removed on save</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs hover:bg-background" onClick={() => setRemoveWorld(false)}>Undo</Button>
                       </div>
                     ) : null}
                     <Input
-                      id="world"
                       type="file"
                       accept=".zip,.rar,.7z"
                       onChange={(e) => { setFiles({ ...files, world: e.target.files?.[0] || null }); setRemoveWorld(false); }}
                     />
+                    {files.world && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Globe className="h-3 w-3" />
+                        <span className="truncate">{files.world.name}</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0 ml-auto" onClick={() => setFiles({ ...files, world: null })}>
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
                     <p className="text-xs text-muted-foreground">.zip, .rar, .7z • Max 20MB</p>
                   </div>
-              </div>
-
-              {/* Schematic parsing status */}
-              {schematicParsing && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Parsing schematic...
                 </div>
-              )}
-              {schematicResult && (
-                <p className="text-sm text-green-600 dark:text-green-400">✓ {schematicResult}</p>
-              )}
-              {schematicError && (
-                <p className="text-sm text-destructive">✗ {schematicError}</p>
-              )}
+
+                {schematicParsing && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Parsing schematic...
+                  </div>
+                )}
+                {schematicResult && <p className="text-sm text-green-600 dark:text-green-400">✓ {schematicResult}</p>}
+                {schematicError && <p className="text-sm text-destructive">✗ {schematicError}</p>}
               </div>
 
               <div className="flex justify-end gap-2">
@@ -424,65 +522,34 @@ export const BuildManager = () => {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
-        {builds.map((build) => (
-          <Card key={build.id} className="bg-card border-0 block-shadow">
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle className="text-lg">{build.title}</CardTitle>
-                  {build.description && (
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                      {build.description}
-                    </p>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => handleEdit(build)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => handleDelete(build.id)} className="text-destructive hover:text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {build.categories && build.categories.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {build.categories.map((category, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs">{category}</Badge>
-                    ))}
-                  </div>
-                )}
-                <div className="flex gap-4 text-sm text-muted-foreground">
-                  {build.schematic_file_url && (
-                    <div className="flex items-center gap-1"><Download className="h-4 w-4" />Schematic</div>
-                  )}
-                  {build.world_file_url && (
-                    <div className="flex items-center gap-1"><Download className="h-4 w-4" />World</div>
-                  )}
-                  {build.youtube_link && (
-                    <div className="flex items-center gap-1"><Upload className="h-4 w-4" />Video</div>
-                  )}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Created: {new Date(build.created_at).toLocaleDateString()}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="public" className="gap-2">
+            <Eye className="h-4 w-4" />
+            Public ({publicBuilds.length})
+          </TabsTrigger>
+          <TabsTrigger value="hidden" className="gap-2">
+            <EyeOff className="h-4 w-4" />
+            Hidden ({hiddenBuilds.length})
+          </TabsTrigger>
+        </TabsList>
 
-      {builds.length === 0 && !loading && (
-        <Card>
-          <CardContent className="p-6 text-center text-muted-foreground">
-            No builds found. Create your first build to get started.
-          </CardContent>
-        </Card>
-      )}
+        <TabsContent value="public" className="space-y-3 mt-4">
+          {publicBuilds.length === 0 ? (
+            <Card><CardContent className="p-6 text-center text-muted-foreground">No public builds.</CardContent></Card>
+          ) : (
+            publicBuilds.map(renderBuildCard)
+          )}
+        </TabsContent>
+
+        <TabsContent value="hidden" className="space-y-3 mt-4">
+          {hiddenBuilds.length === 0 ? (
+            <Card><CardContent className="p-6 text-center text-muted-foreground">No hidden builds.</CardContent></Card>
+          ) : (
+            hiddenBuilds.map(renderBuildCard)
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
