@@ -1,0 +1,1 @@
+UPDATE public.builds SET channel_name = 'CrafTech' WHERE channel_name IS NULL;
