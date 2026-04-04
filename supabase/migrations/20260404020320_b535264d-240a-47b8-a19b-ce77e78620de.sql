@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS builds_yt_id_unique ON public.builds (yt_id) WHERE yt_id IS NOT NULL;
