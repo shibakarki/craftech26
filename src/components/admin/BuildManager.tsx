@@ -431,33 +431,56 @@ export const BuildManager = () => {
                 </div>
 
                 {/* File Management */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Schematic File</Label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg border border-border bg-muted/30">
+                  <div className="space-y-3">
+                    <Label className="text-sm font-semibold flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-primary" />
+                      Schematic File
+                    </Label>
                     {editingBuild?.schematic_file_url && !removeSchematic && !files.schematic ? (
-                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-muted/70 border border-border text-sm">
+                      <div className="flex items-center gap-2 p-3 rounded-md bg-primary/10 border border-primary/20 text-sm">
                         <FileText className="h-4 w-4 text-primary flex-shrink-0" />
-                        <span className="text-foreground truncate flex-1">Schematic attached</span>
+                        <span className="text-foreground truncate flex-1 font-medium">Schematic attached</span>
+                        <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => { document.getElementById('schematic-input')?.click(); }}>
+                          Replace
+                        </Button>
                         <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive" onClick={() => setRemoveSchematic(true)}>
                           <X className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     ) : removeSchematic ? (
-                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-destructive/10 border border-destructive/20 text-sm">
+                      <div className="flex items-center gap-2 p-3 rounded-md bg-destructive/10 border border-destructive/20 text-sm">
                         <span className="text-destructive flex-1">Will be removed on save</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs hover:bg-background" onClick={() => setRemoveSchematic(false)}>Undo</Button>
+                        <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => setRemoveSchematic(false)}>Undo</Button>
                       </div>
                     ) : null}
-                    <Input
-                      type="file"
-                      accept=".litematic,.schem,.schematic"
-                      onChange={(e) => { setFiles({ ...files, schematic: e.target.files?.[0] || null }); setRemoveSchematic(false); }}
-                    />
+                    <div className="relative">
+                      <input
+                        id="schematic-input"
+                        type="file"
+                        accept=".litematic,.schem,.schematic"
+                        className="hidden"
+                        onChange={(e) => { setFiles({ ...files, schematic: e.target.files?.[0] || null }); setRemoveSchematic(false); }}
+                      />
+                      {!editingBuild?.schematic_file_url || removeSchematic || files.schematic ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full h-20 border-dashed border-2 flex flex-col gap-1"
+                          onClick={() => document.getElementById('schematic-input')?.click()}
+                        >
+                          <Upload className="h-5 w-5 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground">
+                            {files.schematic ? files.schematic.name : 'Click to upload schematic'}
+                          </span>
+                        </Button>
+                      ) : null}
+                    </div>
                     {files.schematic && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted p-2 rounded">
                         <FileText className="h-3 w-3" />
-                        <span className="truncate">{files.schematic.name}</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0 ml-auto" onClick={() => setFiles({ ...files, schematic: null })}>
+                        <span className="truncate flex-1">{files.schematic.name}</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => setFiles({ ...files, schematic: null })}>
                           <X className="h-3 w-3" />
                         </Button>
                       </div>
@@ -465,32 +488,55 @@ export const BuildManager = () => {
                     <p className="text-xs text-muted-foreground">.litematic, .schem, .schematic • Max 20MB</p>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>World File</Label>
+                  <div className="space-y-3">
+                    <Label className="text-sm font-semibold flex items-center gap-2">
+                      <Globe className="h-4 w-4 text-primary" />
+                      World File
+                    </Label>
                     {editingBuild?.world_file_url && !removeWorld && !files.world ? (
-                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-muted/70 border border-border text-sm">
+                      <div className="flex items-center gap-2 p-3 rounded-md bg-primary/10 border border-primary/20 text-sm">
                         <Globe className="h-4 w-4 text-primary flex-shrink-0" />
-                        <span className="text-foreground truncate flex-1">World file attached</span>
+                        <span className="text-foreground truncate flex-1 font-medium">World file attached</span>
+                        <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => { document.getElementById('world-input')?.click(); }}>
+                          Replace
+                        </Button>
                         <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive" onClick={() => setRemoveWorld(true)}>
                           <X className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     ) : removeWorld ? (
-                      <div className="flex items-center gap-2 p-2.5 rounded-md bg-destructive/10 border border-destructive/20 text-sm">
+                      <div className="flex items-center gap-2 p-3 rounded-md bg-destructive/10 border border-destructive/20 text-sm">
                         <span className="text-destructive flex-1">Will be removed on save</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs hover:bg-background" onClick={() => setRemoveWorld(false)}>Undo</Button>
+                        <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => setRemoveWorld(false)}>Undo</Button>
                       </div>
                     ) : null}
-                    <Input
-                      type="file"
-                      accept=".zip,.rar,.7z"
-                      onChange={(e) => { setFiles({ ...files, world: e.target.files?.[0] || null }); setRemoveWorld(false); }}
-                    />
+                    <div className="relative">
+                      <input
+                        id="world-input"
+                        type="file"
+                        accept=".zip,.rar,.7z"
+                        className="hidden"
+                        onChange={(e) => { setFiles({ ...files, world: e.target.files?.[0] || null }); setRemoveWorld(false); }}
+                      />
+                      {!editingBuild?.world_file_url || removeWorld || files.world ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full h-20 border-dashed border-2 flex flex-col gap-1"
+                          onClick={() => document.getElementById('world-input')?.click()}
+                        >
+                          <Upload className="h-5 w-5 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground">
+                            {files.world ? files.world.name : 'Click to upload world file'}
+                          </span>
+                        </Button>
+                      ) : null}
+                    </div>
                     {files.world && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted p-2 rounded">
                         <Globe className="h-3 w-3" />
-                        <span className="truncate">{files.world.name}</span>
-                        <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0 ml-auto" onClick={() => setFiles({ ...files, world: null })}>
+                        <span className="truncate flex-1">{files.world.name}</span>
+                        <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => setFiles({ ...files, world: null })}>
                           <X className="h-3 w-3" />
                         </Button>
                       </div>
