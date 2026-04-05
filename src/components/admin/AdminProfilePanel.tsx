@@ -121,8 +121,16 @@ const AdminProfilePanel = () => {
   };
 
   const fetchBuilds = async () => {
-    const { data } = await supabase.from('builds').select('*').order('created_at', { ascending: false });
-    setBuilds(data || []);
+    const { data } = await supabase.from('builds').select('*').order('yt_published_at', { ascending: false, nullsFirst: false });
+    const sorted = (data || []).sort((a, b) => {
+      const dateA = a.yt_published_at || '';
+      const dateB = b.yt_published_at || '';
+      if (dateA && dateB) return new Date(dateB).getTime() - new Date(dateA).getTime();
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+    setBuilds(sorted);
   };
 
   const fetchRecentComments = async () => {
