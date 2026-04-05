@@ -63,6 +63,13 @@ const AdminProfilePanel = () => {
 
   // Comments grouped by build - expanded state
   const [expandedBuild, setExpandedBuild] = useState<string | null>(null);
+  const [buildVisibilityFilter, setBuildVisibilityFilter] = useState<'all' | 'public' | 'hidden'>('all');
+
+  const displayedBuilds = useMemo(() => {
+    if (buildVisibilityFilter === 'public') return builds.filter(b => b.is_public);
+    if (buildVisibilityFilter === 'hidden') return builds.filter(b => !b.is_public);
+    return builds;
+  }, [builds, buildVisibilityFilter]);
 
   // Build detail dialog for comments
   const [viewingBuild, setViewingBuild] = useState<Build | null>(null);
