@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Switch } from '@/components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
-  Shield, Check, X, Edit, Eye, EyeOff, FileText, Clock,
+  Shield, Check, X, Edit, Eye, EyeOff, FileText, Clock, Plus, Globe,
   Image as ImageIcon, Upload, Trash2, Bell, MessageCircle,
   ChevronDown, ChevronRight, ExternalLink, BarChart3, Download, RefreshCw,
 } from 'lucide-react';
