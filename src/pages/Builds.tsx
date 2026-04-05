@@ -25,6 +25,7 @@ interface Build {
   categories: string[];
   created_at: string;
   channel_name?: string;
+  yt_published_at?: string;
 }
 
 const ITEMS_PER_PAGE = 18; // 6 rows × 3 columns
