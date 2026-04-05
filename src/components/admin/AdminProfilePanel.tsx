@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,11 +6,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
-  Shield, Check, X, Edit, Eye, EyeOff, FileText, Clock,
+  Shield, Check, X, Edit, Eye, EyeOff, FileText, Clock, Plus, Globe,
   Image as ImageIcon, Upload, Trash2, Bell, MessageCircle,
   ChevronDown, ChevronRight, ExternalLink, BarChart3, Download, RefreshCw,
 } from 'lucide-react';
@@ -62,6 +63,13 @@ const AdminProfilePanel = () => {
 
   // Comments grouped by build - expanded state
   const [expandedBuild, setExpandedBuild] = useState<string | null>(null);
+  const [buildVisibilityFilter, setBuildVisibilityFilter] = useState<'all' | 'public' | 'hidden'>('all');
+
+  const displayedBuilds = useMemo(() => {
+    if (buildVisibilityFilter === 'public') return builds.filter(b => b.is_public);
+    if (buildVisibilityFilter === 'hidden') return builds.filter(b => !b.is_public);
+    return builds;
+  }, [builds, buildVisibilityFilter]);
 
   // Build detail dialog for comments
   const [viewingBuild, setViewingBuild] = useState<Build | null>(null);
@@ -121,8 +129,16 @@ const AdminProfilePanel = () => {
   };
 
   const fetchBuilds = async () => {
-    const { data } = await supabase.from('builds').select('*').order('created_at', { ascending: false });
-    setBuilds(data || []);
+    const { data } = await supabase.from('builds').select('*').order('yt_published_at', { ascending: false, nullsFirst: false });
+    const sorted = (data || []).sort((a, b) => {
+      const dateA = a.yt_published_at || '';
+      const dateB = b.yt_published_at || '';
+      if (dateA && dateB) return new Date(dateB).getTime() - new Date(dateA).getTime();
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+    setBuilds(sorted);
   };
 
   const fetchRecentComments = async () => {
@@ -554,12 +570,25 @@ const AdminProfilePanel = () => {
 
         {/* === Builds Tab === */}
         <TabsContent value="builds" className="space-y-4">
+          {/* Visibility Filter */}
+          <div className="flex items-center gap-3">
+            <Select value={buildVisibilityFilter} onValueChange={(v) => setBuildVisibilityFilter(v as 'all' | 'public' | 'hidden')}>
+              <SelectTrigger className="w-[200px] h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Builds ({builds.length})</SelectItem>
+                <SelectItem value="public">Public ({builds.filter(b => b.is_public).length})</SelectItem>
+                <SelectItem value="hidden">Hidden ({builds.filter(b => !b.is_public).length})</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {loadingData ? (
             <Card><CardContent className="p-6 text-center text-muted-foreground">Loading...</CardContent></Card>
-          ) : builds.length === 0 ? (
+          ) : displayedBuilds.length === 0 ? (
             <Card><CardContent className="p-6 text-center text-muted-foreground">No builds found.</CardContent></Card>
           ) : (
-            builds.map((build) => (
+            displayedBuilds.map((build) => (
               <Card key={build.id} className="border-0 block-shadow">
                 <CardContent className="p-5">
                   <div className="flex flex-col md:flex-row gap-4">
@@ -567,8 +596,8 @@ const AdminProfilePanel = () => {
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold text-lg">{build.title}</h3>
-                        <Badge className={(build as any).is_public !== false ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 border-0' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 border-0'}>
-                          {(build as any).is_public !== false ? 'Public' : 'Hidden'}
+                        <Badge className={build.is_public ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 border-0' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 border-0'}>
+                          {build.is_public ? 'Public' : 'Hidden'}
                         </Badge>
                       </div>
                       {build.description && <p className="text-sm text-muted-foreground line-clamp-2">{build.description}</p>}
@@ -577,11 +606,24 @@ const AdminProfilePanel = () => {
                       )}
                       <div className="flex gap-2 pt-2 flex-wrap">
                         <Button size="sm" variant="outline" onClick={() => handleToggleBuildVisibility(build)}>
-                          {(build as any).is_public !== false ? <><EyeOff className="h-4 w-4 mr-1" /> Hide</> : <><Eye className="h-4 w-4 mr-1" /> Make Public</>}
+                          {build.is_public ? <><EyeOff className="h-4 w-4 mr-1" /> Hide</> : <><Eye className="h-4 w-4 mr-1" /> Make Public</>}
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => openEditBuild(build)}><Edit className="h-4 w-4 mr-1" /> Edit Details</Button>
-                        {build.schematic_file_url && <Button size="sm" variant="outline" onClick={() => openFileReplace(build, 'schematic')}><FileText className="h-4 w-4 mr-1" /> Replace Schematic</Button>}
-                        {build.world_file_url && <Button size="sm" variant="outline" onClick={() => openFileReplace(build, 'world')}><Upload className="h-4 w-4 mr-1" /> Replace World</Button>}
+                        {build.schematic_file_url ? (
+                          <Button size="sm" variant="outline" className="border-primary/30 bg-primary/5" onClick={() => openFileReplace(build, 'schematic')}><FileText className="h-4 w-4 mr-1 text-primary" /> Replace Schematic</Button>
+                        ) : (
+                          <Button size="sm" variant="outline" className="border-dashed" onClick={() => openFileReplace(build, 'schematic')}><Plus className="h-4 w-4 mr-1" /> Add Schematic</Button>
+                        )}
+                        {build.world_file_url ? (
+                          <Button size="sm" variant="outline" className="border-primary/30 bg-primary/5" onClick={() => openFileReplace(build, 'world')}><Globe className="h-4 w-4 mr-1 text-primary" /> Replace World</Button>
+                        ) : (
+                          <Button size="sm" variant="outline" className="border-dashed" onClick={() => openFileReplace(build, 'world')}><Plus className="h-4 w-4 mr-1" /> Add World</Button>
+                        )}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {build.yt_published_at
+                          ? `YT: ${new Date(build.yt_published_at).toLocaleDateString()}`
+                          : new Date(build.created_at).toLocaleDateString()}
                       </div>
                     </div>
                   </div>
