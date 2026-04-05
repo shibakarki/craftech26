@@ -104,9 +104,41 @@ const Builds = () => {
       );
     }
     
+    // Apply sorting
+    filtered = [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        case 'oldest':
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        case 'title-asc':
+          return a.title.localeCompare(b.title);
+        case 'title-desc':
+          return b.title.localeCompare(a.title);
+        case 'yt-newest': {
+          const dateA = a.yt_published_at || '';
+          const dateB = b.yt_published_at || '';
+          if (dateA && dateB) return new Date(dateB).getTime() - new Date(dateA).getTime();
+          if (dateA) return -1;
+          if (dateB) return 1;
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        }
+        case 'yt-oldest': {
+          const dateA2 = a.yt_published_at || '';
+          const dateB2 = b.yt_published_at || '';
+          if (dateA2 && dateB2) return new Date(dateA2).getTime() - new Date(dateB2).getTime();
+          if (dateA2) return -1;
+          if (dateB2) return 1;
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        }
+        default:
+          return 0;
+      }
+    });
+
     setFilteredBuilds(filtered);
-    setCurrentPage(1); // Reset to page 1 on filter change
-  }, [searchTerm, selectedCategory, selectedTag, builds]);
+    setCurrentPage(1);
+  }, [searchTerm, selectedCategory, selectedTag, sortBy, builds]);
 
   // Pagination logic
   const totalPages = Math.max(1, Math.ceil(filteredBuilds.length / ITEMS_PER_PAGE));
