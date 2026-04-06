@@ -15,7 +15,7 @@ export const EnhancedFeaturedBuilds = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy, setSortBy] = useState('yt-newest');
 
   useEffect(() => {
     fetchBuilds();
@@ -76,6 +76,22 @@ export const EnhancedFeaturedBuilds = () => {
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         case 'oldest':
           return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        case 'yt-newest': {
+          const dateA = a.yt_published_at || '';
+          const dateB = b.yt_published_at || '';
+          if (dateA && dateB) return new Date(dateB).getTime() - new Date(dateA).getTime();
+          if (dateA) return -1;
+          if (dateB) return 1;
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        }
+        case 'yt-oldest': {
+          const dateA = a.yt_published_at || '';
+          const dateB = b.yt_published_at || '';
+          if (dateA && dateB) return new Date(dateA).getTime() - new Date(dateB).getTime();
+          if (dateA) return -1;
+          if (dateB) return 1;
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        }
         case 'title':
           return a.title.localeCompare(b.title);
         case 'title-desc':
