@@ -343,6 +343,19 @@ export const BuildManager = () => {
               )}
             </div>
 
+            {/* Edit Material List button for builds with schematic */}
+            {(build.schematic_file_url || build.has_schematic) && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1.5"
+                onClick={() => navigate(`/admin/materials/${build.id}`)}
+              >
+                <Package className="h-3 w-3" />
+                Edit Material List
+              </Button>
+            )}
+
             <div className="flex gap-3 text-xs text-muted-foreground">
               {build.youtube_link && (
                 <div className="flex items-center gap-1">
