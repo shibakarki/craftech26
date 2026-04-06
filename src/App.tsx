@@ -18,6 +18,7 @@ import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import CustomCursor from "./components/CustomCursor";
 import BuildDetails from "./components/BuildDetails";
+import AdminMaterialListEditor from "./pages/AdminMaterialListEditor";
 import ScrollToTop from "./components/ScrollToTop";
 
 const queryClient = new QueryClient();
@@ -44,6 +45,7 @@ const App = () => (
               <Route path="/community-builds" element={<CommunityBuilds />} />
               <Route path="/litematica-guide" element={<LitematicaGuidePage />} />
               <Route path="/build/:id" element={<BuildDetails />} />
+              <Route path="/admin/materials/:buildId" element={<AdminMaterialListEditor />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
