@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, Upload, Loader2, FileText, Globe, X, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit, Trash2, Upload, Loader2, FileText, Globe, X, Eye, EyeOff, Package } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from '@/hooks/use-toast';
@@ -16,6 +17,7 @@ import type { Tables } from '@/integrations/supabase/types';
 type Build = Tables<'builds'>;
 
 export const BuildManager = () => {
+  const navigate = useNavigate();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingBuild, setEditingBuild] = useState<Build | null>(null);
@@ -340,6 +342,19 @@ export const BuildManager = () => {
                 </Button>
               )}
             </div>
+
+            {/* Edit Material List button for builds with schematic */}
+            {(build.schematic_file_url || build.has_schematic) && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs gap-1.5"
+                onClick={() => navigate(`/admin/materials/${build.id}`)}
+              >
+                <Package className="h-3 w-3" />
+                Edit Material List
+              </Button>
+            )}
 
             <div className="flex gap-3 text-xs text-muted-foreground">
               {build.youtube_link && (
