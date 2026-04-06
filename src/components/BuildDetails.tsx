@@ -12,6 +12,7 @@ import CommentSystem from './CommentSystem';
 import Navigation from './Navigation';
 import { AdSidebar } from './ads';
 import MaterialList from './MaterialList';
+import AdminMaterialEditor from './AdminMaterialEditor';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -330,6 +331,13 @@ const BuildDetails = () => {
                     buildTitle={build.title}
                     buildId={id}
                   />
+                </div>
+              )}
+
+              {/* Admin Material Editor */}
+              {(build.schematic_file_url || build.has_schematic) && id && (
+                <div className="mt-3 sm:mt-4">
+                  <AdminMaterialEditor buildId={id} />
                 </div>
               )}
 

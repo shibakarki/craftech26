@@ -40,7 +40,7 @@ const Builds = () => {
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [selectedBuildId, setSelectedBuildId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortBy, setSortBy] = useState<string>('newest');
+  const [sortBy, setSortBy] = useState<string>('yt-newest');
   
   const allCategories = Array.from(
     new Set(builds.flatMap(build => build.categories || []))
