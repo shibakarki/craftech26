@@ -17,6 +17,7 @@ import type { Tables } from '@/integrations/supabase/types';
 type Build = Tables<'builds'>;
 
 export const BuildManager = () => {
+  const navigate = useNavigate();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingBuild, setEditingBuild] = useState<Build | null>(null);
