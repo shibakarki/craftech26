@@ -1344,8 +1344,33 @@ export const useSchematicParser = (
     // Try to get build ID from explicit param or extract from URL
     const resolvedBuildId = explicitBuildId || extractBuildIdFromUrl(url);
 
-    // First, check if we have cached materials
+    // First, check if we have admin-edited individual material rows.
+    // These take precedence over any parsed/cached JSONB so admin edits
+    // immediately reflect on the public build page.
     if (resolvedBuildId) {
+      const { data: rows } = await supabase
+        .from('build_materials')
+        .select('block_id, item_name, quantity, sort_order, manually_edited')
+        .eq('build_id', resolvedBuildId)
+        .not('block_id', 'is', null)
+        .order('sort_order', { ascending: true });
+
+      if (rows && rows.length > 0) {
+        const mapped: MaterialItem[] = rows
+          .filter((r: any) => r.block_id)
+          .map((r: any) => ({
+            blockId: r.block_id as string,
+            displayName: (r.item_name as string) || (r.block_id as string),
+            quantity: (r.quantity as number) || 0,
+          }));
+        if (mapped.length > 0) {
+          setMaterials(mapped);
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      // Fall back to cached JSONB materials (legacy/parsed)
       const { data: cached } = await supabase
         .from('build_materials')
         .select('materials')
