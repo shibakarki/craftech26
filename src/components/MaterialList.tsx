@@ -72,7 +72,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
   };
 
   // No schematic uploaded
-  if (!schematicUrl) {
+  if (!schematicUrl && materials.length === 0 && !isLoading) {
     return null;
   }
 
