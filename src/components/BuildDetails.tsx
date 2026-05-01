@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X, Package } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
+import { useAdmin } from '@/hooks/useAdmin';
 import { toast } from '@/hooks/use-toast';
 import CommentSystem from './CommentSystem';
 import Navigation from './Navigation';
@@ -20,6 +21,7 @@ const BuildDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isFavorited, toggleFavorite } = useFavorites();
+  const { isAdmin } = useAdmin();
   const [build, setBuild] = useState<Build | null>(null);
   const [relatedBuilds, setRelatedBuilds] = useState<Build[]>([]);
   const [galleryImages, setGalleryImages] = useState<Array<{ id: string; image_url: string; display_order: number }>>([]);
@@ -330,6 +332,21 @@ const BuildDetails = () => {
                     buildTitle={build.title}
                     buildId={id}
                   />
+                </div>
+              )}
+
+              {/* Admin-only: jump to dedicated material list editor */}
+              {isAdmin && (
+                <div className="mt-3 sm:mt-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5"
+                    onClick={() => navigate(`/admin/materials/${id}`)}
+                  >
+                    <Package className="h-3.5 w-3.5" />
+                    Edit Material List
+                  </Button>
                 </div>
               )}
 
