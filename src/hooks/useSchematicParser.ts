@@ -1441,6 +1441,26 @@ export const useSchematicParser = (
   useEffect(() => {
     if (schematicUrl) {
       parseSchematicFile(schematicUrl, buildId);
+    } else if (buildId) {
+      // No schematic, but we still want any admin-edited materials
+      (async () => {
+        setIsLoading(true);
+        const { data: rows } = await supabase
+          .from('build_materials')
+          .select('block_id, item_name, quantity, sort_order')
+          .eq('build_id', buildId)
+          .not('block_id', 'is', null)
+          .order('sort_order', { ascending: true });
+        const mapped: MaterialItem[] = (rows || [])
+          .filter((r: any) => r.block_id)
+          .map((r: any) => ({
+            blockId: r.block_id as string,
+            displayName: (r.item_name as string) || (r.block_id as string),
+            quantity: (r.quantity as number) || 0,
+          }));
+        setMaterials(mapped);
+        setIsLoading(false);
+      })();
     }
   }, [schematicUrl, buildId, parseSchematicFile]);
 
