@@ -344,15 +344,17 @@ export const BuildManager = () => {
             </div>
 
             {/* Edit Material List button — available for all builds so admins can build the list manually */}
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 text-xs gap-1.5"
-              onClick={() => navigate(`/admin/materials/${build.id}`)}
-            >
-              <Package className="h-3 w-3" />
-              Edit Material List
-            </Button>
+            <div className="pt-1">
+              <Button
+                size="sm"
+                variant="default"
+                className="h-8 text-xs gap-1.5 w-full sm:w-auto"
+                onClick={() => navigate(`/admin/materials/${build.id}`)}
+              >
+                <Package className="h-3.5 w-3.5" />
+                Edit Material List
+              </Button>
+            </div>
 
             <div className="flex gap-3 text-xs text-muted-foreground">
               {build.youtube_link && (
