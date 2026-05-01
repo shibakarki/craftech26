@@ -25,6 +25,7 @@ const AdminMaterialListEditor = () => {
   const navigate = useNavigate();
   const { isAdmin, loading: adminLoading } = useAdmin();
   const [buildTitle, setBuildTitle] = useState('');
+  const [buildThumbnail, setBuildThumbnail] = useState<string | null>(null);
   const [materials, setMaterials] = useState<MaterialEntry[]>([]);
   const [originalMaterials, setOriginalMaterials] = useState<MaterialEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,12 +59,17 @@ const AdminMaterialListEditor = () => {
   const fetchBuildAndMaterials = async () => {
     try {
       const [buildRes, matRes] = await Promise.all([
-        supabase.from('builds').select('title').eq('id', buildId!).single(),
+        supabase.from('builds').select('title, thumbnail_url').eq('id', buildId!).single(),
         supabase.from('build_materials').select('id, block_id, item_name, quantity, sort_order')
           .eq('build_id', buildId!).order('sort_order', { ascending: true }),
       ]);
-      if (buildRes.data) setBuildTitle(buildRes.data.title);
-      const mats = (matRes.data || []).map(d => ({
+      if (buildRes.data) {
+        setBuildTitle(buildRes.data.title);
+        setBuildThumbnail((buildRes.data as any).thumbnail_url || null);
+      }
+      const mats = (matRes.data || [])
+        .filter(d => d.block_id) // only rows with an actual item (skip JSONB-only legacy rows)
+        .map(d => ({
         id: d.id, block_id: d.block_id || '', item_name: d.item_name || '',
         quantity: d.quantity || 0, sort_order: d.sort_order || 0,
       }));
@@ -224,14 +230,36 @@ const AdminMaterialListEditor = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
             <div className="flex items-center gap-3 min-w-0">
-              <Button variant="ghost" size="sm" onClick={() => navigate('/profile')} className="shrink-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/admin'))}
+                className="shrink-0"
+              >
                 <ArrowLeft className="w-4 h-4 mr-1" /> Back
               </Button>
+              {buildThumbnail && (
+                <div className="hidden sm:block w-16 h-9 md:w-20 md:h-11 rounded-md overflow-hidden bg-muted shrink-0 ring-1 ring-border">
+                  <img
+                    src={buildThumbnail}
+                    alt={buildTitle}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              )}
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg md:text-xl font-bold truncate">Edit Materials</h1>
                 <p className="text-xs sm:text-sm text-muted-foreground truncate">{buildTitle}</p>
               </div>
             </div>
+            {buildThumbnail && (
+              <div className="sm:hidden -mt-1">
+                <div className="w-full aspect-video max-h-32 rounded-md overflow-hidden bg-muted ring-1 ring-border">
+                  <img src={buildThumbnail} alt={buildTitle} className="w-full h-full object-cover" loading="lazy" />
+                </div>
+              </div>
+            )}
             <div className="flex items-center gap-2 shrink-0">
               {hasChanges && (
                 <Badge variant="outline" className="text-xs border-amber-500/50 text-amber-600 dark:text-amber-400 animate-pulse">
