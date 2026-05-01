@@ -3,12 +3,21 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
 export const useAdmin = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const checkAdminStatus = async () => {
+      // Wait for auth state to resolve before deciding admin status.
+      // Otherwise the initial render (user=null, authLoading=true) would
+      // incorrectly mark loading=false with isAdmin=false, causing
+      // admin-only routes to redirect away before auth has a chance to load.
+      if (authLoading) {
+        setLoading(true);
+        return;
+      }
+
       if (!user) {
         setIsAdmin(false);
         setLoading(false);
@@ -37,7 +46,7 @@ export const useAdmin = () => {
     };
 
     checkAdminStatus();
-  }, [user]);
+  }, [user, authLoading]);
 
   return { isAdmin, loading };
 };
