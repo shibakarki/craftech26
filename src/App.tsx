@@ -20,6 +20,7 @@ import CustomCursor from "./components/CustomCursor";
 import BuildDetails from "./components/BuildDetails";
 import AdminMaterialListEditor from "./pages/AdminMaterialListEditor";
 import ScrollToTop from "./components/ScrollToTop";
+import SchematicViewer from "./pages/SchematicViewer";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/litematica-guide" element={<LitematicaGuidePage />} />
               <Route path="/build/:id" element={<BuildDetails />} />
               <Route path="/admin/materials/:buildId" element={<AdminMaterialListEditor />} />
+              <Route path="/3d-view" element={<SchematicViewer />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

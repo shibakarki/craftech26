@@ -23,6 +23,7 @@ const Footer = () => {
       title: "Resources",
       links: [
         { name: "Litematica Guide", href: "/litematica-guide" },
+        { name: "3D Schematic Viewer", href: "/3d-view" },
         { name: "Video Tutorials", href: "https://www.youtube.com/@crafTech26" },
         ...(isAdmin ? [
           { name: "Download Center", href: "/admin" },
