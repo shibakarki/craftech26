@@ -325,6 +325,61 @@ serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
+    // ── AuthN/AuthZ: require an authenticated admin caller ─────────────
+    const authHeader = req.headers.get("Authorization") || "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    if (!token) {
+      return new Response(
+        JSON.stringify({ error: "Missing Authorization header" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData?.user) {
+      return new Response(
+        JSON.stringify({ error: "Invalid or expired token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { data: isAdmin, error: roleErr } = await supabase.rpc("has_role", {
+      _user_id: userData.user.id,
+      _role: "admin",
+    });
+    if (roleErr || isAdmin !== true) {
+      return new Response(
+        JSON.stringify({ error: "Forbidden: admin role required" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── SSRF guard: only allow URLs from this project's Supabase storage ──
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(file_url);
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Invalid file_url" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const allowedHost = new URL(supabaseUrl).host;
+    if (
+      parsedUrl.protocol !== "https:" ||
+      parsedUrl.host !== allowedHost ||
+      !parsedUrl.pathname.startsWith("/storage/v1/")
+    ) {
+      return new Response(
+        JSON.stringify({ error: "file_url must point to this project's Supabase storage" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Download the file
     console.log("Downloading schematic from:", file_url);
     const fileRes = await fetch(file_url);
