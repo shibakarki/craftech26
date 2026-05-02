@@ -320,30 +320,6 @@ const BuildDetails = () => {
                           World File
                         </Button>
                       )}
-                      <TooltipProvider delayDuration={150}>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="inline-block">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
-                                disabled={!build.schematic_file_url}
-                                onClick={() =>
-                                  build.schematic_file_url &&
-                                  navigate(`/3d-view?file=${encodeURIComponent(build.schematic_file_url)}`)
-                                }
-                              >
-                                <Box className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
-                                View 3D Schematic
-                              </Button>
-                            </span>
-                          </TooltipTrigger>
-                          {!build.schematic_file_url && (
-                            <TooltipContent>No schematic available for this build</TooltipContent>
-                          )}
-                        </Tooltip>
-                      </TooltipProvider>
                     </div>
                   </div>
                 )}
