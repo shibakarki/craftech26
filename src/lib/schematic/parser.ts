@@ -410,11 +410,9 @@ export function detectFormat(fileName: string): BlockFormat | null {
 
 export async function parseSchematic(buffer: ArrayBuffer, hintFormat?: BlockFormat): Promise<VoxelGrid> {
   const decompressed = maybeDecompressGzip(new Uint8Array(buffer));
-  // Wrap in fresh ArrayBuffer to be safe with byteOffset
-  const ab = decompressed.buffer.slice(
-    decompressed.byteOffset,
-    decompressed.byteOffset + decompressed.byteLength
-  );
+  // Copy into a fresh ArrayBuffer to avoid SharedArrayBuffer typing/runtime issues
+  const ab = new ArrayBuffer(decompressed.byteLength);
+  new Uint8Array(ab).set(decompressed);
   const reader = new NBTReader(ab);
   const nbt = reader.parse();
   const root = nbt.value;
