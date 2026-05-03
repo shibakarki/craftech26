@@ -3,9 +3,10 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp, Box } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useSchematicParser } from '@/hooks/useSchematicParser';
-import MinecraftIcon from './MinecraftIcon';
+import IsometricBlockIcon from './IsometricBlockIcon';
 
 interface MaterialListProps {
   schematicUrl: string | null | undefined;
@@ -32,6 +33,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
+  const navigate = useNavigate();
 
   // Filter materials based on search
   const filteredMaterials = useMemo(() => {
@@ -135,15 +137,28 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
           )}
         </button>
         
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={exportCSV}
-          className="text-xs h-7 sm:h-8"
-        >
-          <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-          <span className="hidden xs:inline">Export</span> CSV
-        </Button>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {schematicUrl && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/3d-view?file=${encodeURIComponent(schematicUrl)}`)}
+              className="text-xs h-7 sm:h-8"
+            >
+              <Box className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden xs:inline">View </span>3D
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportCSV}
+            className="text-xs h-7 sm:h-8"
+          >
+            <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+            <span className="hidden xs:inline">Export</span> CSV
+          </Button>
+        </div>
       </div>
 
       {isExpanded && (
@@ -179,8 +194,8 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
                   </span>
                   
                   {/* Block icon - Minecraft inventory style */}
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-muted rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    <MinecraftIcon blockId={item.blockId} size={32} />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <IsometricBlockIcon blockId={item.blockId} size={48} />
                   </div>
 
                   {/* Block name */}
