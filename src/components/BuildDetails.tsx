@@ -4,8 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X, Package, Box } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { ArrowLeft, Download, Play, Heart, Share2, Calendar, ChevronLeft, ChevronRight, X, Package } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -335,34 +334,6 @@ const BuildDetails = () => {
                   />
                 </div>
               )}
-
-              {/* 3D Schematic Viewer entry — always visible, disabled when no schematic */}
-              <div className="mt-3 sm:mt-4">
-                <TooltipProvider delayDuration={150}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="inline-block">
-                        <Button
-                          variant="default"
-                          size="sm"
-                          className="gap-1.5"
-                          disabled={!build.schematic_file_url}
-                          onClick={() =>
-                            build.schematic_file_url &&
-                            navigate(`/3d-view?file=${encodeURIComponent(build.schematic_file_url)}`)
-                          }
-                        >
-                          <Box className="h-3.5 w-3.5" />
-                          View 3D Schematic
-                        </Button>
-                      </span>
-                    </TooltipTrigger>
-                    {!build.schematic_file_url && (
-                      <TooltipContent>No schematic available for this build</TooltipContent>
-                    )}
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
 
               {/* Admin-only: jump to dedicated material list editor */}
               {isAdmin && (
