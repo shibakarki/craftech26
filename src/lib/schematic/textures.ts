@@ -1,0 +1,200 @@
+import * as THREE from "three";
+
+const ASSET_BASE =
+  "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/block";
+
+export interface FaceTextures {
+  top: string;
+  bottom: string;
+  north: string;
+  south: string;
+  east: string;
+  west: string;
+  tint?: string;
+  tintFaces?: Array<"top" | "bottom" | "north" | "south" | "east" | "west">;
+  transparent?: boolean;
+  cutout?: boolean;
+}
+
+const GRASS_TINT = "#79c05a";
+const LEAVES_TINT = "#5fa44b";
+
+function clean(id: string): string {
+  return id.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
+}
+
+function uniform(name: string): FaceTextures {
+  return { top: name, bottom: name, north: name, south: name, east: name, west: name };
+}
+
+function all(top: string, bottom: string, side: string): FaceTextures {
+  return { top, bottom, north: side, south: side, east: side, west: side };
+}
+
+export function resolveFaces(blockId: string): FaceTextures {
+  const id = clean(blockId);
+
+  if (id === "grass_block") {
+    return {
+      top: "grass_block_top",
+      bottom: "dirt",
+      north: "grass_block_side",
+      south: "grass_block_side",
+      east: "grass_block_side",
+      west: "grass_block_side",
+      tint: GRASS_TINT,
+      tintFaces: ["top"],
+    };
+  }
+  if (id === "mycelium") return all("mycelium_top", "dirt", "mycelium_side");
+  if (id === "podzol") return all("podzol_top", "dirt", "podzol_side");
+
+  if (id.endsWith("_leaves")) {
+    const f = uniform(id);
+    f.tint = LEAVES_TINT;
+    f.transparent = true;
+    f.cutout = true;
+    return f;
+  }
+
+  const logMatch = id.match(/^(stripped_)?(\w+)_log$/) || id.match(/^(stripped_)?(\w+)_wood$/);
+  if (logMatch) {
+    const stripped = logMatch[1] || "";
+    const wood = logMatch[2];
+    const side = `${stripped}${wood}_log`;
+    const top = `${stripped}${wood}_log_top`;
+    return all(top, top, side);
+  }
+
+  if (id === "sandstone" || id === "red_sandstone") {
+    return all(`${id}_top`, `${id}_bottom`, id);
+  }
+  if (id === "smooth_sandstone" || id === "smooth_red_sandstone") {
+    const base = id.replace("smooth_", "");
+    return uniform(`${base}_top`);
+  }
+
+  if (id === "furnace") return all("furnace_top", "furnace_top", "furnace_side");
+  if (id === "blast_furnace") return all("blast_furnace_top", "blast_furnace_top", "blast_furnace_side");
+  if (id === "smoker") return all("smoker_top", "smoker_top", "smoker_side");
+  if (id === "crafting_table") return all("crafting_table_top", "oak_planks", "crafting_table_side");
+  if (id === "tnt") return all("tnt_top", "tnt_bottom", "tnt_side");
+  if (id === "bookshelf") return all("oak_planks", "oak_planks", "bookshelf");
+  if (id === "jukebox") return all("jukebox_top", "note_block", "note_block");
+
+  if (id === "quartz_pillar") return all("quartz_pillar_top", "quartz_pillar_top", "quartz_pillar");
+  if (id === "hay_block") return all("hay_block_top", "hay_block_top", "hay_block_side");
+  if (id === "bone_block") return all("bone_block_top", "bone_block_top", "bone_block_side");
+  if (id === "purpur_pillar") return all("purpur_pillar_top", "purpur_pillar_top", "purpur_pillar");
+  if (id === "basalt" || id === "polished_basalt") {
+    return all(`${id}_top`, `${id}_top`, `${id}_side`);
+  }
+
+  if (
+    id === "glass" ||
+    id.endsWith("_stained_glass") ||
+    id === "ice" ||
+    id === "slime_block" ||
+    id === "honey_block"
+  ) {
+    const f = uniform(id);
+    f.transparent = true;
+    f.cutout = id === "glass" || id.endsWith("_stained_glass");
+    return f;
+  }
+
+  return uniform(id);
+}
+
+const cache = new Map<string, Promise<THREE.Texture | null>>();
+let placeholderTex: THREE.Texture | null = null;
+
+function configurePixelTexture(tex: THREE.Texture) {
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestMipmapNearestFilter;
+  tex.generateMipmaps = true;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+}
+
+function makePlaceholderDataUrl(): string {
+  if (typeof document === "undefined") return "";
+  const c = document.createElement("canvas");
+  c.width = 16;
+  c.height = 16;
+  const ctx = c.getContext("2d")!;
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const cell = (Math.floor(x / 8) + Math.floor(y / 8)) % 2 === 0;
+      ctx.fillStyle = cell ? "#000000" : "#f800f8";
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  return c.toDataURL("image/png");
+}
+
+function getPlaceholder(): THREE.Texture {
+  if (placeholderTex) return placeholderTex;
+  const loader = new THREE.TextureLoader();
+  loader.crossOrigin = "anonymous";
+  const tex = loader.load(makePlaceholderDataUrl());
+  configurePixelTexture(tex);
+  placeholderTex = tex;
+  return tex;
+}
+
+export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
+  const url = `${ASSET_BASE}/${name}.png`;
+  let p = cache.get(url);
+  if (p) return p;
+
+  p = new Promise<THREE.Texture | null>((resolve) => {
+    const loader = new THREE.TextureLoader();
+    loader.crossOrigin = "anonymous";
+    loader.load(
+      url,
+      (tex) => {
+        configurePixelTexture(tex);
+        resolve(tex);
+      },
+      undefined,
+      () => {
+        console.warn(`[textures] missing block texture: ${name}`);
+        resolve(null);
+      }
+    );
+  });
+  cache.set(url, p);
+  return p;
+}
+
+/** BoxGeometry material order: +x, -x, +y, -y, +z, -z */
+export async function buildBlockMaterials(blockId: string): Promise<THREE.Material[]> {
+  const faces = resolveFaces(blockId);
+  const order: Array<keyof Pick<FaceTextures, "east" | "west" | "top" | "bottom" | "south" | "north">> = [
+    "east", "west", "top", "bottom", "south", "north",
+  ];
+
+  const mats = await Promise.all(
+    order.map(async (faceKey) => {
+      const name = faces[faceKey] as string;
+      const tex = (await loadBlockTexture(name)) || getPlaceholder();
+      const tinted = faces.tint && (!faces.tintFaces || faces.tintFaces.includes(faceKey));
+      const color = tinted ? new THREE.Color(faces.tint!) : new THREE.Color(0xffffff);
+      return new THREE.MeshLambertMaterial({
+        map: tex,
+        color,
+        transparent: !!faces.transparent,
+        alphaTest: faces.cutout ? 0.5 : 0,
+        depthWrite: faces.transparent && !faces.cutout ? false : true,
+      });
+    })
+  );
+
+  return mats;
+}
+
+export function isTransparentBlock(blockId: string): boolean {
+  return !!resolveFaces(blockId).transparent;
+}
