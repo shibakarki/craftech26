@@ -3,7 +3,8 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Grid } from "@react-three/drei";
 import * as THREE from "three";
 import type { VoxelGrid } from "@/lib/schematic/parser";
-import { buildBlockMaterials, isTransparentBlock } from "@/lib/schematic/textures";
+import { buildBlockMaterials, isTransparentBlock, loadBlockTexture } from "@/lib/schematic/textures";
+import { resolveBlockShape, isFullCubeBlock, type BlockPart } from "@/lib/schematic/blockShapes";
 
 interface Props {
   grid: VoxelGrid;
@@ -12,41 +13,48 @@ interface Props {
 interface InstanceGroup {
   paletteIndex: number;
   blockId: string;
-  positions: Float32Array;
+  positions: Float32Array; // cell origin (x,y,z) per instance
   transparent: boolean;
+  fullCube: boolean;
+  cross: boolean;
 }
 
 function buildExposedInstances(grid: VoxelGrid): InstanceGroup[] {
   const { sizeX, sizeY, sizeZ, cells, palette } = grid;
 
-  // Pre-compute which palette entries are transparent so culling treats them as air-like.
   const transparentMask = palette.map((b) => isTransparentBlock(b));
+  const fullCubeMask = palette.map((b) => isFullCubeBlock(b));
+  const crossMask = palette.map((b) => !!resolveBlockShape(b)[0]?.cross);
 
-  const buckets: Map<number, number[]> = new Map();
   const at = (x: number, y: number, z: number) => {
     if (x < 0 || y < 0 || z < 0 || x >= sizeX || y >= sizeY || z >= sizeZ) return -1;
     return cells[y * sizeX * sizeZ + z * sizeX + x];
   };
-  const isAirOrTransparent = (idx: number) => idx < 0 || transparentMask[idx];
+  /** A neighbour is "occluding" only if it is a full opaque cube. */
+  const occludes = (idx: number) => idx >= 0 && fullCubeMask[idx] && !transparentMask[idx];
 
+  const buckets: Map<number, number[]> = new Map();
   for (let y = 0; y < sizeY; y++) {
     for (let z = 0; z < sizeZ; z++) {
       for (let x = 0; x < sizeX; x++) {
         const pi = cells[y * sizeX * sizeZ + z * sizeX + x];
         if (pi < 0) continue;
 
-        const exposed =
-          isAirOrTransparent(at(x + 1, y, z)) ||
-          isAirOrTransparent(at(x - 1, y, z)) ||
-          isAirOrTransparent(at(x, y + 1, z)) ||
-          isAirOrTransparent(at(x, y - 1, z)) ||
-          isAirOrTransparent(at(x, y, z + 1)) ||
-          isAirOrTransparent(at(x, y, z - 1));
-        if (!exposed) continue;
+        // Only cull full opaque cubes that are completely surrounded by other full opaque cubes.
+        if (fullCubeMask[pi]) {
+          const surrounded =
+            occludes(at(x + 1, y, z)) &&
+            occludes(at(x - 1, y, z)) &&
+            occludes(at(x, y + 1, z)) &&
+            occludes(at(x, y - 1, z)) &&
+            occludes(at(x, y, z + 1)) &&
+            occludes(at(x, y, z - 1));
+          if (surrounded) continue;
+        }
 
         let arr = buckets.get(pi);
         if (!arr) { arr = []; buckets.set(pi, arr); }
-        arr.push(x + 0.5, y + 0.5, z + 0.5);
+        arr.push(x, y, z);
       }
     }
   }
@@ -58,60 +66,168 @@ function buildExposedInstances(grid: VoxelGrid): InstanceGroup[] {
       blockId: palette[pi] || "minecraft:stone",
       positions: new Float32Array(arr),
       transparent: transparentMask[pi],
+      fullCube: fullCubeMask[pi],
+      cross: crossMask[pi],
     });
   }
-  // Render opaque first, transparent last for correct blending.
   result.sort((a, b) => Number(a.transparent) - Number(b.transparent));
   return result;
 }
 
-function InstancedTexturedCubes({
+/** Renders instanced box parts for a block id at given cell-origin positions. */
+function InstancedBlockParts({
   positions,
   blockId,
 }: {
   positions: Float32Array;
   blockId: string;
 }) {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const parts = useMemo<BlockPart[]>(() => resolveBlockShape(blockId), [blockId]);
   const [materials, setMaterials] = useState<THREE.Material[] | null>(null);
-  const count = positions.length / 3;
 
   useEffect(() => {
     let cancelled = false;
     buildBlockMaterials(blockId).then((mats) => {
       if (!cancelled) setMaterials(mats);
     });
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [blockId]);
 
   useEffect(() => {
-    return () => {
-      if (materials) materials.forEach((m) => m.dispose());
-    };
+    return () => { if (materials) materials.forEach((m) => m.dispose()); };
   }, [materials]);
+
+  if (!materials) return null;
+
+  return (
+    <group>
+      {parts.map((part, i) => (
+        <PartInstancedMesh
+          key={i}
+          part={part}
+          positions={positions}
+          materials={materials}
+        />
+      ))}
+    </group>
+  );
+}
+
+function PartInstancedMesh({
+  part, positions, materials,
+}: { part: BlockPart; positions: Float32Array; materials: THREE.Material[] }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const count = positions.length / 3;
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    const ox = part.offset[0] + part.size[0] / 2;
+    const oy = part.offset[1] + part.size[1] / 2;
+    const oz = part.offset[2] + part.size[2] / 2;
+    for (let i = 0; i < count; i++) {
+      dummy.position.set(
+        positions[i * 3] + ox,
+        positions[i * 3 + 1] + oy,
+        positions[i * 3 + 2] + oz,
+      );
+      dummy.rotation.set(0, part.rotY ?? 0, 0);
+      dummy.scale.set(part.size[0], part.size[1], part.size[2]);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [part, positions, count]);
+
+  if (part.cross) {
+    return (
+      <CrossInstancedMesh part={part} positions={positions} material={materials[0]} />
+    );
+  }
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[undefined as unknown as THREE.BufferGeometry, materials as unknown as THREE.Material, count]}
+      castShadow
+      receiveShadow
+    >
+      <boxGeometry args={[1, 1, 1]} />
+    </instancedMesh>
+  );
+}
+
+/** Renders a billboard "cross" (two intersecting quads) used for flowers/grass. */
+function CrossInstancedMesh({
+  part, positions, material,
+}: { part: BlockPart; positions: Float32Array; material: THREE.Material }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const count = positions.length / 3;
+  const [crossTex, setCrossTex] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadBlockTexture(part.faces.top).then((t) => { if (!cancelled) setCrossTex(t); });
+    return () => { cancelled = true; };
+  }, [part.faces.top]);
+
+  const geometry = useMemo(() => {
+    // Two perpendicular quads forming an X
+    const g = new THREE.BufferGeometry();
+    const s = 0.5; // half size of a 1x1 plane
+    const verts = new Float32Array([
+      // plane 1 (x-axis aligned), 2 tris
+      -s, -s, 0,  s, -s, 0,  s,  s, 0,
+      -s, -s, 0,  s,  s, 0, -s,  s, 0,
+      // plane 2 (z-axis aligned)
+       0, -s, -s,  0, -s,  s,  0,  s,  s,
+       0, -s, -s,  0,  s,  s,  0,  s, -s,
+    ]);
+    const uvs = new Float32Array([
+      0,0, 1,0, 1,1,
+      0,0, 1,1, 0,1,
+      0,0, 1,0, 1,1,
+      0,0, 1,1, 0,1,
+    ]);
+    g.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+    g.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+    g.computeVertexNormals();
+    return g;
+  }, []);
+
+  const mat = useMemo(() => {
+    if (!crossTex) return null;
+    return new THREE.MeshLambertMaterial({
+      map: crossTex,
+      transparent: true,
+      alphaTest: 0.4,
+      side: THREE.DoubleSide,
+      color: part.faces.tint ? new THREE.Color(part.faces.tint) : 0xffffff,
+    });
+  }, [crossTex, part.faces.tint]);
 
   useEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
     const dummy = new THREE.Object3D();
     for (let i = 0; i < count; i++) {
-      dummy.position.set(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
+      dummy.position.set(positions[i * 3] + 0.5, positions[i * 3 + 1] + 0.5, positions[i * 3 + 2] + 0.5);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [positions, count, materials]);
+  }, [positions, count]);
 
-  if (!materials) return null;
+  useEffect(() => () => { if (mat) mat.dispose(); }, [mat]);
 
+  if (!mat) return null;
   return (
-    // @ts-expect-error InstancedMesh accepts Material[] when geometry has groups (BoxGeometry has 6).
-    <instancedMesh ref={meshRef} args={[undefined, materials, count]} castShadow receiveShadow>
-      <boxGeometry args={[1, 1, 1]} />
-    </instancedMesh>
+    <instancedMesh ref={meshRef} args={[geometry, mat, count]} />
   );
 }
 
@@ -120,7 +236,7 @@ function VoxelMeshes({ grid }: Props) {
   return (
     <group>
       {groups.map((g) => (
-        <InstancedTexturedCubes
+        <InstancedBlockParts
           key={g.paletteIndex}
           positions={g.positions}
           blockId={g.blockId}

@@ -1,0 +1,115 @@
+import type { FaceTextures } from "./textures";
+import { resolveFaces } from "./textures";
+
+/** A single box part of a block, in unit-cube space [0..1]. */
+export interface BlockPart {
+  /** size on x,y,z (each 0..1) */
+  size: [number, number, number];
+  /** offset of the part's MIN corner from cell origin (each 0..1) */
+  offset: [number, number, number];
+  /** y-axis rotation in radians (around part center). Used for orienting torches etc. */
+  rotY?: number;
+  faces: FaceTextures;
+  /** rendered as a billboard cross (e.g. flowers, saplings) */
+  cross?: boolean;
+}
+
+function clean(id: string): string {
+  return id.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
+}
+
+/** Returns one or more box parts that approximate the block's collision/visual shape. */
+export function resolveBlockShape(blockId: string): BlockPart[] {
+  const id = clean(blockId);
+  const faces = resolveFaces(blockId);
+
+  // SLABS — half-height. We don't have block-state info, so render bottom slab.
+  if (id.endsWith("_slab")) {
+    return [{ size: [1, 0.5, 1], offset: [0, 0, 0], faces }];
+  }
+
+  // STAIRS — approximate as bottom slab + half top step on +z side.
+  if (id.endsWith("_stairs")) {
+    return [
+      { size: [1, 0.5, 1], offset: [0, 0, 0], faces },
+      { size: [1, 0.5, 0.5], offset: [0, 0.5, 0.5], faces },
+    ];
+  }
+
+  // CARPETS, SNOW LAYERS, PRESSURE PLATES — very thin slab.
+  if (id.endsWith("_carpet") || id === "moss_carpet" || id === "snow") {
+    return [{ size: [1, 0.0625, 1], offset: [0, 0, 0], faces }];
+  }
+  if (id.endsWith("_pressure_plate")) {
+    return [{ size: [0.875, 0.0625, 0.875], offset: [0.0625, 0, 0.0625], faces }];
+  }
+
+  // BUTTONS — small nub on the floor (no rotation info available).
+  if (id.endsWith("_button")) {
+    return [{ size: [0.375, 0.125, 0.25], offset: [0.3125, 0, 0.375], faces }];
+  }
+
+  // TORCHES — thin column. Wall-mounted variants are also rendered as floor torches without state info.
+  if (id === "torch" || id === "soul_torch" || id === "redstone_torch" || id === "wall_torch") {
+    return [{ size: [0.125, 0.625, 0.125], offset: [0.4375, 0, 0.4375], faces }];
+  }
+
+  // FENCES, WALLS, IRON_BARS — thin central post.
+  if (id.endsWith("_fence") || id.endsWith("_wall") || id === "iron_bars") {
+    return [{ size: [0.25, 1, 0.25], offset: [0.375, 0, 0.375], faces }];
+  }
+
+  // FENCE GATE — thin wide bar.
+  if (id.endsWith("_fence_gate")) {
+    return [{ size: [1, 0.75, 0.25], offset: [0, 0.125, 0.375], faces }];
+  }
+
+  // CHAINS, END_RODS — slim vertical rod.
+  if (id === "chain" || id === "end_rod" || id === "lightning_rod") {
+    return [{ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.4375], faces }];
+  }
+
+  // TRAPDOORS — thin slab on the floor (closed-bottom approximation).
+  if (id.endsWith("_trapdoor")) {
+    return [{ size: [1, 0.1875, 1], offset: [0, 0, 0], faces }];
+  }
+
+  // DOORS — thin upright slab on -z.
+  if (id.endsWith("_door")) {
+    return [{ size: [1, 1, 0.1875], offset: [0, 0, 0], faces }];
+  }
+
+  // FLOWERS, SAPLINGS, GRASS, FERN, etc. — rendered as a billboard cross.
+  const crossPlants = new Set([
+    "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip",
+    "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower",
+    "lily_of_the_valley", "wither_rose", "torchflower", "grass", "short_grass",
+    "fern", "tall_grass", "large_fern", "dead_bush", "sweet_berry_bush",
+    "oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling",
+    "acacia_sapling", "dark_oak_sapling", "cherry_sapling", "mangrove_propagule",
+  ]);
+  if (crossPlants.has(id)) {
+    return [{ size: [1, 1, 1], offset: [0, 0, 0], faces, cross: true }];
+  }
+
+  // FARMLAND, DIRT_PATH — slightly shorter (top "y" surface).
+  if (id === "farmland" || id === "dirt_path") {
+    return [{ size: [1, 0.9375, 1], offset: [0, 0, 0], faces }];
+  }
+
+  // CAULDRON / COMPOSTER / generic non-listed: treat as full cube.
+  return [{ size: [1, 1, 1], offset: [0, 0, 0], faces }];
+}
+
+/** Quick check used for culling neighbours: does this block fully fill the cell? */
+export function isFullCubeBlock(blockId: string): boolean {
+  const parts = resolveBlockShape(blockId);
+  if (parts.length !== 1) return false;
+  const p = parts[0];
+  return (
+    !p.cross &&
+    p.size[0] === 1 && p.size[1] === 1 && p.size[2] === 1 &&
+    p.offset[0] === 0 && p.offset[1] === 0 && p.offset[2] === 0 &&
+    !p.faces.transparent
+  );
+}
