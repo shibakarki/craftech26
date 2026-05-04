@@ -1,5 +1,5 @@
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Play, MessageCircle, Heart, Share2, ExternalLink } from 'lucide-react';
+import { Play, MessageCircle, Heart, Share2, ExternalLink, Box } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useState } from 'react';
@@ -184,9 +184,22 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
 
           {/* Action Buttons */}
           <div className="pt-3 flex flex-col gap-2">
+            {build.schematic_file_url && (
+              <button
+                onClick={() => navigate(`/3d-view?file=${encodeURIComponent(build.schematic_file_url!)}`)}
+                className="w-full h-10 rounded-full bg-accent text-accent-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-accent/90 active:scale-[0.98] shadow-sm"
+              >
+                <Box className="w-4 h-4" />
+                View in 3D
+              </button>
+            )}
             <button
               onClick={() => navigate(`/build/${build.id}`)}
-              className="w-full h-10 rounded-full bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-primary-hover active:scale-[0.98]"
+              className={`w-full h-10 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] ${
+                build.schematic_file_url
+                  ? 'bg-muted text-foreground hover:bg-muted/80'
+                  : 'bg-primary text-primary-foreground hover:bg-primary-hover'
+              }`}
             >
               <ExternalLink className="w-4 h-4" />
               View Details
