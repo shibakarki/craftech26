@@ -1,5 +1,5 @@
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Play, MessageCircle, Heart, Share2, ExternalLink, Box } from 'lucide-react';
+import { Play, Heart, ExternalLink, Box } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useState } from 'react';
@@ -26,24 +26,11 @@ interface BuildCardProps {
 
 const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
   const navigate = useNavigate();
-  const { favorites, toggleFavorite } = useFavorites();
+  const { favorites } = useFavorites();
   const { toast } = useToast();
   const [showVideoDialog, setShowVideoDialog] = useState(false);
   
   const isFavorite = favorites.includes(build.id);
-
-  const handleFavorite = () => {
-    toggleFavorite(build.id);
-  };
-
-  const handleShare = () => {
-    const url = `${window.location.origin}/build/${build.id}`;
-    navigator.clipboard.writeText(url);
-    toast({
-      title: "Link copied!",
-      description: "Build link copied to clipboard",
-    });
-  };
 
   const handlePlayClick = () => {
     if (build.youtube_link) {
@@ -119,28 +106,15 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
             </button>
           )}
 
-          {/* Quick Actions - Bottom Right */}
-          <div className="absolute bottom-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
-            <button
-              onClick={handleFavorite}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 backdrop-blur-md ${
-                isFavorite 
-                  ? 'bg-destructive text-destructive-foreground' 
-                  : 'bg-card/90 text-foreground hover:bg-card'
-              }`}
-              aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          {/* Favorite Indicator (read-only) */}
+          {isFavorite && (
+            <div
+              className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-destructive text-destructive-foreground backdrop-blur-md flex items-center justify-center z-10 shadow-md"
+              aria-label="Favorited"
             >
-              <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
-            </button>
-
-            <button
-              onClick={handleShare}
-              className="w-9 h-9 rounded-full bg-card/90 text-foreground backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:bg-card"
-              aria-label="Share build"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-          </div>
+              <Heart className="w-4 h-4 fill-current" />
+            </div>
+          )}
         </div>
 
         {/* Content Section */}
@@ -163,23 +137,9 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
 
           {/* Description */}
           {build.description && (
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-1">
               {build.description}
             </p>
-          )}
-
-          {/* Tags */}
-          {build.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {build.tags.slice(0, 3).map((tag) => (
-                <span 
-                  key={tag}
-                  className="px-2 py-0.5 text-[11px] font-medium rounded-md bg-muted text-muted-foreground"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
           )}
 
           {/* Action Buttons */}
@@ -204,16 +164,6 @@ const BuildCard = ({ build, onOpenComments }: BuildCardProps) => {
               <ExternalLink className="w-4 h-4" />
               View Details
             </button>
-
-            {onOpenComments && (
-              <button
-                onClick={() => onOpenComments(build.id)}
-                className="w-full h-9 rounded-full bg-muted text-muted-foreground font-medium text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:bg-muted/80 hover:text-foreground active:scale-[0.98]"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Comments
-              </button>
-            )}
           </div>
         </div>
       </article>
