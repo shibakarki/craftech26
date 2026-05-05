@@ -51,6 +51,41 @@ export function resolveFaces(blockId: string): FaceTextures {
   if (id === "mycelium") return all("mycelium_top", "dirt", "mycelium_side");
   if (id === "podzol") return all("podzol_top", "dirt", "podzol_side");
 
+  // Animated/special textures whose base name has a "_still" suffix.
+  if (id === "water") {
+    const f = uniform("water_still");
+    f.tint = "#3f76e4";
+    f.transparent = true;
+    return f;
+  }
+  if (id === "lava") return uniform("lava_still");
+
+  // Hopper: top/bottom uses hopper_top, sides use hopper_outside.
+  if (id === "hopper") return all("hopper_top", "hopper_top", "hopper_outside");
+
+  // Carpets re-use the matching wool texture.
+  const carpetMatch = id.match(/^(\w+)_carpet$/);
+  if (carpetMatch) return uniform(`${carpetMatch[1]}_wool`);
+
+  // Chests are normally entity-rendered; approximate with planks.
+  if (id === "chest" || id === "trapped_chest") {
+    return all("oak_planks", "oak_planks", "oak_planks");
+  }
+  if (id === "ender_chest") return uniform("obsidian");
+
+  // Wall torch reuses the torch texture.
+  if (id === "wall_torch") return uniform("torch");
+  if (id === "soul_wall_torch") return uniform("soul_torch");
+  if (id === "redstone_wall_torch") return uniform("redstone_torch");
+
+  // Smooth stone slab uses smooth_stone for top/bottom and a dedicated side.
+  if (id === "smooth_stone_slab") {
+    return all("smooth_stone", "smooth_stone", "smooth_stone_slab_side");
+  }
+
+  // Magma block lives under a different name in the asset set.
+  if (id === "magma_block" || id === "magma") return uniform("magma");
+
   if (id.endsWith("_leaves")) {
     const f = uniform(id);
     f.tint = LEAVES_TINT;
