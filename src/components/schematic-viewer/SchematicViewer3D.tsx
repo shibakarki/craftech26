@@ -124,9 +124,8 @@ function InstancedBlockParts({
     return () => { if (materials) materials.forEach((m) => m.dispose()); };
   }, [materials]);
 
-  if (!materials) return null;
-
   const effective = useMaterialOverrides(materials, blockId, wireframe, textures);
+  if (!materials || !effective) return null;
 
   return (
     <group>
@@ -149,12 +148,13 @@ function hashHsl(s: string) {
 }
 
 function useMaterialOverrides(
-  base: THREE.Material[],
+  base: THREE.Material[] | null,
   blockId: string,
   wireframe: boolean,
   textures: boolean,
-): THREE.Material[] {
+): THREE.Material[] | null {
   return useMemo(() => {
+    if (!base) return null;
     if (!wireframe && textures) return base;
     return base.map((m) => {
       const lm = m as THREE.MeshLambertMaterial;
