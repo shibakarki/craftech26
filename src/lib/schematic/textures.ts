@@ -1,6 +1,8 @@
 import * as THREE from "three";
 
-const ASSET_BASE =
+const PRIMARY_BASE =
+  "https://raw.githubusercontent.com/shibakarki/mc-assets/index/blocks";
+const FALLBACK_BASE =
   "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/block";
 
 export interface FaceTextures {
@@ -144,12 +146,8 @@ function getPlaceholder(): THREE.Texture {
   return tex;
 }
 
-export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
-  const url = `${ASSET_BASE}/${name}.png`;
-  let p = cache.get(url);
-  if (p) return p;
-
-  p = new Promise<THREE.Texture | null>((resolve) => {
+function loadFromUrl(url: string): Promise<THREE.Texture | null> {
+  return new Promise((resolve) => {
     const loader = new THREE.TextureLoader();
     loader.crossOrigin = "anonymous";
     loader.load(
@@ -159,13 +157,24 @@ export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
         resolve(tex);
       },
       undefined,
-      () => {
-        console.warn(`[textures] missing block texture: ${name}`);
-        resolve(null);
-      }
+      () => resolve(null)
     );
   });
-  cache.set(url, p);
+}
+
+export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
+  const key = `block:${name}`;
+  let p = cache.get(key);
+  if (p) return p;
+
+  p = (async () => {
+    const primary = await loadFromUrl(`${PRIMARY_BASE}/${name}.png`);
+    if (primary) return primary;
+    const fallback = await loadFromUrl(`${FALLBACK_BASE}/${name}.png`);
+    if (!fallback) console.warn(`[textures] missing block texture: ${name}`);
+    return fallback;
+  })();
+  cache.set(key, p);
   return p;
 }
 
