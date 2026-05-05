@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Grid } from "@react-three/drei";
 import * as THREE from "three";
@@ -6,9 +6,32 @@ import type { VoxelGrid } from "@/lib/schematic/parser";
 import { buildBlockMaterials, isTransparentBlock, loadBlockTexture } from "@/lib/schematic/textures";
 import { resolveBlockShape, isFullCubeBlock, type BlockPart } from "@/lib/schematic/blockShapes";
 
+export interface RenderSettings {
+  ambient: number;
+  sun: number;
+  wireframe: boolean;
+  shadows: boolean;
+  grid: boolean;
+  textures: boolean;
+}
+
+export interface SchematicViewer3DHandle {
+  exportPNG: (filename?: string) => void;
+}
+
 interface Props {
   grid: VoxelGrid;
+  settings?: RenderSettings;
 }
+
+const DEFAULT_SETTINGS: RenderSettings = {
+  ambient: 0.7,
+  sun: 0.9,
+  wireframe: false,
+  shadows: false,
+  grid: true,
+  textures: true,
+};
 
 interface InstanceGroup {
   paletteIndex: number;
@@ -78,9 +101,13 @@ function buildExposedInstances(grid: VoxelGrid): InstanceGroup[] {
 function InstancedBlockParts({
   positions,
   blockId,
+  wireframe,
+  textures,
 }: {
   positions: Float32Array;
   blockId: string;
+  wireframe: boolean;
+  textures: boolean;
 }) {
   const parts = useMemo<BlockPart[]>(() => resolveBlockShape(blockId), [blockId]);
   const [materials, setMaterials] = useState<THREE.Material[] | null>(null);
@@ -97,7 +124,8 @@ function InstancedBlockParts({
     return () => { if (materials) materials.forEach((m) => m.dispose()); };
   }, [materials]);
 
-  if (!materials) return null;
+  const effective = useMaterialOverrides(materials, blockId, wireframe, textures);
+  if (!materials || !effective) return null;
 
   return (
     <group>
@@ -106,11 +134,41 @@ function InstancedBlockParts({
           key={i}
           part={part}
           positions={positions}
-          materials={materials}
+          materials={effective}
         />
       ))}
     </group>
   );
+}
+
+function hashHsl(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return `hsl(${Math.abs(h) % 360}, 55%, 55%)`;
+}
+
+function useMaterialOverrides(
+  base: THREE.Material[] | null,
+  blockId: string,
+  wireframe: boolean,
+  textures: boolean,
+): THREE.Material[] | null {
+  return useMemo(() => {
+    if (!base) return null;
+    if (!wireframe && textures) return base;
+    return base.map((m) => {
+      const lm = m as THREE.MeshLambertMaterial;
+      const clone = lm.clone();
+      clone.wireframe = wireframe;
+      if (!textures) {
+        clone.map = null;
+        clone.color = new THREE.Color(hashHsl(blockId));
+        clone.needsUpdate = true;
+      }
+      return clone;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base, blockId, wireframe, textures]);
 }
 
 function PartInstancedMesh({
@@ -231,7 +289,7 @@ function CrossInstancedMesh({
   );
 }
 
-function VoxelMeshes({ grid }: Props) {
+function VoxelMeshes({ grid, wireframe, textures }: { grid: VoxelGrid; wireframe: boolean; textures: boolean }) {
   const groups = useMemo(() => buildExposedInstances(grid), [grid]);
   return (
     <group>
@@ -240,13 +298,15 @@ function VoxelMeshes({ grid }: Props) {
           key={g.paletteIndex}
           positions={g.positions}
           blockId={g.blockId}
+          wireframe={wireframe}
+          textures={textures}
         />
       ))}
     </group>
   );
 }
 
-function CenterCamera({ grid }: Props) {
+function CenterCamera({ grid }: { grid: VoxelGrid }) {
   const { camera } = useThree();
   useEffect(() => {
     const cx = grid.sizeX / 2;
@@ -263,37 +323,61 @@ function CenterCamera({ grid }: Props) {
   return null;
 }
 
-export default function SchematicViewer3D({ grid }: Props) {
+function SceneCapture({ onReady }: { onReady: (gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => { onReady(gl, scene, camera); }, [gl, scene, camera, onReady]);
+  return null;
+}
+
+const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings }, ref) {
+  const s = settings ?? DEFAULT_SETTINGS;
   const totalExposed = useMemo(() => {
     const groups = buildExposedInstances(grid);
     return groups.reduce((s, g) => s + g.positions.length / 3, 0);
   }, [grid]);
+  const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    exportPNG: (filename = "schematic.png") => {
+      const c = captureRef.current;
+      if (!c) return;
+      c.gl.render(c.scene, c.camera);
+      const url = c.gl.domElement.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+    },
+  }), []);
 
   return (
     <div className="relative w-full h-full">
       <Canvas
-        shadows={false}
+        shadows={s.shadows}
         dpr={[1, 1.5]}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
         camera={{ position: [30, 30, 30], fov: 50 }}
       >
         <color attach="background" args={["#0f1115"]} />
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[40, 80, 30]} intensity={0.9} />
-        <directionalLight position={[-30, 30, -40]} intensity={0.35} />
+        <ambientLight intensity={s.ambient} />
+        <directionalLight castShadow={s.shadows} position={[40, 80, 30]} intensity={s.sun} />
+        <directionalLight position={[-30, 30, -40]} intensity={s.sun * 0.4} />
         <Suspense fallback={null}>
-          <VoxelMeshes grid={grid} />
+          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} />
         </Suspense>
-        <Grid
-          args={[Math.max(grid.sizeX, grid.sizeZ) * 2, Math.max(grid.sizeX, grid.sizeZ) * 2]}
-          position={[grid.sizeX / 2, 0, grid.sizeZ / 2]}
-          cellColor="#3b3f4a"
-          sectionColor="#5a6070"
-          fadeDistance={Math.max(grid.sizeX, grid.sizeZ) * 6}
-          fadeStrength={1.5}
-          infiniteGrid
-        />
+        {s.grid && (
+          <Grid
+            args={[Math.max(grid.sizeX, grid.sizeZ) * 2, Math.max(grid.sizeX, grid.sizeZ) * 2]}
+            position={[grid.sizeX / 2, 0, grid.sizeZ / 2]}
+            cellColor="#3b3f4a"
+            sectionColor="#5a6070"
+            fadeDistance={Math.max(grid.sizeX, grid.sizeZ) * 6}
+            fadeStrength={1.5}
+            infiniteGrid
+          />
+        )}
         <CenterCamera grid={grid} />
+        <SceneCapture onReady={(gl, scene, camera) => { captureRef.current = { gl, scene, camera }; }} />
         <OrbitControls makeDefault enableDamping dampingFactor={0.08} />
       </Canvas>
       <div className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-1 text-[10px] text-white/80">
@@ -301,4 +385,6 @@ export default function SchematicViewer3D({ grid }: Props) {
       </div>
     </div>
   );
-}
+});
+
+export default SchematicViewer3D;
