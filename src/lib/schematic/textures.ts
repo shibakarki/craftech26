@@ -146,6 +146,19 @@ export function resolveFaces(blockId: string): FaceTextures {
 const cache = new Map<string, Promise<THREE.Texture | null>>();
 let placeholderTex: THREE.Texture | null = null;
 
+// ── Texture-load event subscription ───────────────────────────────────
+type LoadListener = (info: { name: string; ok: boolean }) => void;
+const listeners = new Set<LoadListener>();
+export function onTextureLoad(fn: LoadListener) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+function emit(name: string, ok: boolean) {
+  listeners.forEach((l) => {
+    try { l({ name, ok }); } catch { /* ignore */ }
+  });
+}
+
 function configurePixelTexture(tex: THREE.Texture) {
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestMipmapNearestFilter;
@@ -204,9 +217,10 @@ export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
 
   p = (async () => {
     const primary = await loadFromUrl(`${PRIMARY_BASE}/${name}.png`);
-    if (primary) return primary;
+    if (primary) { emit(name, true); return primary; }
     const fallback = await loadFromUrl(`${FALLBACK_BASE}/${name}.png`);
     if (!fallback) console.warn(`[textures] missing block texture: ${name}`);
+    emit(name, !!fallback);
     return fallback;
   })();
   cache.set(key, p);
