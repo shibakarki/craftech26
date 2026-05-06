@@ -40,14 +40,14 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
   // REDSTONE WIRE — flat dust on the floor.
   if (id === "redstone_wire") {
     return [{
-      size: [1, 0.0625, 1], offset: [0, 0, 0],
+      size: [1, 0.03125, 1], offset: [0, 0, 0],
       faces: { ...faces, top: "redstone_dust_dot", bottom: "redstone_dust_dot",
         north: "redstone_dust_dot", south: "redstone_dust_dot", east: "redstone_dust_dot", west: "redstone_dust_dot",
         tint: "#cc0000", transparent: true, cutout: true },
     }];
   }
 
-  // REPEATER / COMPARATOR — flat slab.
+  // REPEATER / COMPARATOR — flat 2px-tall plate.
   if (id === "repeater" || id === "comparator") {
     return [{ size: [1, 0.125, 1], offset: [0, 0, 0], faces }];
   }
@@ -103,9 +103,9 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     if (f === "east") return [{ size: [0.125, 0.25, 0.375], offset: [0.875, 0.375, 0.3125], faces }];
   }
 
-  // TORCHES — thin column. Wall-mounted variants are also rendered as floor torches without state info.
+  // TORCHES — slim lightweight stick.
   if (id === "torch" || id === "soul_torch" || id === "redstone_torch" || id === "wall_torch") {
-    return [{ size: [0.125, 0.625, 0.125], offset: [0.4375, 0, 0.4375], faces }];
+    return [{ size: [0.0625, 0.625, 0.0625], offset: [0.46875, 0, 0.46875], faces }];
   }
 
   // FENCES, WALLS, IRON_BARS — thin central post.
