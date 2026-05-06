@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { setupAnimatedTexture } from "./animatedTextures";
 
 const PRIMARY_BASE =
   "https://raw.githubusercontent.com/shibakarki/mc-assets/index/blocks";
@@ -298,9 +299,10 @@ export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
 
   p = (async () => {
     const primary = await loadFromUrl(`${PRIMARY_BASE}/${name}.png`);
-    if (primary) { emit(name, true); return primary; }
+    if (primary) { emit(name, true); void setupAnimatedTexture(name, primary); return primary; }
     const fallback = await loadFromUrl(`${FALLBACK_BASE}/${name}.png`);
     if (!fallback) console.warn(`[textures] missing block texture: ${name}`);
+    if (fallback) void setupAnimatedTexture(name, fallback);
     emit(name, !!fallback);
     return fallback;
   })();
