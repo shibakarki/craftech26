@@ -21,6 +21,7 @@ import {
   detectFormat, parseSchematic, type BlockFormat, type VoxelGrid,
 } from "@/lib/schematic/parser";
 import { onTextureLoad } from "@/lib/schematic/textures";
+import { onModelLoad } from "@/lib/schematic/mcModel";
 import type { RenderSettings, SchematicViewer3DHandle } from "@/components/schematic-viewer/SchematicViewer3D";
 
 const SchematicViewer3D = lazy(() => import("@/components/schematic-viewer/SchematicViewer3D"));
@@ -50,6 +51,7 @@ const SchematicViewerPage = () => {
   const [dragOver, setDragOver] = useState(false);
   const [settings, setSettings] = useState<RenderSettings>(DEFAULT_SETTINGS);
   const [texStats, setTexStats] = useState({ loaded: 0, failed: 0 });
+  const [modelStats, setModelStats] = useState({ loaded: 0, failed: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<SchematicViewer3DHandle>(null);
 
@@ -61,6 +63,18 @@ const SchematicViewerPage = () => {
     setTexStats({ loaded: 0, failed: 0 });
     const off = onTextureLoad(({ ok }) => {
       setTexStats((s) => ({
+        loaded: s.loaded + (ok ? 1 : 0),
+        failed: s.failed + (ok ? 0 : 1),
+      }));
+    });
+    return () => { off(); };
+  }, [state.kind, state.kind === "ready" ? state.fileName : ""]);
+
+  useEffect(() => {
+    if (state.kind !== "ready") return;
+    setModelStats({ loaded: 0, failed: 0 });
+    const off = onModelLoad(({ ok }) => {
+      setModelStats((s) => ({
         loaded: s.loaded + (ok ? 1 : 0),
         failed: s.failed + (ok ? 0 : 1),
       }));
@@ -281,7 +295,7 @@ const SchematicViewerPage = () => {
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     {state.kind === "ready"
-                      ? `${texStats.loaded} textures loaded${texStats.failed ? ` · ${texStats.failed} missing` : ""}`
+                      ? `Models: ${modelStats.loaded}/${state.grid.palette.length} · Textures: ${texStats.loaded}${texStats.failed ? ` (${texStats.failed} missing)` : ""}`
                       : "Drop a schematic to begin"}
                   </p>
                 </div>
