@@ -32,6 +32,14 @@ function stripProperties(blockId: string): string {
   return blockId.replace(/[\[{].*/g, "");
 }
 
+/** Preserve a normalized "name[k=v,...]" form when properties exist. */
+function withProperties(name: string, props?: Record<string, unknown> | null): string {
+  if (!props || typeof props !== "object") return name;
+  const keys = Object.keys(props).sort();
+  if (keys.length === 0) return name;
+  return `${name}[${keys.map((k) => `${k}=${String(props[k as keyof typeof props])}`).join(",")}]`;
+}
+
 // ── Minimal NBT reader (big-endian) ───────────────────────────────────
 
 class NBTReader {
@@ -145,10 +153,10 @@ function parseSpongeSchem(root: Record<string, any>): VoxelGrid {
     throw new Error("Invalid .schem file (missing dimensions or block data)");
   }
 
-  // Build palette: index -> blockId
+  // Build palette: index -> blockId (keep state props, e.g. "minecraft:observer[facing=up]")
   const indexToBlock: string[] = [];
   for (const [blockId, idx] of Object.entries(palette)) {
-    indexToBlock[idx as number] = stripProperties(blockId);
+    indexToBlock[idx as number] = blockId;
   }
 
   // Map indexToBlock -> packed palette index (de-duplicated by stripped id)
@@ -188,7 +196,8 @@ function parseSpongeSchem(root: Record<string, any>): VoxelGrid {
     const blockId = packedPalette[pi];
     if (blockId && !AIR_BLOCKS.has(blockId)) {
       cells[cellIdx] = pi;
-      counts.set(blockId, (counts.get(blockId) || 0) + 1);
+      const k = stripProperties(blockId);
+      counts.set(k, (counts.get(k) || 0) + 1);
       totalBlocks++;
     }
     cellIdx++;
@@ -305,7 +314,9 @@ function parseLitematic(root: Record<string, any>): VoxelGrid {
     const oz = pos.z || pos.Z || 0;
 
     if (!localPalette || !blockStates) continue;
-    const palette = localPalette.map((p) => stripProperties(p?.Name || "minecraft:air"));
+    const palette = localPalette.map((p) =>
+      withProperties(p?.Name || "minecraft:air", (p as { Properties?: Record<string, unknown> })?.Properties),
+    );
     const bitsPerEntry = Math.max(2, Math.ceil(Math.log2(palette.length || 1)));
     const mask = BigInt((1 << bitsPerEntry) - 1);
     const volume = rsx * rsy * rsz;
@@ -388,7 +399,7 @@ function parseLitematic(root: Record<string, any>): VoxelGrid {
           if (gx < 0 || gy < 0 || gz < 0 || gx >= sizeX || gy >= sizeY || gz >= sizeZ) continue;
           const ci = gy * sizeX * sizeZ + gz * sizeX + gx;
           cells[ci] = gi;
-          counts.set(blockId, (counts.get(blockId) || 0) + 1);
+          counts.set(stripProperties(blockId), (counts.get(stripProperties(blockId)) || 0) + 1);
           totalBlocks++;
         }
       }
