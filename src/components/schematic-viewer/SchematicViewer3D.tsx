@@ -3,8 +3,9 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Grid } from "@react-three/drei";
 import * as THREE from "three";
 import type { VoxelGrid } from "@/lib/schematic/parser";
-import { buildBlockMaterials, isTransparentBlock, loadBlockTexture } from "@/lib/schematic/textures";
-import { resolveBlockShape, isFullCubeBlock, type BlockPart } from "@/lib/schematic/blockShapes";
+import { isTransparentBlock } from "@/lib/schematic/textures";
+import { resolveBlockModel } from "@/lib/schematic/mcModel";
+import { bakeModel, buildElementGeometry, buildElementMaterials, type BakedElement } from "@/lib/schematic/modelMesh";
 
 export interface RenderSettings {
   ambient: number;
@@ -25,253 +26,150 @@ interface Props {
 }
 
 const DEFAULT_SETTINGS: RenderSettings = {
-  ambient: 0.7,
-  sun: 0.9,
-  wireframe: false,
-  shadows: false,
-  grid: true,
-  textures: true,
+  ambient: 0.7, sun: 0.9, wireframe: false, shadows: false, grid: true, textures: true,
 };
 
-interface InstanceGroup {
+interface BlockGroup {
   paletteIndex: number;
   blockId: string;
-  positions: Float32Array; // cell origin (x,y,z) per instance
-  transparent: boolean;
-  fullCube: boolean;
-  cross: boolean;
+  positions: Float32Array;
+  fullCubeFallback: boolean;
 }
 
-function buildExposedInstances(grid: VoxelGrid): InstanceGroup[] {
+function bareId(id: string): string {
+  return id.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
+}
+
+function colorForBlock(blockId: string): THREE.Color {
+  const id = bareId(blockId);
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  const c = new THREE.Color();
+  c.setHSL(((h >>> 0) % 360) / 360, 0.45, 0.55);
+  return c;
+}
+
+/**
+ * Build per-block instance positions. We do not fully cull (since we don't
+ * know if a neighbour is a full cube without async resolve), but we do cull
+ * shared faces between identical full-cube blocks (which is the common big
+ * win for mass-volume builds).
+ */
+function buildInstanceGroups(grid: VoxelGrid, fullCubeMap: Map<number, boolean>): BlockGroup[] {
   const { sizeX, sizeY, sizeZ, cells, palette } = grid;
-
-  const transparentMask = palette.map((b) => isTransparentBlock(b));
-  const fullCubeMask = palette.map((b) => isFullCubeBlock(b));
-  const crossMask = palette.map((b) => !!resolveBlockShape(b)[0]?.cross);
-
+  const transparent = palette.map((b) => isTransparentBlock(b));
   const at = (x: number, y: number, z: number) => {
     if (x < 0 || y < 0 || z < 0 || x >= sizeX || y >= sizeY || z >= sizeZ) return -1;
     return cells[y * sizeX * sizeZ + z * sizeX + x];
   };
-  /** A neighbour is "occluding" only if it is a full opaque cube. */
-  const occludes = (idx: number) => idx >= 0 && fullCubeMask[idx] && !transparentMask[idx];
+  const isFullSolid = (idx: number) =>
+    idx >= 0 && (fullCubeMap.get(idx) ?? false) && !transparent[idx];
 
-  const buckets: Map<number, number[]> = new Map();
+  const buckets = new Map<number, number[]>();
   for (let y = 0; y < sizeY; y++) {
     for (let z = 0; z < sizeZ; z++) {
       for (let x = 0; x < sizeX; x++) {
         const pi = cells[y * sizeX * sizeZ + z * sizeX + x];
         if (pi < 0) continue;
-
-        // Only cull full opaque cubes that are completely surrounded by other full opaque cubes.
-        if (fullCubeMask[pi]) {
-          const surrounded =
-            occludes(at(x + 1, y, z)) &&
-            occludes(at(x - 1, y, z)) &&
-            occludes(at(x, y + 1, z)) &&
-            occludes(at(x, y - 1, z)) &&
-            occludes(at(x, y, z + 1)) &&
-            occludes(at(x, y, z - 1));
-          if (surrounded) continue;
+        if (fullCubeMap.get(pi) && !transparent[pi]) {
+          if (
+            isFullSolid(at(x + 1, y, z)) && isFullSolid(at(x - 1, y, z)) &&
+            isFullSolid(at(x, y + 1, z)) && isFullSolid(at(x, y - 1, z)) &&
+            isFullSolid(at(x, y, z + 1)) && isFullSolid(at(x, y, z - 1))
+          ) continue;
         }
-
         let arr = buckets.get(pi);
         if (!arr) { arr = []; buckets.set(pi, arr); }
         arr.push(x, y, z);
       }
     }
   }
-
-  const result: InstanceGroup[] = [];
+  const groups: BlockGroup[] = [];
   for (const [pi, arr] of buckets) {
-    result.push({
+    groups.push({
       paletteIndex: pi,
       blockId: palette[pi] || "minecraft:stone",
       positions: new Float32Array(arr),
-      transparent: transparentMask[pi],
-      fullCube: fullCubeMask[pi],
-      cross: crossMask[pi],
+      fullCubeFallback: !!fullCubeMap.get(pi),
     });
   }
-  result.sort((a, b) => Number(a.transparent) - Number(b.transparent));
-  return result;
+  return groups;
 }
 
-/** Renders instanced box parts for a block id at given cell-origin positions. */
-function InstancedBlockParts({
-  positions,
-  blockId,
-  wireframe,
-  textures,
-}: {
-  positions: Float32Array;
-  blockId: string;
-  wireframe: boolean;
-  textures: boolean;
-}) {
-  const parts = useMemo<BlockPart[]>(() => resolveBlockShape(blockId), [blockId]);
-  const [materials, setMaterials] = useState<THREE.Material[] | null>(null);
+/** Renders one InstancedMesh per (blockId, element). Awaits model resolution. */
+function ModelInstancedBlocks({
+  blockId, positions, wireframe, textures,
+}: { blockId: string; positions: Float32Array; wireframe: boolean; textures: boolean }) {
+  const [baked, setBaked] = useState<BakedElement[] | null>(null);
+  const [materialsList, setMaterialsList] = useState<THREE.Material[][] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    buildBlockMaterials(blockId).then((mats) => {
-      if (!cancelled) setMaterials(mats);
-    });
-    return () => { cancelled = true; };
+    let cancel = false;
+    (async () => {
+      const model = await resolveBlockModel(blockId);
+      if (cancel) return;
+      if (model.fallback || !model.elements.length) { setFailed(true); return; }
+      const baked = bakeModel(model);
+      const matsByElement = await Promise.all(baked.map((b) => buildElementMaterials(blockId, b)));
+      if (cancel) return;
+      setBaked(baked);
+      setMaterialsList(matsByElement);
+    })();
+    return () => { cancel = true; };
   }, [blockId]);
 
-  useEffect(() => {
-    return () => { if (materials) materials.forEach((m) => m.dispose()); };
-  }, [materials]);
+  // Effective materials respecting wireframe / textures-off toggles.
+  const effective = useMemo(() => {
+    if (!materialsList) return null;
+    if (!wireframe && textures) return materialsList;
+    const fallbackColor = colorForBlock(blockId);
+    return materialsList.map((mats) => mats.map((m) => {
+      const lm = m as THREE.MeshLambertMaterial;
+      const c = lm.clone();
+      c.wireframe = wireframe;
+      if (!textures) {
+        c.map = null;
+        c.color = fallbackColor;
+        c.needsUpdate = true;
+      }
+      return c;
+    }));
+  }, [materialsList, wireframe, textures, blockId]);
 
-  const effective = useMaterialOverrides(materials, blockId, wireframe, textures);
-  if (!materials || !effective) return null;
+  useEffect(() => () => {
+    if (effective) effective.forEach((set) => set.forEach((m) => m.dispose()));
+  }, [effective]);
+
+  if (failed || !baked || !effective) {
+    return <FallbackInstancedCube blockId={blockId} positions={positions} wireframe={wireframe} />;
+  }
 
   return (
     <group>
-      {parts.map((part, i) => (
-        <PartInstancedMesh
-          key={i}
-          part={part}
-          positions={positions}
-          materials={effective}
-        />
+      {baked.map((b, i) => (
+        <BakedElementMesh key={i} baked={b} materials={effective[i]} positions={positions} />
       ))}
     </group>
   );
 }
 
-function hashHsl(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return `hsl(${Math.abs(h) % 360}, 55%, 55%)`;
-}
-
-function useMaterialOverrides(
-  base: THREE.Material[] | null,
-  blockId: string,
-  wireframe: boolean,
-  textures: boolean,
-): THREE.Material[] | null {
-  return useMemo(() => {
-    if (!base) return null;
-    if (!wireframe && textures) return base;
-    return base.map((m) => {
-      const lm = m as THREE.MeshLambertMaterial;
-      const clone = lm.clone();
-      clone.wireframe = wireframe;
-      if (!textures) {
-        clone.map = null;
-        clone.color = new THREE.Color(hashHsl(blockId));
-        clone.needsUpdate = true;
-      }
-      return clone;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base, blockId, wireframe, textures]);
-}
-
-function PartInstancedMesh({
-  part, positions, materials,
-}: { part: BlockPart; positions: Float32Array; materials: THREE.Material[] }) {
+function BakedElementMesh({
+  baked, materials, positions,
+}: { baked: BakedElement; materials: THREE.Material[]; positions: Float32Array }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const geometry = useMemo(() => buildElementGeometry(baked), [baked]);
   const count = positions.length / 3;
 
   useEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
     const dummy = new THREE.Object3D();
-    const ox = part.offset[0] + part.size[0] / 2;
-    const oy = part.offset[1] + part.size[1] / 2;
-    const oz = part.offset[2] + part.size[2] / 2;
+    const cx = baked.offset[0] + baked.size[0] / 2;
+    const cy = baked.offset[1] + baked.size[1] / 2;
+    const cz = baked.offset[2] + baked.size[2] / 2;
     for (let i = 0; i < count; i++) {
-      dummy.position.set(
-        positions[i * 3] + ox,
-        positions[i * 3 + 1] + oy,
-        positions[i * 3 + 2] + oz,
-      );
-      dummy.rotation.set(0, part.rotY ?? 0, 0);
-      dummy.scale.set(part.size[0], part.size[1], part.size[2]);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [part, positions, count]);
-
-  if (part.cross) {
-    return (
-      <CrossInstancedMesh part={part} positions={positions} material={materials[0]} />
-    );
-  }
-
-  return (
-    <instancedMesh
-      ref={meshRef}
-      args={[undefined as unknown as THREE.BufferGeometry, materials as unknown as THREE.Material, count]}
-      castShadow
-      receiveShadow
-    >
-      <boxGeometry args={[1, 1, 1]} />
-    </instancedMesh>
-  );
-}
-
-/** Renders a billboard "cross" (two intersecting quads) used for flowers/grass. */
-function CrossInstancedMesh({
-  part, positions, material,
-}: { part: BlockPart; positions: Float32Array; material: THREE.Material }) {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const count = positions.length / 3;
-  const [crossTex, setCrossTex] = useState<THREE.Texture | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadBlockTexture(part.faces.top).then((t) => { if (!cancelled) setCrossTex(t); });
-    return () => { cancelled = true; };
-  }, [part.faces.top]);
-
-  const geometry = useMemo(() => {
-    // Two perpendicular quads forming an X
-    const g = new THREE.BufferGeometry();
-    const s = 0.5; // half size of a 1x1 plane
-    const verts = new Float32Array([
-      // plane 1 (x-axis aligned), 2 tris
-      -s, -s, 0,  s, -s, 0,  s,  s, 0,
-      -s, -s, 0,  s,  s, 0, -s,  s, 0,
-      // plane 2 (z-axis aligned)
-       0, -s, -s,  0, -s,  s,  0,  s,  s,
-       0, -s, -s,  0,  s,  s,  0,  s, -s,
-    ]);
-    const uvs = new Float32Array([
-      0,0, 1,0, 1,1,
-      0,0, 1,1, 0,1,
-      0,0, 1,0, 1,1,
-      0,0, 1,1, 0,1,
-    ]);
-    g.setAttribute("position", new THREE.BufferAttribute(verts, 3));
-    g.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-    g.computeVertexNormals();
-    return g;
-  }, []);
-
-  const mat = useMemo(() => {
-    if (!crossTex) return null;
-    return new THREE.MeshLambertMaterial({
-      map: crossTex,
-      transparent: true,
-      alphaTest: 0.4,
-      side: THREE.DoubleSide,
-      color: part.faces.tint ? new THREE.Color(part.faces.tint) : 0xffffff,
-    });
-  }, [crossTex, part.faces.tint]);
-
-  useEffect(() => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      dummy.position.set(positions[i * 3] + 0.5, positions[i * 3 + 1] + 0.5, positions[i * 3 + 2] + 0.5);
+      dummy.position.set(positions[i * 3] + cx, positions[i * 3 + 1] + cy, positions[i * 3 + 2] + cz);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
@@ -279,25 +177,82 @@ function CrossInstancedMesh({
     }
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
+  }, [baked, positions, count]);
+
+  useEffect(() => () => { geometry.dispose(); }, [geometry]);
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[geometry, materials as unknown as THREE.Material, count]}
+      castShadow
+      receiveShadow
+    />
+  );
+}
+
+function FallbackInstancedCube({
+  blockId, positions, wireframe,
+}: { blockId: string; positions: Float32Array; wireframe: boolean }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const count = positions.length / 3;
+  const material = useMemo(() => new THREE.MeshLambertMaterial({
+    color: colorForBlock(blockId), wireframe,
+  }), [blockId, wireframe]);
+  useEffect(() => () => { material.dispose(); }, [material]);
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < count; i++) {
+      dummy.position.set(positions[i * 3] + 0.5, positions[i * 3 + 1] + 0.5, positions[i * 3 + 2] + 0.5);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
   }, [positions, count]);
 
-  useEffect(() => () => { if (mat) mat.dispose(); }, [mat]);
-
-  if (!mat) return null;
   return (
-    <instancedMesh ref={meshRef} args={[geometry, mat, count]} />
+    <instancedMesh ref={meshRef} args={[undefined as unknown as THREE.BufferGeometry, material, count]}>
+      <boxGeometry args={[1, 1, 1]} />
+    </instancedMesh>
   );
 }
 
 function VoxelMeshes({ grid, wireframe, textures }: { grid: VoxelGrid; wireframe: boolean; textures: boolean }) {
-  const groups = useMemo(() => buildExposedInstances(grid), [grid]);
+  // First pass: build groups using a "best guess" full-cube map. We start
+  // empty (no culling) to be safe — culling refines as models resolve.
+  const [fullCubeMap, setFullCubeMap] = useState<Map<number, boolean>>(new Map());
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const m = new Map<number, boolean>();
+      const promises = grid.palette.map(async (id, i) => {
+        const model = await resolveBlockModel(id);
+        if (model.fallback || model.elements.length !== 1) return;
+        const e = model.elements[0];
+        if (e.from[0] === 0 && e.from[1] === 0 && e.from[2] === 0 &&
+            e.to[0] === 16 && e.to[1] === 16 && e.to[2] === 16) {
+          m.set(i, true);
+        }
+      });
+      await Promise.all(promises);
+      if (!cancel) setFullCubeMap(m);
+    })();
+    return () => { cancel = true; };
+  }, [grid]);
+
+  const groups = useMemo(() => buildInstanceGroups(grid, fullCubeMap), [grid, fullCubeMap]);
   return (
     <group>
       {groups.map((g) => (
-        <InstancedBlockParts
+        <ModelInstancedBlocks
           key={g.paletteIndex}
-          positions={g.positions}
           blockId={g.blockId}
+          positions={g.positions}
           wireframe={wireframe}
           textures={textures}
         />
@@ -331,10 +286,6 @@ function SceneCapture({ onReady }: { onReady: (gl: THREE.WebGLRenderer, scene: T
 
 const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings }, ref) {
   const s = settings ?? DEFAULT_SETTINGS;
-  const totalExposed = useMemo(() => {
-    const groups = buildExposedInstances(grid);
-    return groups.reduce((s, g) => s + g.positions.length / 3, 0);
-  }, [grid]);
   const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
 
   useImperativeHandle(ref, () => ({
@@ -381,7 +332,7 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
         <OrbitControls makeDefault enableDamping dampingFactor={0.08} />
       </Canvas>
       <div className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-1 text-[10px] text-white/80">
-        {totalExposed.toLocaleString()} visible blocks
+        {grid.totalBlocks.toLocaleString()} blocks
       </div>
     </div>
   );
