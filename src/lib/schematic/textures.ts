@@ -25,6 +25,18 @@ function clean(id: string): string {
   return id.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
 }
 
+/** Parse "name[k=v,k2=v2]" into a property record. Returns {} if absent. */
+export function parseBlockState(blockId: string): Record<string, string> {
+  const m = blockId.match(/\[([^\]]*)\]/);
+  if (!m) return {};
+  const out: Record<string, string> = {};
+  for (const pair of m[1].split(",")) {
+    const [k, v] = pair.split("=");
+    if (k && v !== undefined) out[k.trim().toLowerCase()] = v.trim().toLowerCase();
+  }
+  return out;
+}
+
 function uniform(name: string): FaceTextures {
   return { top: name, bottom: name, north: name, south: name, east: name, west: name };
 }
@@ -33,8 +45,26 @@ function all(top: string, bottom: string, side: string): FaceTextures {
   return { top, bottom, north: side, south: side, east: side, west: side };
 }
 
+/** Build face map where one horizontal face is "front". `facing` is the side the front faces. */
+function directionalSides(
+  top: string, bottom: string, side: string, front: string,
+  facing: "north" | "south" | "east" | "west",
+): FaceTextures {
+  const f: FaceTextures = { top, bottom, north: side, south: side, east: side, west: side };
+  f[facing] = front;
+  return f;
+}
+
+/** Front faces up or down (observer/piston/dropper pointing vertically). */
+function verticalFront(top: string, bottom: string, side: string, front: string, dir: "up" | "down"): FaceTextures {
+  if (dir === "up") return { top: front, bottom, north: side, south: side, east: side, west: side };
+  return { top, bottom: front, north: side, south: side, east: side, west: side };
+}
+
 export function resolveFaces(blockId: string): FaceTextures {
   const id = clean(blockId);
+  const state = parseBlockState(blockId);
+  const facing = (state.facing || "north") as "north" | "south" | "east" | "west" | "up" | "down";
 
   if (id === "grass_block") {
     return {
@@ -60,8 +90,59 @@ export function resolveFaces(blockId: string): FaceTextures {
   }
   if (id === "lava") return uniform("lava_still");
 
-  // Hopper: top/bottom uses hopper_top, sides use hopper_outside.
-  if (id === "hopper") return all("hopper_top", "hopper_top", "hopper_outside");
+  // Hopper: top uses hopper_top, sides use hopper_outside, bottom = inside.
+  if (id === "hopper") return all("hopper_top", "hopper_inside", "hopper_outside");
+
+  // Observer
+  if (id === "observer") {
+    const top = "observer_top", side = "observer_side", back = "observer_back", front = "observer_front";
+    if (facing === "up") return verticalFront(top, back, side, front, "up");
+    if (facing === "down") return verticalFront(top, back, side, front, "down");
+    const f: FaceTextures = { top: side, bottom: side, north: side, south: side, east: side, west: side };
+    f[facing as "north"|"south"|"east"|"west"] = front;
+    const opp = { north: "south", south: "north", east: "west", west: "east" } as const;
+    f[opp[facing as "north"|"south"|"east"|"west"]] = back;
+    return f;
+  }
+
+  // Pistons
+  if (id === "piston" || id === "sticky_piston") {
+    const top = id === "sticky_piston" ? "piston_top_sticky" : "piston_top";
+    const side = "piston_side", bottom = "piston_bottom";
+    if (facing === "up") return verticalFront(side, bottom, side, top, "up");
+    if (facing === "down") return verticalFront(top, bottom, side, bottom, "down");
+    const f: FaceTextures = { top: side, bottom: side, north: side, south: side, east: side, west: side };
+    f[facing as "north"|"south"|"east"|"west"] = top;
+    return f;
+  }
+
+  // Dispenser / Dropper
+  if (id === "dispenser" || id === "dropper") {
+    const front = id === "dispenser" ? "dispenser_front" : "dropper_front";
+    const top = "furnace_top", side = "furnace_side";
+    if (facing === "up") return verticalFront(front, top, side, front, "up");
+    if (facing === "down") return verticalFront(top, front, side, front, "down");
+    const f: FaceTextures = { top, bottom: top, north: side, south: side, east: side, west: side };
+    f[facing as "north"|"south"|"east"|"west"] = front;
+    return f;
+  }
+
+  // Furnace / Blast Furnace / Smoker (lit state if available)
+  if (id === "furnace" || id === "blast_furnace" || id === "smoker") {
+    const lit = state.lit === "true";
+    const front = `${id}_front${lit ? "_on" : ""}`;
+    const fallbackFront = `${id}_front`;
+    const side = `${id}_side`;
+    const top = `${id}_top`;
+    const useFront = lit ? front : fallbackFront;
+    if (facing === "up" || facing === "down") return all(top, top, side);
+    return directionalSides(top, top, side, useFront, facing as "north"|"south"|"east"|"west");
+  }
+
+  // Barrel
+  if (id === "barrel") {
+    return all("barrel_top", "barrel_bottom", "barrel_side");
+  }
 
   // Carpets re-use the matching wool texture.
   const carpetMatch = id.match(/^(\w+)_carpet$/);
