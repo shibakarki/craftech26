@@ -153,10 +153,10 @@ function parseSpongeSchem(root: Record<string, any>): VoxelGrid {
     throw new Error("Invalid .schem file (missing dimensions or block data)");
   }
 
-  // Build palette: index -> blockId
+  // Build palette: index -> blockId (keep state props, e.g. "minecraft:observer[facing=up]")
   const indexToBlock: string[] = [];
   for (const [blockId, idx] of Object.entries(palette)) {
-    indexToBlock[idx as number] = stripProperties(blockId);
+    indexToBlock[idx as number] = blockId;
   }
 
   // Map indexToBlock -> packed palette index (de-duplicated by stripped id)
@@ -313,7 +313,9 @@ function parseLitematic(root: Record<string, any>): VoxelGrid {
     const oz = pos.z || pos.Z || 0;
 
     if (!localPalette || !blockStates) continue;
-    const palette = localPalette.map((p) => stripProperties(p?.Name || "minecraft:air"));
+    const palette = localPalette.map((p) =>
+      withProperties(p?.Name || "minecraft:air", (p as { Properties?: Record<string, unknown> })?.Properties),
+    );
     const bitsPerEntry = Math.max(2, Math.ceil(Math.log2(palette.length || 1)));
     const mask = BigInt((1 << bitsPerEntry) - 1);
     const volume = rsx * rsy * rsz;
