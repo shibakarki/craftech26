@@ -196,7 +196,8 @@ function parseSpongeSchem(root: Record<string, any>): VoxelGrid {
     const blockId = packedPalette[pi];
     if (blockId && !AIR_BLOCKS.has(blockId)) {
       cells[cellIdx] = pi;
-      counts.set(blockId, (counts.get(blockId) || 0) + 1);
+      const k = stripProperties(blockId);
+      counts.set(k, (counts.get(k) || 0) + 1);
       totalBlocks++;
     }
     cellIdx++;
@@ -398,7 +399,7 @@ function parseLitematic(root: Record<string, any>): VoxelGrid {
           if (gx < 0 || gy < 0 || gz < 0 || gx >= sizeX || gy >= sizeY || gz >= sizeZ) continue;
           const ci = gy * sizeX * sizeZ + gz * sizeX + gx;
           cells[ci] = gi;
-          counts.set(blockId, (counts.get(blockId) || 0) + 1);
+          counts.set(stripProperties(blockId), (counts.get(stripProperties(blockId)) || 0) + 1);
           totalBlocks++;
         }
       }
