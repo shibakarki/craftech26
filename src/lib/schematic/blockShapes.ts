@@ -1,5 +1,5 @@
 import type { FaceTextures } from "./textures";
-import { resolveFaces } from "./textures";
+import { resolveFaces, parseBlockState } from "./textures";
 
 /** A single box part of a block, in unit-cube space [0..1]. */
 export interface BlockPart {
@@ -22,6 +22,48 @@ function clean(id: string): string {
 export function resolveBlockShape(blockId: string): BlockPart[] {
   const id = clean(blockId);
   const faces = resolveFaces(blockId);
+  const state = parseBlockState(blockId);
+  const facing = state.facing as "north" | "south" | "east" | "west" | "up" | "down" | undefined;
+  const face = state.face as "floor" | "wall" | "ceiling" | undefined;
+
+  // HOPPER — wide rim + narrow stem.
+  if (id === "hopper") {
+    const rim: BlockPart = { size: [1, 0.25, 1], offset: [0, 0.625, 0], faces };
+    if (!facing || facing === "down") {
+      return [rim, { size: [0.375, 0.625, 0.375], offset: [0.3125, 0, 0.3125], faces }];
+    }
+    // Sideways stem
+    const stem: BlockPart = { size: [0.25, 0.375, 0.25], offset: [0.375, 0.25, 0.375], faces };
+    return [rim, stem];
+  }
+
+  // REDSTONE WIRE — flat dust on the floor.
+  if (id === "redstone_wire") {
+    return [{
+      size: [1, 0.0625, 1], offset: [0, 0, 0],
+      faces: { ...faces, top: "redstone_dust_dot", bottom: "redstone_dust_dot",
+        north: "redstone_dust_dot", south: "redstone_dust_dot", east: "redstone_dust_dot", west: "redstone_dust_dot",
+        tint: "#cc0000", transparent: true, cutout: true },
+    }];
+  }
+
+  // REPEATER / COMPARATOR — flat slab.
+  if (id === "repeater" || id === "comparator") {
+    return [{ size: [1, 0.125, 1], offset: [0, 0, 0], faces }];
+  }
+
+  // LEVER — small base + stick.
+  if (id === "lever") {
+    const base: BlockPart = { size: [0.375, 0.1875, 0.25], offset: [0.3125, 0, 0.375], faces };
+    const stick: BlockPart = { size: [0.125, 0.375, 0.125], offset: [0.4375, 0.1875, 0.4375], faces };
+    if (face === "ceiling") {
+      return [
+        { size: [0.375, 0.1875, 0.25], offset: [0.3125, 0.8125, 0.375], faces },
+        { size: [0.125, 0.375, 0.125], offset: [0.4375, 0.4375, 0.4375], faces },
+      ];
+    }
+    return [base, stick];
+  }
 
   // SLABS — half-height. We don't have block-state info, so render bottom slab.
   if (id.endsWith("_slab")) {
@@ -46,7 +88,19 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
 
   // BUTTONS — small nub on the floor (no rotation info available).
   if (id.endsWith("_button")) {
-    return [{ size: [0.375, 0.125, 0.25], offset: [0.3125, 0, 0.375], faces }];
+    // Default floor button.
+    if (!face || face === "floor") {
+      return [{ size: [0.375, 0.125, 0.25], offset: [0.3125, 0, 0.375], faces }];
+    }
+    if (face === "ceiling") {
+      return [{ size: [0.375, 0.125, 0.25], offset: [0.3125, 0.875, 0.375], faces }];
+    }
+    // Wall button — attach to the side it faces.
+    const f = facing || "north";
+    if (f === "north") return [{ size: [0.375, 0.25, 0.125], offset: [0.3125, 0.375, 0], faces }];
+    if (f === "south") return [{ size: [0.375, 0.25, 0.125], offset: [0.3125, 0.375, 0.875], faces }];
+    if (f === "west") return [{ size: [0.125, 0.25, 0.375], offset: [0, 0.375, 0.3125], faces }];
+    if (f === "east") return [{ size: [0.125, 0.25, 0.375], offset: [0.875, 0.375, 0.3125], faces }];
   }
 
   // TORCHES — thin column. Wall-mounted variants are also rendered as floor torches without state info.
