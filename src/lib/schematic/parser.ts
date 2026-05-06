@@ -32,6 +32,14 @@ function stripProperties(blockId: string): string {
   return blockId.replace(/[\[{].*/g, "");
 }
 
+/** Preserve a normalized "name[k=v,...]" form when properties exist. */
+function withProperties(name: string, props?: Record<string, unknown> | null): string {
+  if (!props || typeof props !== "object") return name;
+  const keys = Object.keys(props).sort();
+  if (keys.length === 0) return name;
+  return `${name}[${keys.map((k) => `${k}=${String(props[k as keyof typeof props])}`).join(",")}]`;
+}
+
 // ── Minimal NBT reader (big-endian) ───────────────────────────────────
 
 class NBTReader {
