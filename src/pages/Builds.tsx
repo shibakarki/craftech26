@@ -208,6 +208,20 @@ const Builds = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Browse Minecraft Builds — Craft &amp; Build</title>
+        <meta name="description" content="Browse all Minecraft builds. Filter by category and tag, download schematics and world files, and watch tutorials." />
+        <link rel="canonical" href="https://craftech.lovable.app/builds" />
+        <meta property="og:title" content="Browse Minecraft Builds — Craft & Build" />
+        <meta property="og:description" content="All Minecraft builds with filters, schematics, world files, and video tutorials." />
+        <meta property="og:url" content="https://craftech.lovable.app/builds" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": "Minecraft Builds",
+          "url": "https://craftech.lovable.app/builds"
+        })}</script>
+      </Helmet>
       <Navigation />
       <main className="container mx-auto px-4 pt-24 pb-16">
         <div className="text-center mb-12">
