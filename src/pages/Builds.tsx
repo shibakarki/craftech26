@@ -277,7 +277,7 @@ const Builds = () => {
               {selectedCategory !== 'all' && (
                 <Badge variant="secondary" className="gap-1">
                   Category: {selectedCategory}
-                  <button onClick={() => handleCategoryChange('all')} className="ml-1 hover:text-destructive">
+                  <button onClick={() => handleCategoryChange('all')} className="ml-1 hover:text-destructive" aria-label={`Remove category filter ${selectedCategory}`}>
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
@@ -285,7 +285,7 @@ const Builds = () => {
               {selectedTag !== 'all' && (
                 <Badge variant="secondary" className="gap-1">
                   Tag: {selectedTag}
-                  <button onClick={() => handleTagChange('all')} className="ml-1 hover:text-destructive">
+                  <button onClick={() => handleTagChange('all')} className="ml-1 hover:text-destructive" aria-label={`Remove tag filter ${selectedTag}`}>
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
