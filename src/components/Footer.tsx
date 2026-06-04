@@ -75,6 +75,7 @@ const Footer = () => {
                   size="sm"
                   className={`${social.color} text-white border-0 rounded-block p-2`}
                   onClick={() => window.open(social.href, '_blank')}
+                  aria-label={`Open ${social.name}`}
                 >
                   <social.icon className="h-4 w-4" />
                 </Button>

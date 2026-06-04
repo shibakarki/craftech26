@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
@@ -208,6 +209,20 @@ const Builds = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Browse Minecraft Builds — Craft &amp; Build</title>
+        <meta name="description" content="Browse all Minecraft builds. Filter by category and tag, download schematics and world files, and watch tutorials." />
+        <link rel="canonical" href="https://craftech.lovable.app/builds" />
+        <meta property="og:title" content="Browse Minecraft Builds — Craft & Build" />
+        <meta property="og:description" content="All Minecraft builds with filters, schematics, world files, and video tutorials." />
+        <meta property="og:url" content="https://craftech.lovable.app/builds" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": "Minecraft Builds",
+          "url": "https://craftech.lovable.app/builds"
+        })}</script>
+      </Helmet>
       <Navigation />
       <main className="container mx-auto px-4 pt-24 pb-16">
         <div className="text-center mb-12">
@@ -277,7 +292,7 @@ const Builds = () => {
               {selectedCategory !== 'all' && (
                 <Badge variant="secondary" className="gap-1">
                   Category: {selectedCategory}
-                  <button onClick={() => handleCategoryChange('all')} className="ml-1 hover:text-destructive">
+                  <button onClick={() => handleCategoryChange('all')} className="ml-1 hover:text-destructive" aria-label={`Remove category filter ${selectedCategory}`}>
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
@@ -285,7 +300,7 @@ const Builds = () => {
               {selectedTag !== 'all' && (
                 <Badge variant="secondary" className="gap-1">
                   Tag: {selectedTag}
-                  <button onClick={() => handleTagChange('all')} className="ml-1 hover:text-destructive">
+                  <button onClick={() => handleTagChange('all')} className="ml-1 hover:text-destructive" aria-label={`Remove tag filter ${selectedTag}`}>
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>

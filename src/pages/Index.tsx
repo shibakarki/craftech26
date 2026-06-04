@@ -1,4 +1,5 @@
 import Navigation from "@/components/Navigation";
+import { Helmet } from "react-helmet-async";
 import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
 import FeatureHighlights from "@/components/FeatureHighlights";
@@ -12,6 +13,14 @@ import Footer from "@/components/Footer";
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Craft &amp; Build — Minecraft builds, schematics &amp; tutorials</title>
+        <meta name="description" content="Browse Minecraft builds, download schematics and worlds, and follow Litematica tutorials on Craft &amp; Build." />
+        <link rel="canonical" href="https://craftech.lovable.app/" />
+        <meta property="og:title" content="Craft & Build — Minecraft builds, schematics & tutorials" />
+        <meta property="og:description" content="Browse Minecraft builds, download schematics and worlds, and follow Litematica tutorials." />
+        <meta property="og:url" content="https://craftech.lovable.app/" />
+      </Helmet>
       <Navigation />
       <Hero />
       <HowItWorks />

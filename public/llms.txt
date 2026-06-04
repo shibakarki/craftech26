@@ -1,0 +1,18 @@
+# Craft & Build
+
+> Minecraft builds, schematics, world downloads, and Litematica tutorials.
+
+Craft & Build curates Minecraft creations from the CrafTech YouTube channel and the community, with downloadable schematics, world files, and a 3D in-browser schematic viewer.
+
+## Pages
+
+- [Home](/): Featured Minecraft builds, latest videos, and community showcases.
+- [Builds](/builds): Browse all Minecraft builds with filters by category and tag.
+- [Community Builds](/community-builds): Builds submitted and curated from the community.
+- [Litematica Guide](/litematica-guide): How to install Litematica, load schematics, keybinds, FAQ, and resources.
+- [3D Schematic Viewer](/3d-view): Upload .litematic / .schematic files and preview them in 3D in the browser.
+
+## Optional
+
+- [Privacy Policy](/privacy)
+- [Terms of Service](/terms)

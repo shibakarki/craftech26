@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -115,6 +116,20 @@ const CommunityBuilds = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Community Minecraft Builds — Craft &amp; Build</title>
+        <meta name="description" content="Minecraft builds shared by the Craft &amp; Build community. Browse showcase submissions from creators around the world." />
+        <link rel="canonical" href="https://craftech.lovable.app/community-builds" />
+        <meta property="og:title" content="Community Minecraft Builds — Craft & Build" />
+        <meta property="og:description" content="Showcase submissions from Minecraft creators around the world." />
+        <meta property="og:url" content="https://craftech.lovable.app/community-builds" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": "Community Minecraft Builds",
+          "url": "https://craftech.lovable.app/community-builds"
+        })}</script>
+      </Helmet>
       <Navigation />
       
       <main className="container mx-auto px-4 py-20">
