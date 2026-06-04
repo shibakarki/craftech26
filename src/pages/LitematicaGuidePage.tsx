@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -188,6 +189,23 @@ const LitematicaGuidePage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Litematica Guide — Install, Load Schematics &amp; FAQ | Craft &amp; Build</title>
+        <meta name="description" content="Install Litematica, load schematics, learn keybinds, troubleshoot common issues, and explore mods, shaders, and modpacks for Minecraft." />
+        <link rel="canonical" href="https://craftech.lovable.app/litematica-guide" />
+        <meta property="og:title" content="Litematica Guide — Craft & Build" />
+        <meta property="og:description" content="Install Litematica, load schematics, keybinds, troubleshooting, and Minecraft resource hub." />
+        <meta property="og:url" content="https://craftech.lovable.app/litematica-guide" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": faqs.map((f) => ({
+            "@type": "Question",
+            "name": f.question,
+            "acceptedAnswer": { "@type": "Answer", "text": f.answer },
+          })),
+        })}</script>
+      </Helmet>
       <Navigation />
       
       <main className="container mx-auto px-4 pt-24 pb-16 3xl:max-w-[1800px] 4k:max-w-[2400px]">
