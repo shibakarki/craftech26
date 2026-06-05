@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAdminMode } from '@/contexts/AdminModeContext';
+import { loadAdsense } from '@/lib/loadAdsense';
 
 interface AdSidebarProps {
   adSlot: string;
@@ -19,11 +20,16 @@ const AdSidebar = ({ adSlot, className = '' }: AdSidebarProps) => {
 
   useEffect(() => {
     if (isAdmin) return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      console.error('AdSense error:', e);
-    }
+    let cancelled = false;
+    loadAdsense().then((ok) => {
+      if (cancelled || !ok) return;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {
+        /* swallow */
+      }
+    });
+    return () => { cancelled = true; };
   }, [isAdmin]);
 
   useEffect(() => {

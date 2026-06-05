@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,21 +7,23 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AdminModeProvider } from "@/contexts/AdminModeContext";
 import Index from "./pages/Index";
-import Builds from "./pages/Builds";
-import Auth from "./pages/Auth";
-import Profile from "./pages/Profile";
-import Admin from "./pages/Admin";
-import BuildRequests from "./pages/BuildRequests";
-import CommunityBuilds from "./pages/CommunityBuilds";
-import LitematicaGuidePage from "./pages/LitematicaGuidePage";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
-import NotFound from "./pages/NotFound";
 import CustomCursor from "./components/CustomCursor";
-import BuildDetails from "./components/BuildDetails";
-import AdminMaterialListEditor from "./pages/AdminMaterialListEditor";
 import ScrollToTop from "./components/ScrollToTop";
-import SchematicViewer from "./pages/SchematicViewer";
+
+// Route-level code splitting: keep landing page eager, defer the rest.
+const Builds = lazy(() => import("./pages/Builds"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Admin = lazy(() => import("./pages/Admin"));
+const BuildRequests = lazy(() => import("./pages/BuildRequests"));
+const CommunityBuilds = lazy(() => import("./pages/CommunityBuilds"));
+const LitematicaGuidePage = lazy(() => import("./pages/LitematicaGuidePage"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const BuildDetails = lazy(() => import("./components/BuildDetails"));
+const AdminMaterialListEditor = lazy(() => import("./pages/AdminMaterialListEditor"));
+const SchematicViewer = lazy(() => import("./pages/SchematicViewer"));
 
 const queryClient = new QueryClient();
 
@@ -34,6 +37,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />
+            <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
@@ -51,6 +55,7 @@ const App = () => (
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </TooltipProvider>
       </AdminModeProvider>
