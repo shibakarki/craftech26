@@ -2,29 +2,43 @@ import { Button } from "@/components/ui/button";
 import { Box, LayoutGrid, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-castle.webp";
+import { useMemo } from "react";
 
 const Hero = () => {
+  // Precompute particle positions so we don't trigger forced reflows
+  // by generating new randoms on every render.
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 6 }, () => ({
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        delay: `${Math.random() * 3}s`,
+      })),
+    [],
+  );
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-hero-pattern opacity-95" />
-      <div 
-        className="absolute inset-0 bg-cover bg-center opacity-30" 
-        style={{ backgroundImage: `url(${heroImage})` }}
+      {/* LCP image — use <img> with fetchpriority so the browser
+          prioritizes it instead of treating it as a low-priority bg. */}
+      <img
+        src={heroImage}
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/20" />
       
       {/* Floating Particles */}
       <div className="absolute inset-0">
-        {[...Array(6)].map((_, i) => (
+        {particles.map((p, i) => (
           <div
             key={i}
             className="absolute w-2 h-2 bg-accent rounded-sm animate-float opacity-30"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-            }}
+            style={{ left: p.left, top: p.top, animationDelay: p.delay }}
           />
         ))}
       </div>

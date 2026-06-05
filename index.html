@@ -34,8 +34,9 @@
       }
     </script>
 
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7687782545042843" crossorigin="anonymous"></script>
+    <!-- Preconnect to AdSense (script itself is lazy-loaded after first paint) -->
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
   </head>
 
   <body>
