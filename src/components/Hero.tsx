@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Box, LayoutGrid, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroImage from "@/assets/hero-castle.jpg";
+import heroImage from "@/assets/hero-castle.webp";
 
 const Hero = () => {
   return (
