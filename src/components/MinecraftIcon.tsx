@@ -233,9 +233,6 @@ const MinecraftIcon = ({ blockId, size = 32, className = '' }: MinecraftIconProp
         objectFit: 'cover',
         objectPosition: 'top',
         imageRendering: 'pixelated',
-        // Cross-browser pixel-art rendering.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ...(({ ['imageRendering' as any]: 'crisp-edges' } as any)),
       }}
       onError={() => setFailed(true)}
     />
