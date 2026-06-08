@@ -54,6 +54,7 @@ const App = () => (
               <Route path="/admin/materials/:buildId" element={<AdminMaterialListEditor />} />
               <Route path="/3d-view" element={<SchematicViewer />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="/block-test" element={<BlockRenderTest />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
