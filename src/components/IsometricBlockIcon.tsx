@@ -11,6 +11,68 @@ const ITEM_BASE =
 const renderCache = new Map<string, string>();
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
+// Blocks that are NOT full cubes — render their flat item/block texture
+// instead of forcing them into an isometric cube.
+const FLAT_EXACT = new Set<string>([
+  'ladder', 'vine', 'glow_lichen', 'sculk_vein', 'tripwire', 'tripwire_hook',
+  'lever', 'string', 'redstone', 'redstone_wire', 'repeater', 'comparator',
+  'lily_pad', 'kelp', 'kelp_plant', 'seagrass', 'tall_seagrass',
+  'sugar_cane', 'bamboo', 'bamboo_sapling', 'cobweb', 'snow', 'rail',
+  'powered_rail', 'detector_rail', 'activator_rail', 'chain', 'end_rod',
+  'lightning_rod', 'iron_bars', 'glass_pane', 'fire', 'soul_fire',
+  'nether_wart', 'wheat', 'carrots', 'potatoes', 'beetroots',
+  'sweet_berry_bush', 'cocoa', 'pumpkin_stem', 'melon_stem',
+  'attached_pumpkin_stem', 'attached_melon_stem', 'dead_bush', 'fern',
+  'tall_grass', 'short_grass', 'grass', 'large_fern', 'pitcher_plant',
+  'torchflower', 'torchflower_crop', 'hanging_roots', 'small_dripleaf',
+  'big_dripleaf', 'big_dripleaf_stem', 'spore_blossom', 'cave_vines',
+  'cave_vines_plant', 'weeping_vines', 'weeping_vines_plant',
+  'twisting_vines', 'twisting_vines_plant',
+]);
+
+const FLAT_SUFFIXES = [
+  '_trapdoor', '_door', '_carpet', '_pressure_plate', '_button',
+  '_sign', '_hanging_sign', '_wall_sign', '_wall_hanging_sign',
+  '_banner', '_wall_banner', '_skull', '_head', '_wall_skull', '_wall_head',
+  '_torch', '_wall_torch', '_lantern',
+  '_rail', '_fence', '_fence_gate', '_wall', '_pane',
+  '_sapling', '_flower', '_bush', '_roots', '_fungus', '_sprouts',
+  '_bed', '_candle', '_amethyst_bud', '_amethyst_cluster',
+];
+
+const FLAT_INCLUDES = ['_slab', '_stairs'];
+
+function isNonFullCube(rawId: string): boolean {
+  const id = rawId.replace(/^minecraft:/, '').split('[')[0].split('{')[0].trim().toLowerCase();
+  if (FLAT_EXACT.has(id)) return true;
+  if (FLAT_SUFFIXES.some((s) => id.endsWith(s))) return true;
+  if (FLAT_INCLUDES.some((s) => id.includes(s))) return true;
+  return false;
+}
+
+async function loadBlockFlat(blockId: string): Promise<string | null> {
+  const cleanId = blockId.replace(/^minecraft:/, '').split('[')[0].split('{')[0].trim().toLowerCase();
+  // Try item texture first (Minecraft inventory sprite), then block texture.
+  const candidates: string[] = [`${ITEM_BASE}/${cleanId}.png`, `${ASSET_BASE}/${cleanId}.png`];
+  // Door inventory icons live under item/<wood>_door for vanilla.
+  if (cleanId.endsWith('_door') || cleanId.endsWith('_trapdoor')) {
+    candidates.unshift(`${ITEM_BASE}/${cleanId}.png`);
+  }
+  for (const url of candidates) {
+    const img = await loadImage(url);
+    if (!img) continue;
+    const c = document.createElement('canvas');
+    const s = Math.max(img.width, img.height);
+    c.width = s; c.height = s;
+    const ctx = c.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    // Center the sprite in a square canvas to keep the icon square.
+    ctx.drawImage(img, (s - img.width) / 2, (s - img.height) / 2);
+    return c.toDataURL('image/png');
+  }
+  return null;
+}
+
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   let p = imageCache.get(url);
   if (p) return p;
@@ -174,8 +236,14 @@ const IsometricBlockIcon = ({ blockId, size = 40, className = '' }: Props) => {
       return;
     }
     (async () => {
-      let url = await renderIsometric(blockId, size);
-      if (!url) url = await loadItemFlat(blockId);
+      let url: string | null = null;
+      if (isNonFullCube(blockId)) {
+        url = await loadBlockFlat(blockId);
+        if (!url) url = await renderIsometric(blockId, size);
+      } else {
+        url = await renderIsometric(blockId, size);
+        if (!url) url = await loadItemFlat(blockId);
+      }
       if (!mounted.current) return;
       if (url) {
         renderCache.set(key, url);
