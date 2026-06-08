@@ -24,6 +24,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const BuildDetails = lazy(() => import("./components/BuildDetails"));
 const AdminMaterialListEditor = lazy(() => import("./pages/AdminMaterialListEditor"));
 const SchematicViewer = lazy(() => import("./pages/SchematicViewer"));
+const BlockRenderTest = lazy(() => import("./pages/BlockRenderTest"));
 
 const queryClient = new QueryClient();
 
