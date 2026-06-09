@@ -28,6 +28,12 @@ const FLAT_EXACT = new Set<string>([
   'big_dripleaf', 'big_dripleaf_stem', 'spore_blossom', 'cave_vines',
   'cave_vines_plant', 'weeping_vines', 'weeping_vines_plant',
   'twisting_vines', 'twisting_vines_plant',
+  // Non-full cubes that should use their flat inventory sprite in lists.
+  'hopper', 'cauldron', 'water_cauldron', 'lava_cauldron', 'powder_snow_cauldron',
+  'composter', 'brewing_stand', 'end_portal_frame', 'enchanting_table',
+  'daylight_detector', 'turtle_egg', 'sniffer_egg', 'dragon_egg', 'conduit',
+  'flower_pot', 'decorated_pot', 'sea_pickle', 'pointed_dripstone',
+  'amethyst_bud', 'amethyst_cluster', 'small_amethyst_bud', 'medium_amethyst_bud', 'large_amethyst_bud',
 ]);
 
 const FLAT_SUFFIXES = [
