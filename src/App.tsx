@@ -25,6 +25,7 @@ const BuildDetails = lazy(() => import("./components/BuildDetails"));
 const AdminMaterialListEditor = lazy(() => import("./pages/AdminMaterialListEditor"));
 const SchematicViewer = lazy(() => import("./pages/SchematicViewer"));
 const BlockRenderTest = lazy(() => import("./pages/BlockRenderTest"));
+const McAssetsDemo = lazy(() => import("./pages/McAssetsDemo"));
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const App = () => (
               <Route path="/3d-view" element={<SchematicViewer />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="/block-test" element={<BlockRenderTest />} />
+              <Route path="/mc-demo" element={<McAssetsDemo />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
