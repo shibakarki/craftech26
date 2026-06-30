@@ -180,6 +180,19 @@ export function resolveFaces(blockId: string): FaceTextures {
   if (id === "soul_wall_torch") return uniform("soul_torch");
   if (id === "redstone_wall_torch") return uniform("redstone_torch");
 
+  if (id === "torch" || id === "soul_torch" || id === "redstone_torch") {
+    return { ...uniform(id), transparent: true, cutout: true };
+  }
+  if (id === "end_rod" || id === "lightning_rod") {
+    return { ...uniform(id), transparent: true, cutout: true };
+  }
+  if (id === "chain") {
+    return { ...uniform("chain"), transparent: true, cutout: true };
+  }
+  if (id === "lantern" || id === "soul_lantern") {
+    return { ...uniform(id), transparent: true, cutout: true };
+  }
+
   // Smooth stone slab uses smooth_stone for top/bottom and a dedicated side.
   if (id === "smooth_stone_slab") {
     return all("smooth_stone", "smooth_stone", "smooth_stone_slab_side");

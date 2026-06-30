@@ -129,8 +129,20 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
   }
 
   // TORCHES — slim lightweight stick.
-  if (id === "torch" || id === "soul_torch" || id === "redstone_torch" || id === "wall_torch") {
-    return [{ size: [0.0625, 0.625, 0.0625], offset: [0.46875, 0, 0.46875], faces }];
+  if (id === "torch" || id === "soul_torch" || id === "redstone_torch") {
+    return [{ size: [0.125, 0.625, 0.125], offset: [0.4375, 0, 0.4375],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+
+  // WALL TORCHES — slim stick attached to a side wall.
+  if (id === "wall_torch" || id === "soul_wall_torch" || id === "redstone_wall_torch") {
+    const f = facing || "north";
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    // "facing" points away from the wall (vanilla convention).
+    if (f === "north") return [{ size: [0.125, 0.625, 0.125], offset: [0.4375, 0.1875, 0.0625], faces: cutFaces }];
+    if (f === "south") return [{ size: [0.125, 0.625, 0.125], offset: [0.4375, 0.1875, 0.8125], faces: cutFaces }];
+    if (f === "west")  return [{ size: [0.125, 0.625, 0.125], offset: [0.0625, 0.1875, 0.4375], faces: cutFaces }];
+    if (f === "east")  return [{ size: [0.125, 0.625, 0.125], offset: [0.8125, 0.1875, 0.4375], faces: cutFaces }];
   }
 
   // FENCES, WALLS, IRON_BARS — thin central post.
@@ -143,9 +155,32 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     return [{ size: [1, 0.75, 0.25], offset: [0, 0.125, 0.375], faces }];
   }
 
-  // CHAINS, END_RODS — slim vertical rod.
-  if (id === "chain" || id === "end_rod" || id === "lightning_rod") {
-    return [{ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.4375], faces }];
+  // CHAINS — slim vertical rod, supports axis x/y/z.
+  if (id === "chain") {
+    const axis = (state.axis as string) || "y";
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    if (axis === "x") return [{ size: [1, 0.125, 0.125], offset: [0, 0.4375, 0.4375], faces: cutFaces }];
+    if (axis === "z") return [{ size: [0.125, 0.125, 1], offset: [0.4375, 0.4375, 0], faces: cutFaces }];
+    return [{ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.4375], faces: cutFaces }];
+  }
+
+  // END ROD / LIGHTNING ROD — slim rod oriented by facing.
+  if (id === "end_rod" || id === "lightning_rod") {
+    const f = facing || "up";
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    if (f === "up" || f === "down")
+      return [{ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.4375], faces: cutFaces }];
+    if (f === "north" || f === "south")
+      return [{ size: [0.125, 0.125, 1], offset: [0.4375, 0.4375, 0], faces: cutFaces }];
+    return [{ size: [1, 0.125, 0.125], offset: [0, 0.4375, 0.4375], faces: cutFaces }];
+  }
+
+  // LANTERN / SOUL LANTERN — hanging or floor variant.
+  if (id === "lantern" || id === "soul_lantern") {
+    const hanging = state.hanging === "true";
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    const y = hanging ? 0.125 : 0;
+    return [{ size: [0.375, 0.5625, 0.375], offset: [0.3125, y, 0.3125], faces: cutFaces }];
   }
 
   // TRAPDOORS — thin slab on the floor (closed-bottom approximation).
