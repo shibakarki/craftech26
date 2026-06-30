@@ -47,6 +47,31 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     }];
   }
 
+  // RAILS — flat 1/16th plate on the floor.
+  if (id === "rail" || id === "powered_rail" || id === "detector_rail" || id === "activator_rail") {
+    return [{
+      size: [1, 0.0625, 1], offset: [0, 0.001, 0],
+      faces: { ...faces, transparent: true, cutout: true },
+    }];
+  }
+
+  // TRIPWIRE — almost flat string.
+  if (id === "tripwire") {
+    return [{
+      size: [1, 0.09375, 1], offset: [0, 0.03125, 0],
+      faces: { ...faces, transparent: true, cutout: true },
+    }];
+  }
+
+  // TRIPWIRE HOOK — small plate on the wall.
+  if (id === "tripwire_hook") {
+    const f = facing || "north";
+    if (f === "north") return [{ size: [0.5, 0.5, 0.125], offset: [0.25, 0.375, 0], faces }];
+    if (f === "south") return [{ size: [0.5, 0.5, 0.125], offset: [0.25, 0.375, 0.875], faces }];
+    if (f === "west")  return [{ size: [0.125, 0.5, 0.5], offset: [0, 0.375, 0.25], faces }];
+    if (f === "east")  return [{ size: [0.125, 0.5, 0.5], offset: [0.875, 0.375, 0.25], faces }];
+  }
+
   // REPEATER / COMPARATOR — flat 2px-tall plate.
   if (id === "repeater" || id === "comparator") {
     return [{ size: [1, 0.125, 1], offset: [0, 0, 0], faces }];

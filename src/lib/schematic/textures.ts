@@ -94,6 +94,26 @@ export function resolveFaces(blockId: string): FaceTextures {
   // Hopper: top uses hopper_top, sides use hopper_outside, bottom = inside.
   if (id === "hopper") return all("hopper_top", "hopper_inside", "hopper_outside");
 
+  // Rails — texture lives on the top face, sides are unused (geometry is flat).
+  if (id === "rail" || id === "powered_rail" || id === "detector_rail" || id === "activator_rail") {
+    const powered = state.powered === "true";
+    let tex = id;
+    if (id === "powered_rail" || id === "detector_rail" || id === "activator_rail") {
+      tex = powered ? `${id}_on` : id;
+    }
+    return { top: tex, bottom: tex, north: tex, south: tex, east: tex, west: tex, transparent: true, cutout: true };
+  }
+
+  // Tripwire — thin flat string on the floor.
+  if (id === "tripwire") {
+    return { ...uniform("tripwire"), transparent: true, cutout: true };
+  }
+
+  // Tripwire hook — base + hook texture.
+  if (id === "tripwire_hook") {
+    return all("tripwire_hook", "tripwire_hook", "tripwire_hook");
+  }
+
   // Observer
   if (id === "observer") {
     const top = "observer_top", side = "observer_side", back = "observer_back", front = "observer_front";
