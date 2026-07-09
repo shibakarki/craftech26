@@ -216,6 +216,61 @@ export function resolveFaces(blockId: string): FaceTextures {
     return { ...uniform("iron_bars"), transparent: true, cutout: true };
   }
 
+  // ── Doors & trapdoors ────────────────────────────────────────────
+  // Doors have two halves; upper uses "<wood>_door_top", lower "<wood>_door_bottom".
+  const doorMatch = id.match(/^(\w+)_door$/);
+  if (doorMatch) {
+    const wood = doorMatch[1];
+    const half = state.half === "upper" ? "top" : "bottom";
+    return { ...uniform(`${wood}_door_${half}`), transparent: true, cutout: true };
+  }
+  const trapMatch = id.match(/^(\w+)_trapdoor$/);
+  if (trapMatch) {
+    const wood = trapMatch[1];
+    return { ...uniform(`${wood}_trapdoor`), transparent: true, cutout: true };
+  }
+
+  // ── Buttons & pressure plates use parent material texture ────────
+  const btnMatch = id.match(/^(\w+)_button$/);
+  if (btnMatch) {
+    const parent = btnMatch[1];
+    const map: Record<string, string> = {
+      oak: "oak_planks", spruce: "spruce_planks", birch: "birch_planks",
+      jungle: "jungle_planks", acacia: "acacia_planks", dark_oak: "dark_oak_planks",
+      mangrove: "mangrove_planks", cherry: "cherry_planks", pale_oak: "pale_oak_planks",
+      bamboo: "bamboo_planks", crimson: "crimson_planks", warped: "warped_planks",
+      stone: "stone", polished_blackstone: "polished_blackstone",
+    };
+    return uniform(map[parent] || parent);
+  }
+  const plateMatch = id.match(/^(\w+)_pressure_plate$/);
+  if (plateMatch) {
+    const parent = plateMatch[1];
+    const map: Record<string, string> = {
+      oak: "oak_planks", spruce: "spruce_planks", birch: "birch_planks",
+      jungle: "jungle_planks", acacia: "acacia_planks", dark_oak: "dark_oak_planks",
+      mangrove: "mangrove_planks", cherry: "cherry_planks", pale_oak: "pale_oak_planks",
+      bamboo: "bamboo_planks", crimson: "crimson_planks", warped: "warped_planks",
+      stone: "stone", polished_blackstone: "polished_blackstone",
+      light_weighted: "gold_block", heavy_weighted: "iron_block",
+    };
+    return uniform(map[parent] || parent);
+  }
+
+  // ── Signs & banners fall back to plank / white_wool textures ─────
+  const signMatch = id.match(/^(\w+)_(sign|wall_sign|hanging_sign|wall_hanging_sign)$/);
+  if (signMatch) {
+    const wood = signMatch[1];
+    const planks = wood === "bamboo" ? "bamboo_planks" : `${wood}_planks`;
+    return uniform(planks);
+  }
+  if (id.endsWith("_banner") || id.endsWith("_wall_banner")) {
+    // Colour prefix maps to matching wool for approximation.
+    const m = id.match(/^(\w+)_(wall_)?banner$/);
+    const color = m ? m[1] : "white";
+    return uniform(`${color}_wool`);
+  }
+
   // ── Fences & fence gates use plank textures for wooden variants ──
   const woodFence = id.match(/^(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|pale_oak|bamboo|crimson|warped)_(fence|fence_gate)$/);
   if (woodFence) {
