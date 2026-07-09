@@ -103,29 +103,34 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     ];
   }
 
-  // CARPETS, SNOW LAYERS, PRESSURE PLATES — very thin slab.
+  // CARPETS, SNOW LAYERS — very thin slab.
   if (id.endsWith("_carpet") || id === "moss_carpet" || id === "snow") {
     return [{ size: [1, 0.0625, 1], offset: [0, 0, 0], faces }];
   }
+
+  // PRESSURE PLATES — 1/16 tall when unpressed, 1/32 when pressed.
   if (id.endsWith("_pressure_plate")) {
-    return [{ size: [0.875, 0.0625, 0.875], offset: [0.0625, 0, 0.0625], faces }];
+    const pressed = state.powered === "true";
+    const h = pressed ? 0.03125 : 0.0625;
+    return [{ size: [0.875, h, 0.875], offset: [0.0625, 0, 0.0625], faces }];
   }
 
-  // BUTTONS — small nub on the floor (no rotation info available).
+  // BUTTONS — depth 2px when unpressed, 1px when pressed.
   if (id.endsWith("_button")) {
-    // Default floor button.
+    const pressed = state.powered === "true";
+    const d = pressed ? 0.0625 : 0.125;
     if (!face || face === "floor") {
-      return [{ size: [0.375, 0.125, 0.25], offset: [0.3125, 0, 0.375], faces }];
+      return [{ size: [0.375, d, 0.25], offset: [0.3125, 0, 0.375], faces }];
     }
     if (face === "ceiling") {
-      return [{ size: [0.375, 0.125, 0.25], offset: [0.3125, 0.875, 0.375], faces }];
+      return [{ size: [0.375, d, 0.25], offset: [0.3125, 1 - d, 0.375], faces }];
     }
-    // Wall button — attach to the side it faces.
+    // Wall button — "facing" points away from the wall.
     const f = facing || "north";
-    if (f === "north") return [{ size: [0.375, 0.25, 0.125], offset: [0.3125, 0.375, 0], faces }];
-    if (f === "south") return [{ size: [0.375, 0.25, 0.125], offset: [0.3125, 0.375, 0.875], faces }];
-    if (f === "west") return [{ size: [0.125, 0.25, 0.375], offset: [0, 0.375, 0.3125], faces }];
-    if (f === "east") return [{ size: [0.125, 0.25, 0.375], offset: [0.875, 0.375, 0.3125], faces }];
+    if (f === "north") return [{ size: [0.375, 0.25, d], offset: [0.3125, 0.375, 0], faces }];
+    if (f === "south") return [{ size: [0.375, 0.25, d], offset: [0.3125, 0.375, 1 - d], faces }];
+    if (f === "west")  return [{ size: [d, 0.25, 0.375], offset: [0, 0.375, 0.3125], faces }];
+    if (f === "east")  return [{ size: [d, 0.25, 0.375], offset: [1 - d, 0.375, 0.3125], faces }];
   }
 
   // TORCHES — slim lightweight stick.
@@ -270,14 +275,110 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     return [{ size: [0.375, 0.5625, 0.375], offset: [0.3125, y, 0.3125], faces: cutFaces }];
   }
 
-  // TRAPDOORS — thin slab on the floor (closed-bottom approximation).
+  // TRAPDOORS — 3px thick; open→attached to wall side, closed→top/bottom half.
   if (id.endsWith("_trapdoor")) {
-    return [{ size: [1, 0.1875, 1], offset: [0, 0, 0], faces }];
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    const open = state.open === "true";
+    const half = state.half === "top" ? "top" : "bottom";
+    const t = 0.1875;
+    if (open) {
+      const f = facing || "north";
+      // In vanilla, "facing" of a trapdoor is the direction it hangs away from.
+      if (f === "north") return [{ size: [1, 1, t], offset: [0, 0, 1 - t], faces: cutFaces }];
+      if (f === "south") return [{ size: [1, 1, t], offset: [0, 0, 0], faces: cutFaces }];
+      if (f === "west")  return [{ size: [t, 1, 1], offset: [1 - t, 0, 0], faces: cutFaces }];
+      if (f === "east")  return [{ size: [t, 1, 1], offset: [0, 0, 0], faces: cutFaces }];
+    }
+    const y = half === "top" ? 1 - t : 0;
+    return [{ size: [1, t, 1], offset: [0, y, 0], faces: cutFaces }];
   }
 
-  // DOORS — thin upright slab on -z.
+  // DOORS — 3px slab hinged on one edge, offset per facing + hinge.
   if (id.endsWith("_door")) {
-    return [{ size: [1, 1, 0.1875], offset: [0, 0, 0], faces }];
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    const t = 0.1875;
+    const open = state.open === "true";
+    const hinge = (state.hinge as string) || "left";
+    const f = facing || "north";
+    // Closed door sits on the negative side relative to facing.
+    // Open door pivots 90°; approximate by placing it along the perpendicular axis
+    // on the hinge side.
+    if (!open) {
+      if (f === "north") return [{ size: [1, 1, t], offset: [0, 0, 0], faces: cutFaces }];
+      if (f === "south") return [{ size: [1, 1, t], offset: [0, 0, 1 - t], faces: cutFaces }];
+      if (f === "west")  return [{ size: [t, 1, 1], offset: [0, 0, 0], faces: cutFaces }];
+      if (f === "east")  return [{ size: [t, 1, 1], offset: [1 - t, 0, 0], faces: cutFaces }];
+    } else {
+      // Open: swap axis; hinge side determines which wall it swings to.
+      if (f === "north") return hinge === "left"
+        ? [{ size: [t, 1, 1], offset: [0, 0, 0], faces: cutFaces }]
+        : [{ size: [t, 1, 1], offset: [1 - t, 0, 0], faces: cutFaces }];
+      if (f === "south") return hinge === "left"
+        ? [{ size: [t, 1, 1], offset: [1 - t, 0, 0], faces: cutFaces }]
+        : [{ size: [t, 1, 1], offset: [0, 0, 0], faces: cutFaces }];
+      if (f === "west")  return hinge === "left"
+        ? [{ size: [1, 1, t], offset: [0, 0, 1 - t], faces: cutFaces }]
+        : [{ size: [1, 1, t], offset: [0, 0, 0], faces: cutFaces }];
+      if (f === "east")  return hinge === "left"
+        ? [{ size: [1, 1, t], offset: [0, 0, 0], faces: cutFaces }]
+        : [{ size: [1, 1, t], offset: [0, 0, 1 - t], faces: cutFaces }];
+    }
+  }
+
+  // ── SIGNS ───────────────────────────────────────────────────────
+  // Standing sign: thin panel on top of a post.
+  if (/^\w+_sign$/.test(id) && !id.endsWith("_wall_sign") && !id.endsWith("_hanging_sign")) {
+    return [
+      { size: [0.125, 0.5625, 0.125], offset: [0.4375, 0, 0.4375], faces },
+      { size: [1, 0.5, 0.125], offset: [0, 0.4375, 0.4375], faces },
+    ];
+  }
+  // Wall sign: 1/8-thick panel attached to the wall side by `facing`.
+  if (/^\w+_wall_sign$/.test(id) && !id.endsWith("_wall_hanging_sign")) {
+    const t = 0.125;
+    const f = facing || "north";
+    if (f === "north") return [{ size: [1, 0.5, t], offset: [0, 0.25, 0], faces }];
+    if (f === "south") return [{ size: [1, 0.5, t], offset: [0, 0.25, 1 - t], faces }];
+    if (f === "west")  return [{ size: [t, 0.5, 1], offset: [0, 0.25, 0], faces }];
+    if (f === "east")  return [{ size: [t, 0.5, 1], offset: [1 - t, 0.25, 0], faces }];
+  }
+  // Hanging sign: top bar + suspended panel.
+  if (/^\w+_hanging_sign$/.test(id) && !id.endsWith("_wall_hanging_sign")) {
+    return [
+      { size: [1, 0.125, 0.125], offset: [0, 0.875, 0.4375], faces },
+      { size: [0.625, 0.625, 0.125], offset: [0.1875, 0.1875, 0.4375], faces },
+    ];
+  }
+  // Wall hanging sign: bar attached to wall + panel below.
+  if (/^\w+_wall_hanging_sign$/.test(id)) {
+    const f = facing || "north";
+    const axisX = f === "north" || f === "south";
+    return [
+      axisX
+        ? { size: [1, 0.125, 0.5], offset: [0, 0.875, 0.25], faces }
+        : { size: [0.5, 0.125, 1], offset: [0.25, 0.875, 0], faces },
+      axisX
+        ? { size: [1, 0.625, 0.125], offset: [0, 0.1875, 0.4375], faces }
+        : { size: [0.125, 0.625, 1], offset: [0.4375, 0.1875, 0], faces },
+    ];
+  }
+
+  // ── BANNERS ─────────────────────────────────────────────────────
+  // Standing banner: tall thin panel with a short post.
+  if (/^\w+_banner$/.test(id) && !id.endsWith("_wall_banner")) {
+    return [
+      { size: [0.125, 0.25, 0.125], offset: [0.4375, 0, 0.4375], faces },
+      { size: [1, 0.75, 0.0625], offset: [0, 0.25, 0.46875], faces },
+    ];
+  }
+  // Wall banner: thin panel flush with the wall.
+  if (/^\w+_wall_banner$/.test(id)) {
+    const t = 0.0625;
+    const f = facing || "north";
+    if (f === "north") return [{ size: [1, 0.75, t], offset: [0, 0.15625, 0], faces }];
+    if (f === "south") return [{ size: [1, 0.75, t], offset: [0, 0.15625, 1 - t], faces }];
+    if (f === "west")  return [{ size: [t, 0.75, 1], offset: [0, 0.15625, 0], faces }];
+    if (f === "east")  return [{ size: [t, 0.75, 1], offset: [1 - t, 0.15625, 0], faces }];
   }
 
   // FLOWERS, SAPLINGS, GRASS, FERN, etc. — rendered as a billboard cross.
