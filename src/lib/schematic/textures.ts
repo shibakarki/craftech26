@@ -193,6 +193,75 @@ export function resolveFaces(blockId: string): FaceTextures {
     return { ...uniform(id), transparent: true, cutout: true };
   }
 
+  // ── Panes & bars ─────────────────────────────────────────────────
+  // Glass pane: side uses the matching glass texture, top/bottom uses the "_top" edge strip.
+  if (id === "glass_pane") {
+    return {
+      top: "glass_pane_top", bottom: "glass_pane_top",
+      north: "glass", south: "glass", east: "glass", west: "glass",
+      transparent: true, cutout: true,
+    };
+  }
+  const stainedPane = id.match(/^(\w+)_stained_glass_pane$/);
+  if (stainedPane) {
+    const color = stainedPane[1];
+    return {
+      top: `${color}_stained_glass_pane_top`, bottom: `${color}_stained_glass_pane_top`,
+      north: `${color}_stained_glass`, south: `${color}_stained_glass`,
+      east: `${color}_stained_glass`, west: `${color}_stained_glass`,
+      transparent: true, cutout: true,
+    };
+  }
+  if (id === "iron_bars") {
+    return { ...uniform("iron_bars"), transparent: true, cutout: true };
+  }
+
+  // ── Fences & fence gates use plank textures for wooden variants ──
+  const woodFence = id.match(/^(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|pale_oak|bamboo|crimson|warped)_(fence|fence_gate)$/);
+  if (woodFence) {
+    const wood = woodFence[1];
+    const planks = wood === "bamboo" ? "bamboo_planks" : `${wood}_planks`;
+    return uniform(planks);
+  }
+  if (id === "nether_brick_fence") {
+    return uniform("nether_bricks");
+  }
+
+  // ── Walls use their parent block texture ─────────────────────────
+  if (id.endsWith("_wall")) {
+    const parent = id.replace(/_wall$/, "");
+    // A few walls have non-standard parents.
+    const map: Record<string, string> = {
+      cobblestone: "cobblestone",
+      mossy_cobblestone: "mossy_cobblestone",
+      brick: "bricks",
+      prismarine: "prismarine",
+      red_sandstone: "red_sandstone",
+      sandstone: "sandstone",
+      granite: "granite",
+      andesite: "andesite",
+      diorite: "diorite",
+      stone_brick: "stone_bricks",
+      mossy_stone_brick: "mossy_stone_bricks",
+      nether_brick: "nether_bricks",
+      red_nether_brick: "red_nether_bricks",
+      end_stone_brick: "end_stone_bricks",
+      deepslate_brick: "deepslate_bricks",
+      deepslate_tile: "deepslate_tiles",
+      cobbled_deepslate: "cobbled_deepslate",
+      polished_deepslate: "polished_deepslate",
+      polished_blackstone: "polished_blackstone",
+      polished_blackstone_brick: "polished_blackstone_bricks",
+      blackstone: "blackstone",
+      mud_brick: "mud_bricks",
+      tuff: "tuff",
+      polished_tuff: "polished_tuff",
+      tuff_brick: "tuff_bricks",
+      resin_brick: "resin_bricks",
+    };
+    return uniform(map[parent] || parent);
+  }
+
   // Smooth stone slab uses smooth_stone for top/bottom and a dedicated side.
   if (id === "smooth_stone_slab") {
     return all("smooth_stone", "smooth_stone", "smooth_stone_slab_side");
