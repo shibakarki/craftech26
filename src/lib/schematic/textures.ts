@@ -257,12 +257,15 @@ export function resolveFaces(blockId: string): FaceTextures {
     return uniform(map[parent] || parent);
   }
 
-  // ── Signs & banners fall back to plank / white_wool textures ─────
-  const signMatch = id.match(/^(\w+)_(sign|wall_sign|hanging_sign|wall_hanging_sign)$/);
-  if (signMatch) {
-    const wood = signMatch[1];
-    const planks = wood === "bamboo" ? "bamboo_planks" : `${wood}_planks`;
-    return uniform(planks);
+  // ── Signs & banners fall back to plank / wool textures ───────────
+  // Match longest suffix first so "oak_wall_sign" → wood="oak".
+  const signSuffixes = ["_wall_hanging_sign", "_hanging_sign", "_wall_sign", "_sign"] as const;
+  for (const suf of signSuffixes) {
+    if (id.endsWith(suf)) {
+      const wood = id.slice(0, -suf.length);
+      const planks = wood === "bamboo" ? "bamboo_planks" : `${wood}_planks`;
+      return uniform(planks);
+    }
   }
   if (id.endsWith("_banner") || id.endsWith("_wall_banner")) {
     // Colour prefix maps to matching wool for approximation.
