@@ -267,11 +267,11 @@ export function resolveFaces(blockId: string): FaceTextures {
       return uniform(planks);
     }
   }
-  if (id.endsWith("_banner") || id.endsWith("_wall_banner")) {
-    // Colour prefix maps to matching wool for approximation.
-    const m = id.match(/^(\w+)_(wall_)?banner$/);
-    const color = m ? m[1] : "white";
-    return uniform(`${color}_wool`);
+  if (id.endsWith("_wall_banner")) {
+    return uniform(`${id.slice(0, -"_wall_banner".length)}_wool`);
+  }
+  if (id.endsWith("_banner")) {
+    return uniform(`${id.slice(0, -"_banner".length)}_wool`);
   }
 
   // ── Fences & fence gates use plank textures for wooden variants ──
