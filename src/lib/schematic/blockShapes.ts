@@ -145,14 +145,101 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     if (f === "east")  return [{ size: [0.125, 0.625, 0.125], offset: [0.8125, 0.1875, 0.4375], faces: cutFaces }];
   }
 
-  // FENCES, WALLS, IRON_BARS — thin central post.
-  if (id.endsWith("_fence") || id.endsWith("_wall") || id === "iron_bars") {
-    return [{ size: [0.25, 1, 0.25], offset: [0.375, 0, 0.375], faces }];
+  // ── PANES & IRON BARS ───────────────────────────────────────────
+  // 2px-thick post + arms toward any connected side. Default: N-S bar
+  // (matches the inventory-held pose) when no connection state is set.
+  if (id === "iron_bars" || id === "glass_pane" || id.endsWith("_stained_glass_pane")) {
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    const parts: BlockPart[] = [
+      { size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.4375], faces: cutFaces },
+    ];
+    const anyConn = state.north || state.south || state.east || state.west;
+    const conn = {
+      north: anyConn ? state.north === "true" : true,
+      south: anyConn ? state.south === "true" : true,
+      east:  anyConn ? state.east  === "true" : false,
+      west:  anyConn ? state.west  === "true" : false,
+    };
+    if (conn.north) parts.push({ size: [0.125, 1, 0.4375], offset: [0.4375, 0, 0], faces: cutFaces });
+    if (conn.south) parts.push({ size: [0.125, 1, 0.4375], offset: [0.4375, 0, 0.5625], faces: cutFaces });
+    if (conn.west)  parts.push({ size: [0.4375, 1, 0.125], offset: [0, 0, 0.4375], faces: cutFaces });
+    if (conn.east)  parts.push({ size: [0.4375, 1, 0.125], offset: [0.5625, 0, 0.4375], faces: cutFaces });
+    return parts;
   }
 
-  // FENCE GATE — thin wide bar.
+  // ── FENCES ──────────────────────────────────────────────────────
+  if (id.endsWith("_fence")) {
+    const parts: BlockPart[] = [
+      { size: [0.25, 1, 0.25], offset: [0.375, 0, 0.375], faces },
+    ];
+    if (state.north === "true") {
+      parts.push({ size: [0.125, 0.3125, 0.375], offset: [0.4375, 0.375, 0], faces });
+      parts.push({ size: [0.125, 0.3125, 0.375], offset: [0.4375, 0.75, 0], faces });
+    }
+    if (state.south === "true") {
+      parts.push({ size: [0.125, 0.3125, 0.375], offset: [0.4375, 0.375, 0.625], faces });
+      parts.push({ size: [0.125, 0.3125, 0.375], offset: [0.4375, 0.75, 0.625], faces });
+    }
+    if (state.west === "true") {
+      parts.push({ size: [0.375, 0.3125, 0.125], offset: [0, 0.375, 0.4375], faces });
+      parts.push({ size: [0.375, 0.3125, 0.125], offset: [0, 0.75, 0.4375], faces });
+    }
+    if (state.east === "true") {
+      parts.push({ size: [0.375, 0.3125, 0.125], offset: [0.625, 0.375, 0.4375], faces });
+      parts.push({ size: [0.375, 0.3125, 0.125], offset: [0.625, 0.75, 0.4375], faces });
+    }
+    return parts;
+  }
+
+  // ── WALLS ───────────────────────────────────────────────────────
+  if (id.endsWith("_wall")) {
+    const parts: BlockPart[] = [];
+    const up = state.up ? state.up === "true" : true;
+    if (up) parts.push({ size: [0.5, 1, 0.5], offset: [0.25, 0, 0.25], faces });
+    const arm = (side: "north" | "south" | "east" | "west") => {
+      const v = state[side] || "none";
+      if (v === "none") return;
+      const h = v === "tall" ? 1.0 : 0.875;
+      if (side === "north") parts.push({ size: [0.375, h, 0.3125], offset: [0.3125, 0, 0], faces });
+      if (side === "south") parts.push({ size: [0.375, h, 0.3125], offset: [0.3125, 0, 0.6875], faces });
+      if (side === "west")  parts.push({ size: [0.3125, h, 0.375], offset: [0, 0, 0.3125], faces });
+      if (side === "east")  parts.push({ size: [0.3125, h, 0.375], offset: [0.6875, 0, 0.3125], faces });
+    };
+    arm("north"); arm("south"); arm("east"); arm("west");
+    if (parts.length === 0) {
+      parts.push({ size: [0.5, 1, 0.5], offset: [0.25, 0, 0.25], faces });
+    }
+    return parts;
+  }
+
+  // ── FENCE GATES ─────────────────────────────────────────────────
   if (id.endsWith("_fence_gate")) {
-    return [{ size: [1, 0.75, 0.25], offset: [0, 0.125, 0.375], faces }];
+    const open = state.open === "true";
+    // Closed gate spans perpendicular to `facing`.
+    const axisX = facing === "north" || facing === "south";
+    const parts: BlockPart[] = [];
+    if (open) {
+      if (axisX) {
+        parts.push({ size: [0.125, 1, 0.125], offset: [0,     0, 0.4375], faces });
+        parts.push({ size: [0.125, 1, 0.125], offset: [0.875, 0, 0.4375], faces });
+      } else {
+        parts.push({ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0], faces });
+        parts.push({ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.875], faces });
+      }
+      return parts;
+    }
+    if (axisX) {
+      parts.push({ size: [0.125, 1, 0.125], offset: [0,     0, 0.4375], faces });
+      parts.push({ size: [0.125, 1, 0.125], offset: [0.875, 0, 0.4375], faces });
+      parts.push({ size: [1, 0.1875, 0.125], offset: [0, 0.3125, 0.4375], faces });
+      parts.push({ size: [1, 0.1875, 0.125], offset: [0, 0.625,  0.4375], faces });
+    } else {
+      parts.push({ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0], faces });
+      parts.push({ size: [0.125, 1, 0.125], offset: [0.4375, 0, 0.875], faces });
+      parts.push({ size: [0.125, 0.1875, 1], offset: [0.4375, 0.3125, 0], faces });
+      parts.push({ size: [0.125, 0.1875, 1], offset: [0.4375, 0.625,  0], faces });
+    }
+    return parts;
   }
 
   // CHAINS — slim vertical rod, supports axis x/y/z.
