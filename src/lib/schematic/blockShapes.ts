@@ -90,17 +90,82 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     return [base, stick];
   }
 
-  // SLABS — half-height. We don't have block-state info, so render bottom slab.
+  // SLABS — bottom / top / double per block state.
   if (id.endsWith("_slab")) {
-    return [{ size: [1, 0.5, 1], offset: [0, 0, 0], faces }];
+    const type = state.type || "bottom";
+    if (type === "double") {
+      return [{ size: [1, 1, 1], offset: [0, 0, 0], faces }];
+    }
+    const y = type === "top" ? 0.5 : 0;
+    return [{ size: [1, 0.5, 1], offset: [0, y, 0], faces }];
   }
 
-  // STAIRS — approximate as bottom slab + half top step on +z side.
+  // STAIRS — bottom/top base slab + step boxes determined by facing + shape.
   if (id.endsWith("_stairs")) {
-    return [
-      { size: [1, 0.5, 1], offset: [0, 0, 0], faces },
-      { size: [1, 0.5, 0.5], offset: [0, 0.5, 0.5], faces },
+    const half = state.half === "top" ? "top" : "bottom";
+    const shape = (state.shape as string) || "straight";
+    const f = (facing || "north") as "north" | "south" | "east" | "west";
+
+    // Base slab (opposite side from the step).
+    const baseY = half === "top" ? 0.5 : 0;
+    const parts: BlockPart[] = [
+      { size: [1, 0.5, 1], offset: [0, baseY, 0], faces },
     ];
+
+    // Determine which of the 4 top-half quadrants (in XZ) the step occupies.
+    // Quadrants: nw=[0..0.5,0..0.5], ne=[0.5..1,0..0.5], sw=[0..0.5,0.5..1], se=[0.5..1,0.5..1]
+    // Straight stairs facing=<dir> cover the two quadrants on that side.
+    const dirQuads: Record<string, [string, string]> = {
+      north: ["nw", "ne"],
+      south: ["sw", "se"],
+      west:  ["nw", "sw"],
+      east:  ["ne", "se"],
+    };
+    const [qa, qb] = dirQuads[f];
+
+    // "left"/"right" relative to facing.
+    const leftDir: Record<string, "north" | "south" | "east" | "west"> = {
+      north: "west", south: "east", east: "north", west: "south",
+    };
+    const rightDir: Record<string, "north" | "south" | "east" | "west"> = {
+      north: "east", south: "west", east: "south", west: "north",
+    };
+    const oppDir: Record<string, "north" | "south" | "east" | "west"> = {
+      north: "south", south: "north", east: "west", west: "east",
+    };
+
+    // A quadrant identified by two perpendicular directions.
+    const quadAt = (a: string, b: string): string => {
+      const has = (d: string) => a === d || b === d;
+      if (has("north") && has("west")) return "nw";
+      if (has("north") && has("east")) return "ne";
+      if (has("south") && has("west")) return "sw";
+      return "se";
+    };
+
+    let quads: string[];
+    if (shape === "outer_left") {
+      quads = [quadAt(f, leftDir[f])];
+    } else if (shape === "outer_right") {
+      quads = [quadAt(f, rightDir[f])];
+    } else if (shape === "inner_left") {
+      // Straight quads + extra back-left quadrant.
+      quads = [qa, qb, quadAt(oppDir[f], leftDir[f])];
+    } else if (shape === "inner_right") {
+      quads = [qa, qb, quadAt(oppDir[f], rightDir[f])];
+    } else {
+      quads = [qa, qb];
+    }
+
+    const stepY = half === "top" ? 0 : 0.5; // step sits opposite the base slab
+    const quadOffset: Record<string, [number, number]> = {
+      nw: [0, 0], ne: [0.5, 0], sw: [0, 0.5], se: [0.5, 0.5],
+    };
+    for (const q of quads) {
+      const [ox, oz] = quadOffset[q];
+      parts.push({ size: [0.5, 0.5, 0.5], offset: [ox, stepY, oz], faces });
+    }
+    return parts;
   }
 
   // CARPETS, SNOW LAYERS — very thin slab.
