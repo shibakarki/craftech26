@@ -325,6 +325,93 @@ export function resolveFaces(blockId: string): FaceTextures {
     return all("smooth_stone", "smooth_stone", "smooth_stone_slab_side");
   }
 
+  // ── Functional / decorative blocks with distinct per-face textures ──
+  if (id === "cake") {
+    return {
+      top: "cake_top", bottom: "cake_bottom",
+      north: "cake_side", south: "cake_side", east: "cake_side", west: "cake_side",
+    };
+  }
+  if (id === "cauldron" || id === "water_cauldron" || id === "lava_cauldron" || id === "powder_snow_cauldron") {
+    return { top: "cauldron_top", bottom: "cauldron_bottom",
+             north: "cauldron_side", south: "cauldron_side",
+             east: "cauldron_side", west: "cauldron_side" };
+  }
+  if (id === "composter") {
+    return { top: "composter_top", bottom: "composter_bottom",
+             north: "composter_side", south: "composter_side",
+             east: "composter_side", west: "composter_side" };
+  }
+  if (id === "anvil" || id === "chipped_anvil" || id === "damaged_anvil") {
+    const topTex = id === "anvil" ? "anvil_top" : id === "chipped_anvil" ? "chipped_anvil_top" : "damaged_anvil_top";
+    return { top: topTex, bottom: "anvil", north: "anvil", south: "anvil", east: "anvil", west: "anvil" };
+  }
+  if (id === "enchanting_table") {
+    return { top: "enchanting_table_top", bottom: "enchanting_table_bottom",
+             north: "enchanting_table_side", south: "enchanting_table_side",
+             east: "enchanting_table_side", west: "enchanting_table_side" };
+  }
+  if (id === "brewing_stand") {
+    return { ...uniform("brewing_stand_base"), transparent: true, cutout: true };
+  }
+  if (id === "campfire" || id === "soul_campfire") {
+    return { top: `${id}_log_lit`, bottom: `${id}_log`,
+             north: `${id}_log`, south: `${id}_log`, east: `${id}_log`, west: `${id}_log`,
+             transparent: true, cutout: true };
+  }
+  if (id === "daylight_detector") {
+    const inverted = state.inverted === "true";
+    const topTex = inverted ? "daylight_detector_inverted_top" : "daylight_detector_top";
+    return { top: topTex, bottom: "daylight_detector_side",
+             north: "daylight_detector_side", south: "daylight_detector_side",
+             east: "daylight_detector_side", west: "daylight_detector_side" };
+  }
+  if (id === "flower_pot" || id.startsWith("potted_")) {
+    return uniform("flower_pot");
+  }
+  if (id === "lectern") {
+    return { top: "lectern_top", bottom: "lectern_bottom",
+             north: "lectern_sides", south: "lectern_sides",
+             east: "lectern_sides", west: "lectern_sides" };
+  }
+  if (id === "grindstone") {
+    return uniform("grindstone_round");
+  }
+  if (id === "bell") return uniform("bell_bottom");
+  if (id === "beacon") {
+    return { ...uniform("beacon"), transparent: true, cutout: true };
+  }
+  if (id === "conduit") {
+    return { ...uniform("conduit"), transparent: true, cutout: true };
+  }
+  if (id === "end_portal_frame") {
+    return { top: "end_portal_frame_top", bottom: "end_stone",
+             north: "end_portal_frame_side", south: "end_portal_frame_side",
+             east: "end_portal_frame_side", west: "end_portal_frame_side" };
+  }
+  if (id === "decorated_pot") {
+    return uniform("decorated_pot_side");
+  }
+  if (id === "turtle_egg") {
+    return { ...uniform("turtle_egg"), transparent: true, cutout: true };
+  }
+  if (id === "sea_pickle") {
+    return { ...uniform("sea_pickle"), transparent: true, cutout: true };
+  }
+  if (id === "candle") {
+    return { ...uniform("candle"), transparent: true, cutout: true };
+  }
+  const candleColor = id.match(/^(\w+)_candle$/);
+  if (candleColor) {
+    return { ...uniform(`${candleColor[1]}_candle`), transparent: true, cutout: true };
+  }
+  if (id === "chorus_plant") return uniform("chorus_plant");
+  if (id === "chorus_flower") return uniform("chorus_flower");
+  if (id === "amethyst_cluster" || id === "large_amethyst_bud" ||
+      id === "medium_amethyst_bud" || id === "small_amethyst_bud") {
+    return { ...uniform(id), transparent: true, cutout: true };
+  }
+
   // ── Slabs & stairs → resolve to the parent block's faces ─────────
   // Handles wooden variants (planks), stone variants, sandstone, etc.
   const slabOrStair = id.match(/^(.+)_(slab|stairs)$/);
