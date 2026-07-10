@@ -464,7 +464,198 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
     return [{ size: [1, 0.9375, 1], offset: [0, 0, 0], faces }];
   }
 
-  // CAULDRON / COMPOSTER / generic non-listed: treat as full cube.
+  // ── CAKE ─────────────────────────────────────────────────────────
+  if (id === "cake") {
+    const bites = parseInt(state.bites || "0", 10) || 0;
+    // 1/16 inset all around; each bite removes 2/16 from +x side.
+    const eaten = bites * 0.125;
+    return [{
+      size: [0.875 - eaten, 0.5, 0.875],
+      offset: [0.0625 + eaten, 0, 0.0625],
+      faces,
+    }];
+  }
+
+  // ── CAULDRON ─────────────────────────────────────────────────────
+  if (id === "cauldron" || id === "water_cauldron" || id === "lava_cauldron" || id === "powder_snow_cauldron") {
+    const parts: BlockPart[] = [];
+    // Four legs (2×3×2)
+    const legXs = [0, 0.75];
+    const legZs = [0, 0.75];
+    for (const lx of legXs) for (const lz of legZs) {
+      parts.push({ size: [0.25, 0.1875, 0.25], offset: [lx, 0, lz], faces });
+    }
+    // Walls form a thin box shell (2px thick, 13px tall) — approximate as 4 walls.
+    const wallH = 0.8125;
+    const wallY = 0.1875;
+    const t = 0.125;
+    parts.push({ size: [1, wallH, t], offset: [0, wallY, 0], faces });      // north
+    parts.push({ size: [1, wallH, t], offset: [0, wallY, 1 - t], faces });  // south
+    parts.push({ size: [t, wallH, 1 - 2 * t], offset: [0, wallY, t], faces });      // west
+    parts.push({ size: [t, wallH, 1 - 2 * t], offset: [1 - t, wallY, t], faces });  // east
+    // Bottom plate (3px above the base)
+    parts.push({ size: [1 - 2 * t, 0.0625, 1 - 2 * t], offset: [t, 0.25, t], faces });
+    return parts;
+  }
+
+  // ── COMPOSTER ────────────────────────────────────────────────────
+  if (id === "composter") {
+    const t = 0.125;
+    const parts: BlockPart[] = [
+      { size: [1, t, 1], offset: [0, 0, 0], faces },                    // floor
+      { size: [1, 1 - t, t], offset: [0, t, 0], faces },                // north wall
+      { size: [1, 1 - t, t], offset: [0, t, 1 - t], faces },            // south wall
+      { size: [t, 1 - t, 1 - 2 * t], offset: [0, t, t], faces },        // west wall
+      { size: [t, 1 - t, 1 - 2 * t], offset: [1 - t, t, t], faces },    // east wall
+    ];
+    return parts;
+  }
+
+  // ── ANVIL ────────────────────────────────────────────────────────
+  if (id === "anvil" || id === "chipped_anvil" || id === "damaged_anvil") {
+    // Long axis is perpendicular to `facing` (facing=north → top spans east-west).
+    const f = facing || "north";
+    const rotated = f === "east" || f === "west";
+    // Base 12x4x12 (x/y/z)
+    const base: BlockPart = { size: [0.75, 0.25, 0.75], offset: [0.125, 0, 0.125], faces };
+    // Neck lower 8×1×6, upper 6×2×4 (long axis along Z when facing north)
+    let neck1: BlockPart, neck2: BlockPart, top: BlockPart;
+    if (!rotated) {
+      neck1 = { size: [0.5, 0.0625, 0.375], offset: [0.25, 0.25, 0.3125], faces };
+      neck2 = { size: [0.375, 0.125, 0.25], offset: [0.3125, 0.3125, 0.375], faces };
+      top   = { size: [0.875, 0.25, 0.625], offset: [0.0625, 0.4375, 0.1875], faces };
+    } else {
+      neck1 = { size: [0.375, 0.0625, 0.5], offset: [0.3125, 0.25, 0.25], faces };
+      neck2 = { size: [0.25, 0.125, 0.375], offset: [0.375, 0.3125, 0.3125], faces };
+      top   = { size: [0.625, 0.25, 0.875], offset: [0.1875, 0.4375, 0.0625], faces };
+    }
+    return [base, neck1, neck2, top];
+  }
+
+  // ── ENCHANTING TABLE ─────────────────────────────────────────────
+  if (id === "enchanting_table") {
+    return [{ size: [1, 0.75, 1], offset: [0, 0, 0], faces }];
+  }
+
+  // ── BREWING STAND ────────────────────────────────────────────────
+  if (id === "brewing_stand") {
+    const cutFaces = { ...faces, transparent: true, cutout: true };
+    return [
+      { size: [0.4375, 0.125, 0.4375], offset: [0.28125, 0, 0.28125], faces }, // base disc (approx)
+      { size: [0.125, 0.875, 0.125], offset: [0.4375, 0.125, 0.4375], faces: cutFaces }, // rod
+    ];
+  }
+
+  // ── CAMPFIRE / SOUL CAMPFIRE ─────────────────────────────────────
+  if (id === "campfire" || id === "soul_campfire") {
+    return [{ size: [1, 0.4375, 1], offset: [0, 0, 0],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+
+  // ── DAYLIGHT DETECTOR ────────────────────────────────────────────
+  if (id === "daylight_detector") {
+    return [{ size: [1, 0.375, 1], offset: [0, 0, 0], faces }];
+  }
+
+  // ── FLOWER POT ───────────────────────────────────────────────────
+  if (id === "flower_pot" || id.startsWith("potted_")) {
+    return [{ size: [0.375, 0.375, 0.375], offset: [0.3125, 0, 0.3125], faces }];
+  }
+
+  // ── LECTERN ──────────────────────────────────────────────────────
+  if (id === "lectern") {
+    return [
+      // Base 16x2x16
+      { size: [1, 0.125, 1], offset: [0, 0, 0], faces },
+      // Post 4x12x4
+      { size: [0.25, 0.75, 0.25], offset: [0.375, 0.125, 0.375], faces },
+      // Reading surface 16x2x16 tilted (approx as flat top)
+      { size: [1, 0.125, 1], offset: [0, 0.875, 0], faces },
+    ];
+  }
+
+  // ── GRINDSTONE ───────────────────────────────────────────────────
+  if (id === "grindstone") {
+    // Two side pivots + central wheel; approximate as wheel + 2 legs.
+    return [
+      { size: [0.25, 0.5, 0.5], offset: [0, 0.25, 0.25], faces },
+      { size: [0.25, 0.5, 0.5], offset: [0.75, 0.25, 0.25], faces },
+      { size: [0.5, 0.75, 0.5], offset: [0.25, 0.125, 0.25], faces },
+    ];
+  }
+
+  // ── BELL ─────────────────────────────────────────────────────────
+  if (id === "bell") {
+    // Simplified bell body: 6×7×6 hanging near top.
+    return [{ size: [0.375, 0.4375, 0.375], offset: [0.3125, 0.375, 0.3125], faces }];
+  }
+
+  // ── BEACON ───────────────────────────────────────────────────────
+  if (id === "beacon") {
+    // Glass shell (full cube, transparent) + solid inner core.
+    return [
+      { size: [1, 1, 1], offset: [0, 0, 0], faces: { ...faces, transparent: true, cutout: true } },
+      { size: [0.5, 0.5, 0.5], offset: [0.25, 0.1875, 0.25],
+        faces: { top: "obsidian", bottom: "obsidian", north: "obsidian",
+                 south: "obsidian", east: "obsidian", west: "obsidian" } },
+    ];
+  }
+
+  // ── CONDUIT ──────────────────────────────────────────────────────
+  if (id === "conduit") {
+    return [{ size: [0.375, 0.375, 0.375], offset: [0.3125, 0.3125, 0.3125],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+
+  // ── END PORTAL FRAME ─────────────────────────────────────────────
+  if (id === "end_portal_frame") {
+    const parts: BlockPart[] = [
+      { size: [1, 0.8125, 1], offset: [0, 0, 0], faces },
+    ];
+    if (state.eye === "true") {
+      parts.push({ size: [0.5, 0.1875, 0.5], offset: [0.25, 0.8125, 0.25], faces });
+    }
+    return parts;
+  }
+
+  // ── DECORATED POT ────────────────────────────────────────────────
+  if (id === "decorated_pot") {
+    return [{ size: [0.875, 1, 0.875], offset: [0.0625, 0, 0.0625], faces }];
+  }
+
+  // ── TURTLE EGG / SEA PICKLE ──────────────────────────────────────
+  if (id === "turtle_egg") {
+    return [{ size: [0.4375, 0.4375, 0.4375], offset: [0.28125, 0, 0.28125],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+  if (id === "sea_pickle") {
+    return [{ size: [0.375, 0.375, 0.375], offset: [0.3125, 0, 0.3125],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+
+  // ── CANDLES ──────────────────────────────────────────────────────
+  if (id === "candle" || /^\w+_candle$/.test(id)) {
+    return [{ size: [0.125, 0.375, 0.125], offset: [0.4375, 0, 0.4375],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+
+  // ── CHORUS PLANT / FLOWER ────────────────────────────────────────
+  if (id === "chorus_plant" || id === "chorus_flower") {
+    return [{ size: [0.5, 0.5, 0.5], offset: [0.25, 0.25, 0.25], faces }];
+  }
+
+  // ── AMETHYST BUDS / CLUSTERS ─────────────────────────────────────
+  if (id === "amethyst_cluster" || id === "large_amethyst_bud" ||
+      id === "medium_amethyst_bud" || id === "small_amethyst_bud") {
+    const h = id === "amethyst_cluster" ? 0.4375
+            : id === "large_amethyst_bud" ? 0.3125
+            : id === "medium_amethyst_bud" ? 0.25 : 0.1875;
+    const w = id === "small_amethyst_bud" ? 0.1875 : 0.25;
+    return [{ size: [w, h, w], offset: [(1 - w) / 2, 0, (1 - w) / 2],
+              faces: { ...faces, transparent: true, cutout: true } }];
+  }
+
+  // Generic fallback: full cube.
   return [{ size: [1, 1, 1], offset: [0, 0, 0], faces }];
 }
 
