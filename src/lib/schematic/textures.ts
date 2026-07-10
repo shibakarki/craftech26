@@ -325,6 +325,40 @@ export function resolveFaces(blockId: string): FaceTextures {
     return all("smooth_stone", "smooth_stone", "smooth_stone_slab_side");
   }
 
+  // ── Slabs & stairs → resolve to the parent block's faces ─────────
+  // Handles wooden variants (planks), stone variants, sandstone, etc.
+  const slabOrStair = id.match(/^(.+)_(slab|stairs)$/);
+  if (slabOrStair) {
+    const parent = slabOrStair[1];
+    const woodPlanks = new Set([
+      "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+      "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped",
+    ]);
+    // Named remaps where the slab/stair parent differs from the block name.
+    const remap: Record<string, string> = {
+      brick: "bricks",
+      stone_brick: "stone_bricks",
+      mossy_stone_brick: "mossy_stone_bricks",
+      nether_brick: "nether_bricks",
+      red_nether_brick: "red_nether_bricks",
+      end_stone_brick: "end_stone_bricks",
+      deepslate_brick: "deepslate_bricks",
+      deepslate_tile: "deepslate_tiles",
+      polished_blackstone_brick: "polished_blackstone_bricks",
+      mud_brick: "mud_bricks",
+      tuff_brick: "tuff_bricks",
+      resin_brick: "resin_bricks",
+    };
+    let parentBlock = remap[parent] || parent;
+    if (woodPlanks.has(parent)) parentBlock = `${parent}_planks`;
+    if (parent === "bamboo_mosaic") parentBlock = "bamboo_mosaic";
+    if (parent === "petrified_oak") parentBlock = "oak_planks";
+    if (parent === "cut_copper" || parent.endsWith("_cut_copper")) parentBlock = parent;
+    // Delegate to resolveFaces so directional blocks (log-based, sandstone) get correct top/side.
+    return resolveFaces(parentBlock);
+  }
+
+
   // Magma block lives under a different name in the asset set.
   if (id === "magma_block" || id === "magma") return uniform("magma");
 
