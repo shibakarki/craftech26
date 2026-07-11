@@ -380,6 +380,13 @@ export type Database = {
             foreignKeyName: "community_submission_comments_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
             referencedRelation: "community_submissions"
             referencedColumns: ["id"]
           },
@@ -422,6 +429,13 @@ export type Database = {
             foreignKeyName: "community_submission_images_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_images_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
             referencedRelation: "community_submissions"
             referencedColumns: ["id"]
           },
@@ -454,6 +468,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "community_submission_likes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
           {
             foreignKeyName: "community_submission_likes_submission_id_fkey"
             columns: ["submission_id"]
@@ -728,6 +749,13 @@ export type Database = {
             foreignKeyName: "community_submission_comments_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
             referencedRelation: "community_submissions"
             referencedColumns: ["id"]
           },
@@ -739,6 +767,14 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      community_submission_stats: {
+        Row: {
+          comment_count: number | null
+          like_count: number | null
+          submission_id: string | null
+        }
+        Relationships: []
       }
       community_submissions_public: {
         Row: {
