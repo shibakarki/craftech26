@@ -169,11 +169,79 @@ export function resolveFaces(blockId: string): FaceTextures {
   const carpetMatch = id.match(/^(\w+)_carpet$/);
   if (carpetMatch) return uniform(`${carpetMatch[1]}_wool`);
 
-  // Chests are normally entity-rendered; approximate with planks.
+  // Chests are entity-rendered in vanilla; approximate with dedicated
+  // chest atlas textures when available, and fall back to planks.
   if (id === "chest" || id === "trapped_chest") {
-    return all("oak_planks", "oak_planks", "oak_planks");
+    const prefix = id === "trapped_chest" ? "trapped_chest" : "chest";
+    const f = facing as "north" | "south" | "east" | "west";
+    const front: FaceTextures = {
+      top: `${prefix}_top`,
+      bottom: `${prefix}_top`,
+      north: `${prefix}_side`, south: `${prefix}_side`,
+      east: `${prefix}_side`, west: `${prefix}_side`,
+    };
+    if (f === "north" || f === "south" || f === "east" || f === "west") {
+      front[f] = `${prefix}_front`;
+    } else {
+      front.north = `${prefix}_front`;
+    }
+    return front;
   }
-  if (id === "ender_chest") return uniform("obsidian");
+  if (id === "ender_chest") {
+    const f = facing as "north" | "south" | "east" | "west";
+    const front: FaceTextures = {
+      top: "ender_chest_top", bottom: "ender_chest_top",
+      north: "ender_chest_side", south: "ender_chest_side",
+      east: "ender_chest_side", west: "ender_chest_side",
+    };
+    if (f === "north" || f === "south" || f === "east" || f === "west") {
+      front[f] = "ender_chest_front";
+    } else {
+      front.north = "ender_chest_front";
+    }
+    return front;
+  }
+
+  // Shulker boxes — colored variants + uncolored. Vanilla stores side/top
+  // separately per color; approximate by uniform texture.
+  if (id === "shulker_box") {
+    return uniform("shulker_box");
+  }
+  const shulker = id.match(/^(\w+)_shulker_box$/);
+  if (shulker) {
+    return uniform(`${shulker[1]}_shulker_box`);
+  }
+
+  // Barrel — top swaps to open texture based on `open` state.
+  if (id === "barrel") {
+    const open = state.open === "true";
+    const top = open ? "barrel_top_open" : "barrel_top";
+    // Barrel `facing` points along the axis of the lid.
+    if (facing === "up" || !facing) {
+      return all(top, "barrel_bottom", "barrel_side");
+    }
+    if (facing === "down") return all("barrel_bottom", top, "barrel_side");
+    const f: FaceTextures = {
+      top: "barrel_side", bottom: "barrel_side",
+      north: "barrel_side", south: "barrel_side",
+      east: "barrel_side", west: "barrel_side",
+    };
+    const opp = { north: "south", south: "north", east: "west", west: "east" } as const;
+    f[facing as "north"|"south"|"east"|"west"] = top;
+    f[opp[facing as "north"|"south"|"east"|"west"]] = "barrel_bottom";
+    return f;
+  }
+
+  // Crafter — distinct top / bottom / side textures.
+  if (id === "crafter") {
+    const triggered = state.triggered === "true";
+    const crafting = state.crafting === "true";
+    const topTex = triggered ? "crafter_top_triggered" : "crafter_top";
+    const northTex = crafting ? "crafter_north_crafting" : "crafter_north";
+    return { top: topTex, bottom: "crafter_bottom",
+             north: northTex, south: "crafter_south",
+             east: "crafter_east", west: "crafter_west" };
+  }
 
   // Wall torch reuses the torch texture.
   if (id === "wall_torch") return uniform("torch");

@@ -655,6 +655,44 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
               faces: { ...faces, transparent: true, cutout: true } }];
   }
 
+  // ── CHESTS ───────────────────────────────────────────────────────
+  // 14×10×14 body inset by 1px, plus a small latch on the front face.
+  if (id === "chest" || id === "trapped_chest" || id === "ender_chest") {
+    const body: BlockPart = {
+      size: [0.875, 0.875, 0.875],
+      offset: [0.0625, 0, 0.0625],
+      faces,
+    };
+    const f = facing || "north";
+    // Latch: 2×4×1 tab on the front, centered horizontally, upper half.
+    const l = 0.0625; // 1px thick
+    const w = 0.125;  // 2px wide
+    const h = 0.25;   // 4px tall
+    let latch: BlockPart | null = null;
+    const y = 0.4375;
+    if (f === "north") latch = { size: [w, h, l], offset: [0.4375, y, 0], faces };
+    else if (f === "south") latch = { size: [w, h, l], offset: [0.4375, y, 1 - l], faces };
+    else if (f === "west")  latch = { size: [l, h, w], offset: [0, y, 0.4375], faces };
+    else if (f === "east")  latch = { size: [l, h, w], offset: [1 - l, y, 0.4375], faces };
+    return latch ? [body, latch] : [body];
+  }
+
+  // ── SHULKER BOXES ────────────────────────────────────────────────
+  // Closed shulker box is effectively a full cube; approximate with a
+  // 16×12 base + 16×4 lid to hint at the split.
+  if (id === "shulker_box" || /^\w+_shulker_box$/.test(id)) {
+    return [
+      { size: [1, 0.75, 1], offset: [0, 0, 0], faces },
+      { size: [1, 0.25, 1], offset: [0, 0.75, 0], faces },
+    ];
+  }
+
+  // ── BARREL ───────────────────────────────────────────────────────
+  // Full cube; texture handles open/closed lid.
+  if (id === "barrel") {
+    return [{ size: [1, 1, 1], offset: [0, 0, 0], faces }];
+  }
+
   // Generic fallback: full cube.
   return [{ size: [1, 1, 1], offset: [0, 0, 0], faces }];
 }
