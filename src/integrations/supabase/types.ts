@@ -333,6 +333,72 @@ export type Database = {
           },
         ]
       }
+      community_submission_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          parent_id: string | null
+          submission_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          submission_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          submission_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_submission_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_comments_with_usernames"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_submission_images: {
         Row: {
           created_at: string
@@ -363,11 +429,61 @@ export type Database = {
             foreignKeyName: "community_submission_images_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_images_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
             referencedRelation: "community_submissions"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "community_submission_images_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_submission_likes: {
+        Row: {
+          created_at: string
+          id: string
+          submission_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          submission_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          submission_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_submission_likes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_likes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_likes_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
             referencedRelation: "community_submissions_public"
@@ -602,6 +718,63 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      community_submission_comments_with_usernames: {
+        Row: {
+          content: string | null
+          created_at: string | null
+          id: string | null
+          parent_id: string | null
+          submission_id: string | null
+          updated_at: string | null
+          user_id: string | null
+          username: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_submission_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_comments_with_usernames"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submission_stats"
+            referencedColumns: ["submission_id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "community_submissions_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_submission_stats: {
+        Row: {
+          comment_count: number | null
+          like_count: number | null
+          submission_id: string | null
+        }
+        Relationships: []
       }
       community_submissions_public: {
         Row: {
