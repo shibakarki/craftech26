@@ -416,7 +416,17 @@ const IsometricBlockIcon = ({ blockId, size = 40, className = '' }: Props) => {
     }
     (async () => {
       let url: string | null = null;
-      if (isNonFullCube(blockId)) {
+      const cid = blockId.replace(/^minecraft:/, '').split('[')[0].split('{')[0].trim().toLowerCase();
+      if (cid === 'chest') {
+        url = await renderChestIcon('normal', size);
+      } else if (cid === 'trapped_chest') {
+        url = await renderChestIcon('trapped', size);
+      } else if (cid === 'ender_chest') {
+        url = await renderChestIcon('ender', size);
+      } else if (cid.endsWith('_slab')) {
+        url = await renderSlabIcon(blockId, size);
+        if (!url) url = await renderIsometric(blockId, size);
+      } else if (isNonFullCube(blockId)) {
         url = await loadBlockFlat(blockId);
         if (!url) url = await renderIsometric(blockId, size);
       } else {
