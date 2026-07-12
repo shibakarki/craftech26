@@ -108,7 +108,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
 /** Draw a textured face as a parallelogram. p1=origin, p2=u-axis (1,0), p3=v-axis (0,1) */
 function drawFace(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+  img: HTMLImageElement | HTMLCanvasElement,
   p1: { x: number; y: number },
   p2: { x: number; y: number },
   p3: { x: number; y: number },
