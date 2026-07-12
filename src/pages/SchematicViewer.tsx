@@ -185,58 +185,12 @@ const SchematicViewerPage = () => {
               </Card>
             )}
 
-            {/* Render settings */}
-            {state.kind === "ready" && (
-              <Card>
-                <CardContent className="p-4 space-y-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Settings2 className="h-4 w-4 text-primary" /> Render settings
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs">Ambient light: {settings.ambient.toFixed(2)}</Label>
-                    <Slider value={[settings.ambient]} min={0} max={2} step={0.05}
-                      onValueChange={([v]) => updateSetting("ambient", v)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs">Sun intensity: {settings.sun.toFixed(2)}</Label>
-                    <Slider value={[settings.sun]} min={0} max={2} step={0.05}
-                      onValueChange={([v]) => updateSetting("sun", v)} />
-                  </div>
-                  <Toggle label="Textures" v={settings.textures} on={(v) => updateSetting("textures", v)} />
-                  <Toggle label="Wireframe" v={settings.wireframe} on={(v) => updateSetting("wireframe", v)} />
-                  <Toggle label="Shadows" v={settings.shadows} on={(v) => updateSetting("shadows", v)} />
-                  <Toggle label="Grid floor" v={settings.grid} on={(v) => updateSetting("grid", v)} />
-                  <Button variant="outline" size="sm" className="w-full gap-1.5"
-                    onClick={() => viewerRef.current?.exportPNG(`${state.fileName}.png`)}>
-                    <ImageIcon className="h-4 w-4" /> Export PNG
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Block palette */}
-            {state.kind === "ready" && (
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold mb-2">
-                    <Layers className="h-4 w-4 text-primary" /> Block palette
-                    <Badge variant="secondary" className="text-[10px] ml-auto">{sortedPalette.length}</Badge>
-                  </div>
-                  <ScrollArea className="h-[280px] pr-2">
-                    <div className="space-y-1">
-                      {sortedPalette.map(([id, count]) => (
-                        <div key={id} className="flex items-center gap-2 p-1.5 rounded hover:bg-muted/40">
-                          <IsometricBlockIcon blockId={id} size={28} />
-                          <span className="text-xs flex-1 truncate">
-                            {id.replace(/^minecraft:/, "").replace(/_/g, " ")}
-                          </span>
-                          <span className="text-xs font-semibold tabular-nums">{count.toLocaleString()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </CardContent>
-              </Card>
+            {/* Materials — same as build details page */}
+            {state.kind === "ready" && presetFileUrl && (
+              <MaterialList
+                schematicUrl={presetFileUrl}
+                buildTitle={state.fileName}
+              />
             )}
           </aside>
 
@@ -252,7 +206,7 @@ const SchematicViewerPage = () => {
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     {state.kind === "ready"
-                      ? `Models: ${modelStats.loaded}/${state.grid.palette.length} · Textures: ${texStats.loaded}${texStats.failed ? ` (${texStats.failed} missing)` : ""}`
+                      ? `${state.grid.totalBlocks.toLocaleString()} blocks · ${state.grid.palette.length} unique types`
                       : "Drop a schematic to begin"}
                   </p>
                 </div>
@@ -295,7 +249,7 @@ const SchematicViewerPage = () => {
                     <Loader2 className="h-5 w-5 animate-spin" /> Loading 3D engine…
                   </div>
                 }>
-                  <SchematicViewer3D ref={viewerRef} grid={state.grid} settings={settings} />
+                  <SchematicViewer3D ref={viewerRef} grid={state.grid} settings={DEFAULT_SETTINGS} />
                 </Suspense>
               )}
             </div>
@@ -314,13 +268,6 @@ const Row = ({ k, v }: { k: string; v: string }) => (
   <div className="flex justify-between text-xs">
     <span className="text-muted-foreground">{k}</span>
     <span className="font-medium tabular-nums">{v}</span>
-  </div>
-);
-
-const Toggle = ({ label, v, on }: { label: string; v: boolean; on: (v: boolean) => void }) => (
-  <div className="flex items-center justify-between">
-    <Label className="text-xs">{label}</Label>
-    <Switch checked={v} onCheckedChange={on} />
   </div>
 );
 
