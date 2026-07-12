@@ -169,37 +169,19 @@ export function resolveFaces(blockId: string): FaceTextures {
   const carpetMatch = id.match(/^(\w+)_carpet$/);
   if (carpetMatch) return uniform(`${carpetMatch[1]}_wool`);
 
-  // Chests are entity-rendered in vanilla; approximate with dedicated
-  // chest atlas textures when available, and fall back to planks.
-  if (id === "chest" || id === "trapped_chest") {
-    const prefix = id === "trapped_chest" ? "trapped_chest" : "chest";
-    const f = facing as "north" | "south" | "east" | "west";
-    const front: FaceTextures = {
-      top: `${prefix}_top`,
-      bottom: `${prefix}_top`,
-      north: `${prefix}_side`, south: `${prefix}_side`,
-      east: `${prefix}_side`, west: `${prefix}_side`,
-    };
-    if (f === "north" || f === "south" || f === "east" || f === "west") {
-      front[f] = `${prefix}_front`;
-    } else {
-      front.north = `${prefix}_front`;
-    }
-    return front;
+  // Chests are entity-rendered in vanilla — the block texture atlas has no
+  // chest_top/side/front files, so we approximate with the closest planks/
+  // stone texture that actually exists in the asset set. This keeps the 3D
+  // viewer from showing missing-texture magenta.
+  if (id === "chest") {
+    return uniform("oak_planks");
+  }
+  if (id === "trapped_chest") {
+    // Slightly darker wood + red tint hint to distinguish from a regular chest.
+    return { ...uniform("dark_oak_planks"), tint: "#e07070" };
   }
   if (id === "ender_chest") {
-    const f = facing as "north" | "south" | "east" | "west";
-    const front: FaceTextures = {
-      top: "ender_chest_top", bottom: "ender_chest_top",
-      north: "ender_chest_side", south: "ender_chest_side",
-      east: "ender_chest_side", west: "ender_chest_side",
-    };
-    if (f === "north" || f === "south" || f === "east" || f === "west") {
-      front[f] = "ender_chest_front";
-    } else {
-      front.north = "ender_chest_front";
-    }
-    return front;
+    return uniform("obsidian");
   }
 
   // Shulker boxes — colored variants + uncolored. Vanilla stores side/top
