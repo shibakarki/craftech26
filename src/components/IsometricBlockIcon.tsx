@@ -235,6 +235,167 @@ async function loadItemFlat(blockId: string): Promise<string | null> {
   return c.toDataURL('image/png');
 }
 
+/**
+ * Render a bottom-slab icon: same isometric projection as a full block, but
+ * only the lower half is drawn (top face is lowered, sides are half height).
+ */
+async function renderSlabIcon(blockId: string, size: number): Promise<string | null> {
+  const faces = resolveFaces(blockId);
+  const [topImg, sideImg, leftImg] = await Promise.all([
+    loadImage(`${ASSET_BASE}/${faces.top}.png`),
+    loadImage(`${ASSET_BASE}/${faces.east}.png`),
+    loadImage(`${ASSET_BASE}/${faces.south}.png`),
+  ]);
+  if (!topImg || !sideImg || !leftImg) return null;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+
+  const W = size, H = size;
+  const pad = Math.max(2, Math.floor(size * 0.06));
+  const cw = W - pad * 2;
+  const halfW = cw / 2;
+  const quarterW = cw / 4;
+  const halfH = halfW / 2; // side face is half the normal 2D height
+  const cx = W / 2;
+  // Center the half-cube vertically within the same footprint as a full cube.
+  const totalH = halfW + halfH;
+  const top = (H - totalH) / 2 + halfW / 2;
+
+  const T  = { x: cx,          y: top };
+  const R  = { x: cx + halfW,  y: top + quarterW };
+  const B  = { x: cx,          y: top + halfW };
+  const L  = { x: cx - halfW,  y: top + quarterW };
+  const Rb = { x: cx + halfW,  y: top + quarterW + halfH };
+  const Bb = { x: cx,          y: top + halfW + halfH };
+  const Lb = { x: cx - halfW,  y: top + quarterW + halfH };
+
+  // Slabs only use the bottom half of the side texture — sample it by drawing
+  // the side texture into a half-height offscreen canvas first.
+  const sideHalf = (img: HTMLImageElement): HTMLCanvasElement => {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = Math.max(1, Math.floor(img.height / 2));
+    const cctx = c.getContext('2d')!;
+    cctx.imageSmoothingEnabled = false;
+    // Bottom half of the texture (v = 8..16 in a 16-tall texture).
+    cctx.drawImage(img, 0, Math.floor(img.height / 2), img.width, c.height, 0, 0, img.width, c.height);
+    return c;
+  };
+  const sideCanvas = sideHalf(sideImg);
+  const leftCanvas = sideHalf(leftImg);
+
+  const topTint = faces.tint && (!faces.tintFaces || faces.tintFaces.includes('top')) ? faces.tint : undefined;
+  drawFace(ctx, topImg, L, T, B, 1.0, topTint);
+  const rightTint = faces.tint && (!faces.tintFaces || faces.tintFaces.includes('east')) ? faces.tint : undefined;
+  drawFace(ctx, sideCanvas, B, R, Bb, 0.85, rightTint);
+  const leftTint = faces.tint && (!faces.tintFaces || faces.tintFaces.includes('south')) ? faces.tint : undefined;
+  drawFace(ctx, leftCanvas, L, B, Lb, 0.7, leftTint);
+
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(T.x, T.y); ctx.lineTo(R.x, R.y); ctx.lineTo(Rb.x, Rb.y);
+  ctx.lineTo(Bb.x, Bb.y); ctx.lineTo(Lb.x, Lb.y); ctx.lineTo(L.x, L.y);
+  ctx.closePath(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(B.x, B.y); ctx.lineTo(T.x, T.y);
+  ctx.moveTo(B.x, B.y); ctx.lineTo(L.x, L.y);
+  ctx.moveTo(B.x, B.y); ctx.lineTo(R.x, R.y);
+  ctx.moveTo(B.x, B.y); ctx.lineTo(Bb.x, Bb.y);
+  ctx.stroke();
+
+  return canvas.toDataURL('image/png');
+}
+
+/**
+ * Render a chest icon by compositing the vanilla chest entity texture
+ * (single-chest 64x64 atlas) into per-face canvases and projecting them
+ * isometrically. `kind` picks the atlas + tint.
+ */
+async function renderChestIcon(
+  kind: 'normal' | 'trapped' | 'ender',
+  size: number,
+): Promise<string | null> {
+  const url = kind === 'ender'
+    ? `${ENTITY_CHEST_BASE}/ender.png`
+    : `${ENTITY_CHEST_BASE}/normal.png`;
+  const src = await loadImage(url);
+  if (!src) return null;
+  const tint = kind === 'trapped' ? '#ff6060' : undefined;
+
+  const mk = (w: number, h: number) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const cctx = c.getContext('2d')!;
+    cctx.imageSmoothingEnabled = false;
+    return { c, ctx: cctx };
+  };
+
+  // Top of the closed chest is the top of the lid: (28, 0, 14, 14).
+  const topF = mk(16, 16);
+  topF.ctx.drawImage(src, 28, 0, 14, 14, 1, 1, 14, 14);
+
+  // Front: lid front strip (14, 14, 14, 5) stacked over body front (14, 33, 14, 10).
+  // Chest is 15px tall total; padded to 16 with 1px transparent margin.
+  const frontF = mk(16, 16);
+  frontF.ctx.drawImage(src, 14, 14, 14, 5, 1, 1, 14, 5);
+  frontF.ctx.drawImage(src, 14, 33, 14, 10, 1, 6, 14, 10);
+  // Latch/knob (1, 1, 2, 4) centered on the front seam.
+  frontF.ctx.drawImage(src, 1, 1, 2, 4, 7, 4, 2, 4);
+
+  // Side: lid side (0, 14, 14, 5) + body side (0, 33, 14, 10).
+  const sideF = mk(16, 16);
+  sideF.ctx.drawImage(src, 0, 14, 14, 5, 1, 1, 14, 5);
+  sideF.ctx.drawImage(src, 0, 33, 14, 10, 1, 6, 14, 10);
+
+  // Compose isometric — reuses the standard cube layout so the icon lines up
+  // with other blocks in the material list.
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+
+  const W = size, H = size;
+  const pad = Math.max(2, Math.floor(size * 0.06));
+  const cw = W - pad * 2;
+  const halfW = cw / 2;
+  const quarterW = cw / 4;
+  const cx = W / 2;
+  const totalH = halfW + halfW;
+  const top = (H - totalH) / 2;
+
+  const T  = { x: cx,          y: top };
+  const R  = { x: cx + halfW,  y: top + quarterW };
+  const B  = { x: cx,          y: top + halfW };
+  const L  = { x: cx - halfW,  y: top + quarterW };
+  const Rb = { x: cx + halfW,  y: top + quarterW + halfW };
+  const Bb = { x: cx,          y: top + halfW + halfW };
+  const Lb = { x: cx - halfW,  y: top + quarterW + halfW };
+
+  drawFace(ctx, topF.c, L, T, B, 1.0, tint);
+  // Right face = the chest side (no knob) so the latch sits only on the front.
+  drawFace(ctx, sideF.c, B, R, Bb, 0.85, tint);
+  // Left face = the chest front, showing the latch pointing at the viewer.
+  drawFace(ctx, frontF.c, L, B, Lb, 0.7, tint);
+
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(T.x, T.y); ctx.lineTo(R.x, R.y); ctx.lineTo(Rb.x, Rb.y);
+  ctx.lineTo(Bb.x, Bb.y); ctx.lineTo(Lb.x, Lb.y); ctx.lineTo(L.x, L.y);
+  ctx.closePath(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(B.x, B.y); ctx.lineTo(T.x, T.y);
+  ctx.moveTo(B.x, B.y); ctx.lineTo(L.x, L.y);
+  ctx.moveTo(B.x, B.y); ctx.lineTo(R.x, R.y);
+  ctx.moveTo(B.x, B.y); ctx.lineTo(Bb.x, Bb.y);
+  ctx.stroke();
+
+  return canvas.toDataURL('image/png');
+}
+
 interface Props {
   blockId: string;
   size?: number;
