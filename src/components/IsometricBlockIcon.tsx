@@ -7,6 +7,9 @@ const ASSET_BASE =
 const ITEM_BASE =
   'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/item';
 
+const ENTITY_CHEST_BASE =
+  'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.11/assets/minecraft/textures/entity/chest';
+
 // Cache rendered icons by `${blockId}@${size}`
 const renderCache = new Map<string, string>();
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
@@ -28,6 +31,9 @@ const FLAT_EXACT = new Set<string>([
   'big_dripleaf', 'big_dripleaf_stem', 'spore_blossom', 'cave_vines',
   'cave_vines_plant', 'weeping_vines', 'weeping_vines_plant',
   'twisting_vines', 'twisting_vines_plant',
+  // Torches (plain names — the `_torch` suffix rule already covers wall/soul/redstone
+  // variants like `wall_torch`, `soul_torch`, `redstone_torch`).
+  'torch',
   // Non-full cubes that should use their flat inventory sprite in lists.
   'hopper', 'cauldron', 'water_cauldron', 'lava_cauldron', 'powder_snow_cauldron',
   'composter', 'brewing_stand', 'end_portal_frame', 'enchanting_table',
@@ -46,7 +52,9 @@ const FLAT_SUFFIXES = [
   '_bed', '_candle', '_amethyst_bud', '_amethyst_cluster',
 ];
 
-const FLAT_INCLUDES = ['_slab', '_stairs'];
+// Stairs still fall through to the flat sprite fallback; slabs are handled by
+// a dedicated half-cube isometric renderer below.
+const FLAT_INCLUDES = ['_stairs'];
 
 function isNonFullCube(rawId: string): boolean {
   const id = rawId.replace(/^minecraft:/, '').split('[')[0].split('{')[0].trim().toLowerCase();
@@ -59,7 +67,11 @@ function isNonFullCube(rawId: string): boolean {
 async function loadBlockFlat(blockId: string): Promise<string | null> {
   const cleanId = blockId.replace(/^minecraft:/, '').split('[')[0].split('{')[0].trim().toLowerCase();
   // Try item texture first (Minecraft inventory sprite), then block texture.
-  const candidates: string[] = [`${ITEM_BASE}/${cleanId}.png`, `${ASSET_BASE}/${cleanId}.png`];
+  // Torches only exist as block/*.png in this asset set.
+  const isTorch = cleanId === 'torch' || cleanId.endsWith('_torch');
+  const candidates: string[] = isTorch
+    ? [`${ASSET_BASE}/${cleanId}.png`]
+    : [`${ITEM_BASE}/${cleanId}.png`, `${ASSET_BASE}/${cleanId}.png`];
   // Door inventory icons live under item/<wood>_door for vanilla.
   if (cleanId.endsWith('_door') || cleanId.endsWith('_trapdoor')) {
     candidates.unshift(`${ITEM_BASE}/${cleanId}.png`);
