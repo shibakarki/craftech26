@@ -3,25 +3,19 @@ import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import {
   Upload, Box, Sparkles, AlertTriangle, RotateCcw, Loader2,
-  Boxes, Image as ImageIcon, Settings2, Layers, FileBox,
+  Boxes, FileBox,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import IsometricBlockIcon from "@/components/IsometricBlockIcon";
+import MaterialList from "@/components/MaterialList";
 import {
   detectFormat, parseSchematic, type BlockFormat, type VoxelGrid,
 } from "@/lib/schematic/parser";
-import { onTextureLoad } from "@/lib/schematic/textures";
-import { onModelLoad } from "@/lib/schematic/mcModel";
 import type { RenderSettings, SchematicViewer3DHandle } from "@/components/schematic-viewer/SchematicViewer3D";
 
 const SchematicViewer3D = lazy(() => import("@/components/schematic-viewer/SchematicViewer3D"));
@@ -49,38 +43,10 @@ const SchematicViewerPage = () => {
   const { user } = useAuth();
   const [state, setState] = useState<ViewState>({ kind: "empty" });
   const [dragOver, setDragOver] = useState(false);
-  const [settings, setSettings] = useState<RenderSettings>(DEFAULT_SETTINGS);
-  const [texStats, setTexStats] = useState({ loaded: 0, failed: 0 });
-  const [modelStats, setModelStats] = useState({ loaded: 0, failed: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<SchematicViewer3DHandle>(null);
 
   const presetFileUrl = params.get("file");
-
-  // Track texture loads while a build is shown.
-  useEffect(() => {
-    if (state.kind !== "ready") return;
-    setTexStats({ loaded: 0, failed: 0 });
-    const off = onTextureLoad(({ ok }) => {
-      setTexStats((s) => ({
-        loaded: s.loaded + (ok ? 1 : 0),
-        failed: s.failed + (ok ? 0 : 1),
-      }));
-    });
-    return () => { off(); };
-  }, [state.kind, state.kind === "ready" ? state.fileName : ""]);
-
-  useEffect(() => {
-    if (state.kind !== "ready") return;
-    setModelStats({ loaded: 0, failed: 0 });
-    const off = onModelLoad(({ ok }) => {
-      setModelStats((s) => ({
-        loaded: s.loaded + (ok ? 1 : 0),
-        failed: s.failed + (ok ? 0 : 1),
-      }));
-    });
-    return () => { off(); };
-  }, [state.kind, state.kind === "ready" ? state.fileName : ""]);
 
   const processBuffer = useCallback(async (buffer: ArrayBuffer, fileName: string, format: BlockFormat) => {
     setState({ kind: "loading", progress: 30, label: "Parsing schematic…" });
@@ -155,15 +121,6 @@ const SchematicViewerPage = () => {
     ? `${state.grid.sizeX} × ${state.grid.sizeY} × ${state.grid.sizeZ}`
     : null;
 
-  const sortedPalette = useMemo(() => {
-    if (state.kind !== "ready") return [];
-    return Array.from(state.grid.counts.entries())
-      .sort((a, b) => b[1] - a[1]);
-  }, [state]);
-
-  const updateSetting = <K extends keyof RenderSettings>(k: K, v: RenderSettings[K]) =>
-    setSettings((s) => ({ ...s, [k]: v }));
-
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -228,58 +185,12 @@ const SchematicViewerPage = () => {
               </Card>
             )}
 
-            {/* Render settings */}
-            {state.kind === "ready" && (
-              <Card>
-                <CardContent className="p-4 space-y-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Settings2 className="h-4 w-4 text-primary" /> Render settings
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs">Ambient light: {settings.ambient.toFixed(2)}</Label>
-                    <Slider value={[settings.ambient]} min={0} max={2} step={0.05}
-                      onValueChange={([v]) => updateSetting("ambient", v)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs">Sun intensity: {settings.sun.toFixed(2)}</Label>
-                    <Slider value={[settings.sun]} min={0} max={2} step={0.05}
-                      onValueChange={([v]) => updateSetting("sun", v)} />
-                  </div>
-                  <Toggle label="Textures" v={settings.textures} on={(v) => updateSetting("textures", v)} />
-                  <Toggle label="Wireframe" v={settings.wireframe} on={(v) => updateSetting("wireframe", v)} />
-                  <Toggle label="Shadows" v={settings.shadows} on={(v) => updateSetting("shadows", v)} />
-                  <Toggle label="Grid floor" v={settings.grid} on={(v) => updateSetting("grid", v)} />
-                  <Button variant="outline" size="sm" className="w-full gap-1.5"
-                    onClick={() => viewerRef.current?.exportPNG(`${state.fileName}.png`)}>
-                    <ImageIcon className="h-4 w-4" /> Export PNG
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Block palette */}
-            {state.kind === "ready" && (
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold mb-2">
-                    <Layers className="h-4 w-4 text-primary" /> Block palette
-                    <Badge variant="secondary" className="text-[10px] ml-auto">{sortedPalette.length}</Badge>
-                  </div>
-                  <ScrollArea className="h-[280px] pr-2">
-                    <div className="space-y-1">
-                      {sortedPalette.map(([id, count]) => (
-                        <div key={id} className="flex items-center gap-2 p-1.5 rounded hover:bg-muted/40">
-                          <IsometricBlockIcon blockId={id} size={28} />
-                          <span className="text-xs flex-1 truncate">
-                            {id.replace(/^minecraft:/, "").replace(/_/g, " ")}
-                          </span>
-                          <span className="text-xs font-semibold tabular-nums">{count.toLocaleString()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </CardContent>
-              </Card>
+            {/* Materials — same as build details page */}
+            {state.kind === "ready" && presetFileUrl && (
+              <MaterialList
+                schematicUrl={presetFileUrl}
+                buildTitle={state.fileName}
+              />
             )}
           </aside>
 
@@ -295,7 +206,7 @@ const SchematicViewerPage = () => {
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     {state.kind === "ready"
-                      ? `Models: ${modelStats.loaded}/${state.grid.palette.length} · Textures: ${texStats.loaded}${texStats.failed ? ` (${texStats.failed} missing)` : ""}`
+                      ? `${state.grid.totalBlocks.toLocaleString()} blocks · ${state.grid.palette.length} unique types`
                       : "Drop a schematic to begin"}
                   </p>
                 </div>
@@ -338,7 +249,7 @@ const SchematicViewerPage = () => {
                     <Loader2 className="h-5 w-5 animate-spin" /> Loading 3D engine…
                   </div>
                 }>
-                  <SchematicViewer3D ref={viewerRef} grid={state.grid} settings={settings} />
+                  <SchematicViewer3D ref={viewerRef} grid={state.grid} settings={DEFAULT_SETTINGS} />
                 </Suspense>
               )}
             </div>
@@ -357,13 +268,6 @@ const Row = ({ k, v }: { k: string; v: string }) => (
   <div className="flex justify-between text-xs">
     <span className="text-muted-foreground">{k}</span>
     <span className="font-medium tabular-nums">{v}</span>
-  </div>
-);
-
-const Toggle = ({ label, v, on }: { label: string; v: boolean; on: (v: boolean) => void }) => (
-  <div className="flex items-center justify-between">
-    <Label className="text-xs">{label}</Label>
-    <Switch checked={v} onCheckedChange={on} />
   </div>
 );
 
