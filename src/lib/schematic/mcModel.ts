@@ -224,6 +224,11 @@ export function resolveBlockModel(blockId: string): Promise<ResolvedModel> {
       rotY = a.y || rotY;
     }
     if (elements.length === 0) {
+      const synth = synthesizeBuiltinModel(bare);
+      if (synth) {
+        emitModelLoad(blockId, true);
+        return { elements: synth, rotX, rotY };
+      }
       emitModelLoad(blockId, false);
       return { elements: [], rotX, rotY, fallback: true };
     }
@@ -232,4 +237,44 @@ export function resolveBlockModel(blockId: string): Promise<ResolvedModel> {
   })();
   resolvedCache.set(blockId, p);
   return p;
+}
+
+/**
+ * Vanilla chests / shulker boxes use builtin/entity models with no elements.
+ * Provide a hand-authored approximation so they render as a real chest-shaped
+ * box instead of falling back to a flat colored cube.
+ */
+function synthesizeBuiltinModel(bare: string): ModelElement[] | null {
+  const chestTex =
+    bare === "ender_chest" ? "obsidian" :
+    bare === "trapped_chest" ? "dark_oak_planks" :
+    bare === "chest" ? "oak_planks" :
+    null;
+  if (chestTex) {
+    const face = { texture: chestTex } as ModelFace;
+    const body: ModelElement = {
+      from: [1, 0, 1], to: [15, 10, 15],
+      faces: { up: face, down: face, north: face, south: face, east: face, west: face },
+    };
+    const latch: ModelElement = {
+      from: [7, 7, 15], to: [9, 11, 16],
+      faces: { up: face, down: face, north: face, south: face, east: face, west: face },
+    };
+    return [body, latch];
+  }
+  const shulkerMatch = bare.match(/^(\w+_)?shulker_box$/);
+  if (shulkerMatch) {
+    const tex = bare;
+    const face = { texture: tex } as ModelFace;
+    const bottom: ModelElement = {
+      from: [0, 0, 0], to: [16, 8, 16],
+      faces: { up: face, down: face, north: face, south: face, east: face, west: face },
+    };
+    const top: ModelElement = {
+      from: [0, 8, 0], to: [16, 16, 16],
+      faces: { up: face, down: face, north: face, south: face, east: face, west: face },
+    };
+    return [bottom, top];
+  }
+  return null;
 }
