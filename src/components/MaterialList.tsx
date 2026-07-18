@@ -12,6 +12,7 @@ interface MaterialListProps {
   schematicUrl: string | null | undefined;
   buildTitle?: string;
   buildId?: string;
+  hideView3D?: boolean;
 }
 
 // Format large numbers with commas
@@ -29,7 +30,7 @@ const getStackInfo = (quantity: number, stackSize: number = 64): string => {
   return `${stacks} stack${stacks > 1 ? 's' : ''} + ${remaining}`;
 };
 
-const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) => {
+const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: MaterialListProps) => {
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
@@ -120,10 +121,10 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
   return (
     <div className="bg-muted/50 rounded-lg sm:rounded-xl p-3 sm:p-4">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <button 
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-2 hover:text-primary transition-colors"
+          className="flex items-center gap-2 hover:text-primary transition-colors min-w-0"
         >
           <Package className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
           <h3 className="text-sm sm:text-base font-semibold">Required Materials</h3>
@@ -138,7 +139,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId }: MaterialListProps) 
         </button>
         
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {schematicUrl && (
+          {schematicUrl && !hideView3D && (
             <Button
               variant="outline"
               size="sm"
