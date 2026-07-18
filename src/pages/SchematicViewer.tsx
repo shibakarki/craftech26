@@ -140,7 +140,8 @@ const SchematicViewerPage = () => {
         <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
           {/* SIDEBAR */}
           <aside className="space-y-4">
-            {/* Drop zone */}
+            {/* Drop zone - hide when opened from a URL */}
+            {!presetFileUrl && (
             <Card>
               <CardContent
                 className={`p-4 transition-colors ${dragOver ? "bg-primary/10" : ""}`}
@@ -168,6 +169,7 @@ const SchematicViewerPage = () => {
                 />
               </CardContent>
             </Card>
+            )}
 
             {/* Stats */}
             {state.kind === "ready" && (
@@ -190,6 +192,7 @@ const SchematicViewerPage = () => {
               <MaterialList
                 schematicUrl={presetFileUrl}
                 buildTitle={state.fileName}
+                hideView3D
               />
             )}
           </aside>
