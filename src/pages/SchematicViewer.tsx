@@ -45,8 +45,27 @@ const SchematicViewerPage = () => {
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<SchematicViewer3DHandle>(null);
+  const [buildId, setBuildId] = useState<string | undefined>(undefined);
 
   const presetFileUrl = params.get("file");
+
+  // If this viewer was opened from a build's "View 3D" link, look up the
+  // matching build row so MaterialList uses the exact same source (admin
+  // edits + cached counts) as the build details page.
+  useEffect(() => {
+    let cancelled = false;
+    setBuildId(undefined);
+    if (!presetFileUrl) return;
+    (async () => {
+      const { data } = await supabase
+        .from("builds")
+        .select("id")
+        .eq("schematic_file_url", presetFileUrl)
+        .maybeSingle();
+      if (!cancelled && data?.id) setBuildId(data.id);
+    })();
+    return () => { cancelled = true; };
+  }, [presetFileUrl]);
 
   const processBuffer = useCallback(async (buffer: ArrayBuffer, fileName: string, format: BlockFormat) => {
     setState({ kind: "loading", progress: 30, label: "Parsing schematic…" });
@@ -192,6 +211,7 @@ const SchematicViewerPage = () => {
               <MaterialList
                 schematicUrl={presetFileUrl}
                 buildTitle={state.fileName}
+                buildId={buildId}
                 hideView3D
               />
             )}
