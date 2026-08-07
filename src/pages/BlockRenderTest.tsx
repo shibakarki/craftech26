@@ -585,9 +585,9 @@ export default function BlockRenderTest() {
 
       <h2 className="text-lg font-semibold mb-4">Item icons</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4">
-        {BLOCKS.map((id) => (
+        {BLOCKS.map((id, index) => (
           <div
-            key={id}
+            key={`${id}-${index}`}
             className="flex flex-col items-center gap-2 p-3 rounded-lg border border-border bg-card"
           >
             <div className="flex items-center gap-3">
