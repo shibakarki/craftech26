@@ -8,79 +8,69 @@ import { loadBlockTexture } from "./textures";
 const FACE_DIRS: FaceDir[] = ["east", "west", "up", "down", "south", "north"];
 // BoxGeometry material slot order: +x(east), -x(west), +y(up), -y(down), +z(south), -z(north)
 
-const ROT_FACE_Y: Record<FaceDir, FaceDir> = {
-  // 90° around Y rotates the four horizontal faces; up/down unchanged.
-  north: "east", east: "south", south: "west", west: "north",
-  up: "up", down: "down",
-};
-const ROT_FACE_X: Record<FaceDir, FaceDir> = {
-  // 90° around X (lifting north up): north -> up, up -> south, south -> down, down -> north
-  north: "up", up: "south", south: "down", down: "north",
-  east: "east", west: "west",
-};
-
-function applyRotFace(dir: FaceDir, rotX: number, rotY: number): FaceDir {
-  let d = dir;
-  let n = (((rotX % 360) + 360) % 360) / 90;
-  for (let i = 0; i < n; i++) d = ROT_FACE_X[d];
-  let m = (((rotY % 360) + 360) % 360) / 90;
-  for (let i = 0; i < m; i++) d = ROT_FACE_Y[d];
-  return d;
-}
-
-function rotPointY([x, y, z]: [number, number, number], deg: number, c: number): [number, number, number] {
-  const r = (((deg % 360) + 360) % 360);
-  if (r === 0) return [x, y, z];
-  if (r === 90)  return [z, y, 2 * c - x];
-  if (r === 180) return [2 * c - x, y, 2 * c - z];
-  if (r === 270) return [2 * c - z, y, x];
-  return [x, y, z];
-}
-function rotPointX([x, y, z]: [number, number, number], deg: number, c: number): [number, number, number] {
-  const r = (((deg % 360) + 360) % 360);
-  if (r === 0) return [x, y, z];
-  if (r === 90)  return [x, z, 2 * c - y];
-  if (r === 180) return [x, 2 * c - y, 2 * c - z];
-  if (r === 270) return [x, 2 * c - z, y];
-  return [x, y, z];
-}
-
 export interface BakedElement {
   /** Cell-space (0..1) box origin (min corner). */
   offset: [number, number, number];
   /** Cell-space (0..1) size. */
   size: [number, number, number];
-  /** Per-face data, keyed by ROTATED direction. */
+  /** Per-face data, keyed by AUTHORED direction (rotations are baked into geometry). */
   faces: Partial<Record<FaceDir, { texture: string; uv?: [number, number, number, number]; tintindex?: number; cullface?: FaceDir }>>;
+  /** Blockstate rotation (degrees) applied around the cell center. */
+  rotX: number;
+  rotY: number;
+  /** Element-local rotation (lean), applied before the blockstate rotation. */
+  elemRot?: { origin: [number, number, number]; axis: "x" | "y" | "z"; angleRad: number };
 }
+
+/**
+ * Zero-thickness model planes (ladder, pressure plates, crossed plants) get
+ * inflated to a sliver so BoxGeometry can render them.
+ */
+const MIN_THICKNESS = 1 / 24;
 
 export function bakeModel(model: ResolvedModel): BakedElement[] {
   const out: BakedElement[] = [];
   for (const el of model.elements) {
-    let from = el.from.map((v) => v / 16) as [number, number, number];
-    let to = el.to.map((v) => v / 16) as [number, number, number];
-    // Apply block-level rotation around cell center 0.5
-    if (model.rotX) { from = rotPointX(from, model.rotX, 0.5); to = rotPointX(to, model.rotX, 0.5); }
-    if (model.rotY) { from = rotPointY(from, model.rotY, 0.5); to = rotPointY(to, model.rotY, 0.5); }
+    const from = el.from.map((v) => v / 16) as [number, number, number];
+    const to = el.to.map((v) => v / 16) as [number, number, number];
     const minV: [number, number, number] = [Math.min(from[0], to[0]), Math.min(from[1], to[1]), Math.min(from[2], to[2])];
     const maxV: [number, number, number] = [Math.max(from[0], to[0]), Math.max(from[1], to[1]), Math.max(from[2], to[2])];
     const size: [number, number, number] = [maxV[0] - minV[0], maxV[1] - minV[1], maxV[2] - minV[2]];
-    if (size[0] <= 0 || size[1] <= 0 || size[2] <= 0) continue;
+    for (let a = 0; a < 3; a++) {
+      if (size[a] <= 0) {
+        const c = (minV[a] + maxV[a]) / 2;
+        size[a] = MIN_THICKNESS;
+        minV[a] = c - MIN_THICKNESS / 2;
+      }
+    }
 
-    const baked: BakedElement = { offset: minV, size, faces: {} };
+    const baked: BakedElement = {
+      offset: minV, size, faces: {},
+      rotX: el.rotX || 0,
+      rotY: el.rotY || 0,
+    };
+    if (el.rotation && el.rotation.angle) {
+      baked.elemRot = {
+        origin: el.rotation.origin.map((v) => v / 16) as [number, number, number],
+        axis: el.rotation.axis,
+        angleRad: (el.rotation.angle * Math.PI) / 180,
+      };
+    }
     for (const dir of ["up", "down", "north", "south", "east", "west"] as FaceDir[]) {
       const f = el.faces[dir];
       if (!f) continue;
-      const rdir = applyRotFace(dir, model.rotX, model.rotY);
-      const rcull = f.cullface ? applyRotFace(f.cullface, model.rotX, model.rotY) : undefined;
-      baked.faces[rdir] = { texture: f.texture, uv: f.uv, tintindex: f.tintindex, cullface: rcull };
+      baked.faces[dir] = { texture: f.texture, uv: f.uv, tintindex: f.tintindex, cullface: f.cullface };
     }
     out.push(baked);
   }
   return out;
 }
 
-/** Build a BoxGeometry with custom UVs per face based on baked.faces uv. */
+/**
+ * Build a BoxGeometry in CELL SPACE (0..1): custom per-face UVs, translated to
+ * the element's authored position, with element lean + blockstate rotation
+ * baked in. Instances are therefore placed at the block origin directly.
+ */
 export function buildElementGeometry(baked: BakedElement): THREE.BoxGeometry {
   const g = new THREE.BoxGeometry(baked.size[0], baked.size[1], baked.size[2]);
   const uvAttr = g.attributes.uv as THREE.BufferAttribute;
@@ -100,11 +90,42 @@ export function buildElementGeometry(baked: BakedElement): THREE.BoxGeometry {
   // slot order matches FACE_DIRS
   FACE_DIRS.forEach((dir, slot) => {
     const f = baked.faces[dir];
-    if (!f) return;
-    if (f.uv) setFaceUV(slot, f.uv);
-    // else: default 0..1 UV is fine for full-cube faces
+    if (!f || !f.uv) return;
+    setFaceUV(slot, f.uv);
   });
   uvAttr.needsUpdate = true;
+
+  // Move the box to its authored cell-space center.
+  g.translate(
+    baked.offset[0] + baked.size[0] / 2,
+    baked.offset[1] + baked.size[1] / 2,
+    baked.offset[2] + baked.size[2] / 2,
+  );
+
+  // Element-local lean (wall torch, lantern handle, ...).
+  if (baked.elemRot) {
+    const [ox, oy, oz] = baked.elemRot.origin;
+    const axis = new THREE.Vector3(
+      baked.elemRot.axis === "x" ? 1 : 0,
+      baked.elemRot.axis === "y" ? 1 : 0,
+      baked.elemRot.axis === "z" ? 1 : 0,
+    );
+    const m = new THREE.Matrix4().makeRotationAxis(axis, baked.elemRot.angleRad);
+    g.translate(-ox, -oy, -oz);
+    g.applyMatrix4(m);
+    g.translate(ox, oy, oz);
+  }
+
+  // Blockstate rotation around the cell center. Vanilla's y is clockwise seen
+  // from above (= negative angle in three.js), vanilla's x matches the
+  // three.js sign. Verified against vanilla ladder/button/wall_torch data.
+  const applyBlockRot = (m: THREE.Matrix4) => {
+    g.translate(-0.5, -0.5, -0.5);
+    g.applyMatrix4(m);
+    g.translate(0.5, 0.5, 0.5);
+  };
+  if (baked.rotX) applyBlockRot(new THREE.Matrix4().makeRotationX(THREE.MathUtils.degToRad(baked.rotX)));
+  if (baked.rotY) applyBlockRot(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(-baked.rotY)));
   return g;
 }
 
@@ -122,6 +143,8 @@ function tintForBlock(blockId: string, idx: number | undefined): string | null {
 }
 
 export async function buildElementMaterials(blockId: string, baked: BakedElement): Promise<THREE.Material[]> {
+  const bare = blockId.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
+  const isWater = bare === "water";
   // 6 materials in BoxGeometry order
   const mats = await Promise.all(FACE_DIRS.map(async (dir) => {
     const f = baked.faces[dir];
@@ -134,7 +157,9 @@ export async function buildElementMaterials(blockId: string, baked: BakedElement
       map: tex || undefined,
       color: tint ? new THREE.Color(tint) : new THREE.Color(0xffffff),
       transparent: true,
-      alphaTest: 0.1,
+      opacity: isWater ? 0.78 : 1,
+      alphaTest: isWater ? 0 : 0.1,
+      depthWrite: !isWater,
       side: THREE.DoubleSide,
     });
   }));

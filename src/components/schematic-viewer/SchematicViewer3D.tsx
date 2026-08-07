@@ -165,11 +165,10 @@ function BakedElementMesh({
     const mesh = meshRef.current;
     if (!mesh) return;
     const dummy = new THREE.Object3D();
-    const cx = baked.offset[0] + baked.size[0] / 2;
-    const cy = baked.offset[1] + baked.size[1] / 2;
-    const cz = baked.offset[2] + baked.size[2] / 2;
+    // Geometry is baked in cell space (position + rotations included), so
+    // instances translate directly to the block's grid origin.
     for (let i = 0; i < count; i++) {
-      dummy.position.set(positions[i * 3] + cx, positions[i * 3 + 1] + cy, positions[i * 3 + 2] + cz);
+      dummy.position.set(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
