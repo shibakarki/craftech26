@@ -20,16 +20,25 @@ export interface ModelFace {
   tintindex?: number;
 }
 
+export interface ElementRotation {
+  origin: [number, number, number]; // 0..16
+  axis: "x" | "y" | "z";
+  angle: number; // degrees
+}
+
 export interface ModelElement {
   from: [number, number, number]; // 0..16
   to: [number, number, number];   // 0..16
   faces: Partial<Record<FaceDir, ModelFace>>;
+  /** Element-local rotation (leaning wall torches, lantern handle, ...). */
+  rotation?: ElementRotation;
+  /** Blockstate rotation for the variant/multipart this element came from. */
+  rotX?: number;
+  rotY?: number;
 }
 
 export interface ResolvedModel {
   elements: ModelElement[];
-  rotX: number; // degrees
-  rotY: number;
   fallback?: boolean;
 }
 
@@ -160,7 +169,7 @@ function asXYZ(v: unknown): [number, number, number] | null {
   return [Number(v[0]), Number(v[1]), Number(v[2])];
 }
 
-function buildElements(raw: RawModel): ModelElement[] {
+function buildElements(raw: RawModel, rotX = 0, rotY = 0): ModelElement[] {
   const textures = raw.textures || {};
   const out: ModelElement[] = [];
   for (const e of raw.elements || []) {
@@ -185,7 +194,18 @@ function buildElements(raw: RawModel): ModelElement[] {
         tintindex: typeof f.tintindex === "number" ? (f.tintindex as number) : undefined,
       };
     }
-    out.push({ from, to, faces });
+    // Element-local rotation (e.g. wall torch lean, lantern handle).
+    let rotation: ElementRotation | undefined;
+    const rotRaw = er.rotation as Record<string, unknown> | undefined;
+    if (rotRaw && typeof rotRaw.angle === "number" && rotRaw.angle !== 0 &&
+        (rotRaw.axis === "x" || rotRaw.axis === "y" || rotRaw.axis === "z")) {
+      rotation = {
+        origin: asXYZ(rotRaw.origin) || [8, 8, 8],
+        axis: rotRaw.axis,
+        angle: rotRaw.angle as number,
+      };
+    }
+    out.push({ from, to, faces, rotation, rotX, rotY });
   }
   return out;
 }
@@ -208,35 +228,57 @@ export function resolveBlockModel(blockId: string): Promise<ResolvedModel> {
   const p = (async (): Promise<ResolvedModel> => {
     const bare = blockId.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
     const props = parseBlockState(blockId);
+    // Fluids have no block model in the vanilla asset set — synthesize a box
+    // whose height follows the `level` property so flowing water steps down.
+    if (bare === "water" || bare === "lava") {
+      emitModelLoad(blockId, true);
+      return { elements: synthesizeFluid(bare, props) };
+    }
     const bs = await getBlockstate(bare);
     const applies = selectVariants(bs, props);
     if (applies.length === 0) {
       emitModelLoad(blockId, false);
-      return { elements: [], rotX: 0, rotY: 0, fallback: true };
+      return { elements: [], fallback: true };
     }
     const elements: ModelElement[] = [];
-    let rotX = 0, rotY = 0;
     for (const a of applies) {
       const raw = await resolveModelChain(a.model);
       if (!raw) continue;
-      elements.push(...buildElements(raw));
-      rotX = a.x || rotX;
-      rotY = a.y || rotY;
+      // Keep each part's own x/y rotation — multipart models (fences, walls,
+      // redstone wire) rotate individual parts, not the whole block.
+      elements.push(...buildElements(raw, a.x, a.y));
     }
     if (elements.length === 0) {
-      const synth = synthesizeBuiltinModel(bare);
+      const synth = synthesizeBuiltinModel(bare, props);
       if (synth) {
         emitModelLoad(blockId, true);
-        return { elements: synth, rotX, rotY };
+        return { elements: synth };
       }
       emitModelLoad(blockId, false);
-      return { elements: [], rotX, rotY, fallback: true };
+      return { elements: [], fallback: true };
     }
     emitModelLoad(blockId, true);
-    return { elements, rotX, rotY };
+    return { elements };
   })();
   resolvedCache.set(blockId, p);
   return p;
+}
+
+/**
+ * Water / lava: vanilla renders fluids with a special engine path, so the
+ * block model JSON is empty. Build a box from the `level` state instead:
+ * level 0 = source (~14/16 high), levels 1..7 step down, 8+ = falling column.
+ */
+function synthesizeFluid(bare: string, props: Record<string, string>): ModelElement[] {
+  const level = parseInt(props.level || "0", 10);
+  const h = Number.isFinite(level)
+    ? level <= 0 ? 14.2 : level >= 8 ? 16 : Math.max(1.5, 14.2 - level * 1.78)
+    : 14.2;
+  const face: ModelFace = bare === "lava"
+    ? { texture: "lava_still" }
+    : { texture: "water_still", tintindex: 0 };
+  const faces = { up: face, down: face, north: face, south: face, east: face, west: face };
+  return [{ from: [0, 0, 0], to: [16, h, 16], faces }];
 }
 
 /**
@@ -244,7 +286,7 @@ export function resolveBlockModel(blockId: string): Promise<ResolvedModel> {
  * Provide a hand-authored approximation so they render as a real chest-shaped
  * box instead of falling back to a flat colored cube.
  */
-function synthesizeBuiltinModel(bare: string): ModelElement[] | null {
+function synthesizeBuiltinModel(bare: string, props: Record<string, string>): ModelElement[] | null {
   const chestTex =
     bare === "ender_chest" ? "obsidian" :
     bare === "trapped_chest" ? "dark_oak_planks" :
@@ -252,14 +294,21 @@ function synthesizeBuiltinModel(bare: string): ModelElement[] | null {
     null;
   if (chestTex) {
     const face = { texture: chestTex } as ModelFace;
+    const faces = { up: face, down: face, north: face, south: face, east: face, west: face };
+    // Real chests are 14x14x14 with a 1px margin, latch on the facing side.
     const body: ModelElement = {
-      from: [1, 0, 1], to: [15, 10, 15],
-      faces: { up: face, down: face, north: face, south: face, east: face, west: face },
+      from: [1, 0, 1], to: [15, 14, 15],
+      faces,
     };
-    const latch: ModelElement = {
-      from: [7, 7, 15], to: [9, 11, 16],
-      faces: { up: face, down: face, north: face, south: face, east: face, west: face },
-    };
+    let latchFrom: [number, number, number] = [7, 7, 0];
+    let latchTo: [number, number, number] = [9, 11, 1];
+    switch (props.facing) {
+      case "south": latchFrom = [7, 7, 15]; latchTo = [9, 11, 16]; break;
+      case "west":  latchFrom = [0, 7, 7];  latchTo = [1, 11, 9];  break;
+      case "east":  latchFrom = [15, 7, 7]; latchTo = [16, 11, 9]; break;
+      // "north" (and unknown) keeps the latch on the north face.
+    }
+    const latch: ModelElement = { from: latchFrom, to: latchTo, faces };
     return [body, latch];
   }
   const shulkerMatch = bare.match(/^(\w+_)?shulker_box$/);

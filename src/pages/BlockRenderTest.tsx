@@ -1,5 +1,66 @@
 import IsometricBlockIcon from '@/components/IsometricBlockIcon';
 import MinecraftIcon from '@/components/MinecraftIcon';
+import SchematicViewer3D from '@/components/schematic-viewer/SchematicViewer3D';
+import type { VoxelGrid } from '@/lib/schematic/parser';
+
+// ── Synthetic 3D test scene: blocks fixed in the model-driven renderer ──
+const TEST_BLOCKS: Array<{ id: string; x: number; z: number }> = [
+  // Chests in all facings + variants
+  { id: 'minecraft:chest[facing=north]', x: 0, z: 0 },
+  { id: 'minecraft:chest[facing=south]', x: 2, z: 0 },
+  { id: 'minecraft:chest[facing=west]', x: 4, z: 0 },
+  { id: 'minecraft:chest[facing=east]', x: 6, z: 0 },
+  { id: 'minecraft:trapped_chest[facing=north]', x: 8, z: 0 },
+  { id: 'minecraft:ender_chest[facing=east]', x: 10, z: 0 },
+  // Ladders in all facings
+  { id: 'minecraft:ladder[facing=north]', x: 0, z: 2 },
+  { id: 'minecraft:ladder[facing=south]', x: 2, z: 2 },
+  { id: 'minecraft:ladder[facing=west]', x: 4, z: 2 },
+  { id: 'minecraft:ladder[facing=east]', x: 6, z: 2 },
+  { id: 'minecraft:torch', x: 8, z: 2 },
+  { id: 'minecraft:soul_torch', x: 10, z: 2 },
+  // Wall torches in all facings
+  { id: 'minecraft:wall_torch[facing=north]', x: 0, z: 4 },
+  { id: 'minecraft:wall_torch[facing=south]', x: 2, z: 4 },
+  { id: 'minecraft:wall_torch[facing=west]', x: 4, z: 4 },
+  { id: 'minecraft:wall_torch[facing=east]', x: 6, z: 4 },
+  { id: 'minecraft:redstone_torch', x: 8, z: 4 },
+  { id: 'minecraft:redstone_wall_torch[facing=north,lit=true]', x: 10, z: 4 },
+  // Water at different levels + lava
+  { id: 'minecraft:water[level=0]', x: 0, z: 6 },
+  { id: 'minecraft:water[level=1]', x: 2, z: 6 },
+  { id: 'minecraft:water[level=3]', x: 4, z: 6 },
+  { id: 'minecraft:water[level=5]', x: 6, z: 6 },
+  { id: 'minecraft:water[level=7]', x: 8, z: 6 },
+  { id: 'minecraft:lava[level=0]', x: 10, z: 6 },
+];
+
+function buildTestGrid(): VoxelGrid {
+  const sizeX = 12, sizeY = 2, sizeZ = 8;
+  const cells = new Int16Array(sizeX * sizeY * sizeZ).fill(-1);
+  const palette: string[] = [];
+  const seen = new Map<string, number>();
+  const counts = new Map<string, number>();
+  for (const b of TEST_BLOCKS) {
+    let pi = seen.get(b.id);
+    if (pi === undefined) {
+      pi = palette.length;
+      palette.push(b.id);
+      seen.set(b.id, pi);
+    }
+    cells[0 * sizeX * sizeZ + b.z * sizeX + b.x] = pi;
+    const bare = b.id.split('[')[0];
+    counts.set(bare, (counts.get(bare) || 0) + 1);
+  }
+  return {
+    format: 'litematic',
+    sizeX, sizeY, sizeZ,
+    cells, palette, counts,
+    totalBlocks: TEST_BLOCKS.length,
+  };
+}
+
+const testGrid = buildTestGrid();
 
 const BLOCKS = [
   // Full cubes
@@ -513,6 +574,16 @@ export default function BlockRenderTest() {
         Both isometric (left) and flat item icon (right) are shown for each block.
       </p>
 
+      <h2 className="text-lg font-semibold mb-2">3D viewer — chests, ladders, torches, water levels</h2>
+      <p className="text-xs text-muted-foreground mb-3">
+        Row 1: chests (N/S/W/E, trapped, ender). Row 2: ladders (N/S/W/E) + torches.
+        Row 3: wall torches (N/S/W/E) + redstone torches. Row 4: water levels 0/1/3/5/7 + lava.
+      </p>
+      <div className="h-[480px] w-full mb-10 rounded-lg overflow-hidden border border-border">
+        <SchematicViewer3D grid={testGrid} />
+      </div>
+
+      <h2 className="text-lg font-semibold mb-4">Item icons</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4">
         {BLOCKS.map((id) => (
           <div
