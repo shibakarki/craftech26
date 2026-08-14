@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://craftech.lovable.app/sitemap.xml
+Sitemap: https://craftech26.lovable.app/sitemap.xml

@@ -192,10 +192,10 @@ const LitematicaGuidePage = () => {
       <Helmet>
         <title>Litematica Guide — Install, Load Schematics &amp; FAQ | Craft &amp; Build</title>
         <meta name="description" content="Install Litematica, load schematics, learn keybinds, troubleshoot common issues, and explore mods, shaders, and modpacks for Minecraft." />
-        <link rel="canonical" href="https://craftech.lovable.app/litematica-guide" />
+        <link rel="canonical" href="https://craftech26.lovable.app/litematica-guide" />
         <meta property="og:title" content="Litematica Guide — Craft & Build" />
         <meta property="og:description" content="Install Litematica, load schematics, keybinds, troubleshooting, and Minecraft resource hub." />
-        <meta property="og:url" content="https://craftech.lovable.app/litematica-guide" />
+        <meta property="og:url" content="https://craftech26.lovable.app/litematica-guide" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",

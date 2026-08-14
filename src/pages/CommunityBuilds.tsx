@@ -202,15 +202,15 @@ const CommunityBuilds = () => {
       <Helmet>
         <title>Community Minecraft Builds — Craft &amp; Build</title>
         <meta name="description" content="Minecraft builds shared by the Craft &amp; Build community. Browse showcase submissions from creators around the world." />
-        <link rel="canonical" href="https://craftech.lovable.app/community-builds" />
+        <link rel="canonical" href="https://craftech26.lovable.app/community-builds" />
         <meta property="og:title" content="Community Minecraft Builds — Craft & Build" />
         <meta property="og:description" content="Showcase submissions from Minecraft creators around the world." />
-        <meta property="og:url" content="https://craftech.lovable.app/community-builds" />
+        <meta property="og:url" content="https://craftech26.lovable.app/community-builds" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Community Minecraft Builds",
-          "url": "https://craftech.lovable.app/community-builds"
+          "url": "https://craftech26.lovable.app/community-builds"
         })}</script>
       </Helmet>
       <Navigation />

@@ -16,10 +16,10 @@ const Index = () => {
       <Helmet>
         <title>Craft &amp; Build — Minecraft builds, schematics &amp; tutorials</title>
         <meta name="description" content="Browse Minecraft builds, download schematics and worlds, and follow Litematica tutorials on Craft &amp; Build." />
-        <link rel="canonical" href="https://craftech.lovable.app/" />
+        <link rel="canonical" href="https://craftech26.lovable.app/" />
         <meta property="og:title" content="Craft & Build — Minecraft builds, schematics & tutorials" />
         <meta property="og:description" content="Browse Minecraft builds, download schematics and worlds, and follow Litematica tutorials." />
-        <meta property="og:url" content="https://craftech.lovable.app/" />
+        <meta property="og:url" content="https://craftech26.lovable.app/" />
       </Helmet>
       <Navigation />
       <Hero />
