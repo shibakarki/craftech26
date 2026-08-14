@@ -12,5 +12,10 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /block-test
+Disallow: /mc-demo
+Disallow: /profile
+Disallow: /auth
 
 Sitemap: https://craftech26.lovable.app/sitemap.xml
