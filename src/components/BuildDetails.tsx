@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -151,8 +152,51 @@ const BuildDetails = () => {
 
   const displayImage = build.youtube_link ? getYoutubeThumbnail(build.youtube_link) || build.thumbnail_url : build.thumbnail_url;
 
+  const canonicalUrl = `https://craftech26.lovable.app/build/${build.id}`;
+  const plainDescription = (build.description || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const metaDescription = (
+    plainDescription ||
+    `${build.title} — a Minecraft build with${build.has_schematic ? ' a downloadable schematic,' : ''} a full material list and a 3D in-browser preview.`
+  ).slice(0, 155);
+  const pageTitle = `${build.title} — Minecraft Build, Schematic & Material List`.slice(0, 60);
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={metaDescription} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={canonicalUrl} />
+        {displayImage && <meta property="og:image" content={displayImage} />}
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: build.title,
+          description: metaDescription,
+          url: canonicalUrl,
+          ...(displayImage ? { image: displayImage } : {}),
+          dateModified: build.updated_at,
+          datePublished: build.created_at,
+          genre: build.categories || undefined,
+          keywords: (build.tags || []).join(', ') || undefined,
+          author: { '@type': 'Organization', name: build.channel_name || 'Craft & Build' },
+          isAccessibleForFree: true,
+        })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://craftech26.lovable.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Builds', item: 'https://craftech26.lovable.app/builds' },
+            { '@type': 'ListItem', position: 3, name: build.title, item: canonicalUrl },
+          ],
+        })}</script>
+      </Helmet>
       <Navigation />
       
       <main className="pt-16 sm:pt-20 pb-6 sm:pb-8">
