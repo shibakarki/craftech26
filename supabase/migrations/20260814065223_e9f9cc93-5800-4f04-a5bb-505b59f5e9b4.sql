@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.prevent_submission_status_escalation() FROM PUBLIC, anon, authenticated;
