@@ -23,6 +23,8 @@ export interface SchematicViewer3DHandle {
 interface Props {
   grid: VoxelGrid;
   settings?: RenderSettings;
+  /** Inclusive Y-layer range to render. Defaults to the whole build. */
+  layerRange?: [number, number];
 }
 
 const DEFAULT_SETTINGS: RenderSettings = {
@@ -55,8 +57,14 @@ function colorForBlock(blockId: string): THREE.Color {
  * shared faces between identical full-cube blocks (which is the common big
  * win for mass-volume builds).
  */
-function buildInstanceGroups(grid: VoxelGrid, fullCubeMap: Map<number, boolean>): BlockGroup[] {
+function buildInstanceGroups(
+  grid: VoxelGrid,
+  fullCubeMap: Map<number, boolean>,
+  layerRange?: [number, number],
+): BlockGroup[] {
   const { sizeX, sizeY, sizeZ, cells, palette } = grid;
+  const yMin = Math.max(0, layerRange ? layerRange[0] : 0);
+  const yMax = Math.min(sizeY - 1, layerRange ? layerRange[1] : sizeY - 1);
   const transparent = palette.map((b) => isTransparentBlock(b));
   const at = (x: number, y: number, z: number) => {
     if (x < 0 || y < 0 || z < 0 || x >= sizeX || y >= sizeY || z >= sizeZ) return -1;
@@ -66,12 +74,12 @@ function buildInstanceGroups(grid: VoxelGrid, fullCubeMap: Map<number, boolean>)
     idx >= 0 && (fullCubeMap.get(idx) ?? false) && !transparent[idx];
 
   const buckets = new Map<number, number[]>();
-  for (let y = 0; y < sizeY; y++) {
+  for (let y = yMin; y <= yMax; y++) {
     for (let z = 0; z < sizeZ; z++) {
       for (let x = 0; x < sizeX; x++) {
         const pi = cells[y * sizeX * sizeZ + z * sizeX + x];
         if (pi < 0) continue;
-        if (fullCubeMap.get(pi) && !transparent[pi]) {
+        if (fullCubeMap.get(pi) && !transparent[pi] && y > yMin && y < yMax) {
           if (
             isFullSolid(at(x + 1, y, z)) && isFullSolid(at(x - 1, y, z)) &&
             isFullSolid(at(x, y + 1, z)) && isFullSolid(at(x, y - 1, z)) &&
