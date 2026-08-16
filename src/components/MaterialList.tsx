@@ -51,7 +51,42 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
+  const [unit, setUnit] = useState<'stacks' | 'shulkers'>('stacks');
+  const [gathered, setGathered] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+
+  const storageKey = useMemo(
+    () => `craftech:materials-progress:${buildId || schematicUrl || 'local'}`,
+    [buildId, schematicUrl]
+  );
+
+  // Load saved progress
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      setGathered(new Set(raw ? (JSON.parse(raw) as string[]) : []));
+    } catch {
+      setGathered(new Set());
+    }
+  }, [storageKey]);
+
+  const persist = useCallback(
+    (next: Set<string>) => {
+      setGathered(next);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...next]));
+      } catch {
+        /* storage unavailable */
+      }
+    },
+    [storageKey]
+  );
+
+  const toggleGathered = (blockId: string) => {
+    const next = new Set(gathered);
+    next.has(blockId) ? next.delete(blockId) : next.add(blockId);
+    persist(next);
+  };
 
   // Filter materials based on search
   const filteredMaterials = useMemo(() => {
@@ -68,6 +103,16 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
   const totalBlocks = useMemo(() => {
     return materials.reduce((sum, item) => sum + item.quantity, 0);
   }, [materials]);
+
+  const gatheredBlocks = useMemo(
+    () => materials.reduce((sum, item) => (gathered.has(item.blockId) ? sum + item.quantity : sum), 0),
+    [materials, gathered]
+  );
+  const gatheredTypes = useMemo(
+    () => materials.filter(item => gathered.has(item.blockId)).length,
+    [materials, gathered]
+  );
+  const progressPct = totalBlocks > 0 ? Math.round((gatheredBlocks / totalBlocks) * 100) : 0;
 
   // Export materials as CSV
   const exportCSV = () => {
