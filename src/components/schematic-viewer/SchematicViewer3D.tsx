@@ -228,7 +228,7 @@ function FallbackInstancedCube({
   );
 }
 
-function VoxelMeshes({ grid, wireframe, textures }: { grid: VoxelGrid; wireframe: boolean; textures: boolean }) {
+function VoxelMeshes({ grid, wireframe, textures, layerRange }: { grid: VoxelGrid; wireframe: boolean; textures: boolean; layerRange?: [number, number] }) {
   // First pass: build groups using a "best guess" full-cube map. We start
   // empty (no culling) to be safe — culling refines as models resolve.
   const [fullCubeMap, setFullCubeMap] = useState<Map<number, boolean>>(new Map());
@@ -252,7 +252,10 @@ function VoxelMeshes({ grid, wireframe, textures }: { grid: VoxelGrid; wireframe
     return () => { cancel = true; };
   }, [grid]);
 
-  const groups = useMemo(() => buildInstanceGroups(grid, fullCubeMap), [grid, fullCubeMap]);
+  const groups = useMemo(
+    () => buildInstanceGroups(grid, fullCubeMap, layerRange),
+    [grid, fullCubeMap, layerRange]
+  );
   return (
     <group>
       {groups.map((g) => (
@@ -291,7 +294,7 @@ function SceneCapture({ onReady }: { onReady: (gl: THREE.WebGLRenderer, scene: T
   return null;
 }
 
-const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings }, ref) {
+const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings, layerRange }, ref) {
   const s = settings ?? DEFAULT_SETTINGS;
   const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
 
@@ -321,7 +324,7 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
         <directionalLight castShadow={s.shadows} position={[40, 80, 30]} intensity={s.sun} />
         <directionalLight position={[-30, 30, -40]} intensity={s.sun * 0.4} />
         <Suspense fallback={null}>
-          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} />
+          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} layerRange={layerRange} />
         </Suspense>
         {s.grid && (
           <Grid
