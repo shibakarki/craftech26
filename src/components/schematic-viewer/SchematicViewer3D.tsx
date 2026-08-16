@@ -23,6 +23,8 @@ export interface SchematicViewer3DHandle {
 interface Props {
   grid: VoxelGrid;
   settings?: RenderSettings;
+  /** Inclusive Y-layer range to render. Defaults to the whole build. */
+  layerRange?: [number, number];
 }
 
 const DEFAULT_SETTINGS: RenderSettings = {
@@ -55,8 +57,14 @@ function colorForBlock(blockId: string): THREE.Color {
  * shared faces between identical full-cube blocks (which is the common big
  * win for mass-volume builds).
  */
-function buildInstanceGroups(grid: VoxelGrid, fullCubeMap: Map<number, boolean>): BlockGroup[] {
+function buildInstanceGroups(
+  grid: VoxelGrid,
+  fullCubeMap: Map<number, boolean>,
+  layerRange?: [number, number],
+): BlockGroup[] {
   const { sizeX, sizeY, sizeZ, cells, palette } = grid;
+  const yMin = Math.max(0, layerRange ? layerRange[0] : 0);
+  const yMax = Math.min(sizeY - 1, layerRange ? layerRange[1] : sizeY - 1);
   const transparent = palette.map((b) => isTransparentBlock(b));
   const at = (x: number, y: number, z: number) => {
     if (x < 0 || y < 0 || z < 0 || x >= sizeX || y >= sizeY || z >= sizeZ) return -1;
@@ -66,12 +74,12 @@ function buildInstanceGroups(grid: VoxelGrid, fullCubeMap: Map<number, boolean>)
     idx >= 0 && (fullCubeMap.get(idx) ?? false) && !transparent[idx];
 
   const buckets = new Map<number, number[]>();
-  for (let y = 0; y < sizeY; y++) {
+  for (let y = yMin; y <= yMax; y++) {
     for (let z = 0; z < sizeZ; z++) {
       for (let x = 0; x < sizeX; x++) {
         const pi = cells[y * sizeX * sizeZ + z * sizeX + x];
         if (pi < 0) continue;
-        if (fullCubeMap.get(pi) && !transparent[pi]) {
+        if (fullCubeMap.get(pi) && !transparent[pi] && y > yMin && y < yMax) {
           if (
             isFullSolid(at(x + 1, y, z)) && isFullSolid(at(x - 1, y, z)) &&
             isFullSolid(at(x, y + 1, z)) && isFullSolid(at(x, y - 1, z)) &&
@@ -220,7 +228,7 @@ function FallbackInstancedCube({
   );
 }
 
-function VoxelMeshes({ grid, wireframe, textures }: { grid: VoxelGrid; wireframe: boolean; textures: boolean }) {
+function VoxelMeshes({ grid, wireframe, textures, layerRange }: { grid: VoxelGrid; wireframe: boolean; textures: boolean; layerRange?: [number, number] }) {
   // First pass: build groups using a "best guess" full-cube map. We start
   // empty (no culling) to be safe — culling refines as models resolve.
   const [fullCubeMap, setFullCubeMap] = useState<Map<number, boolean>>(new Map());
@@ -244,7 +252,10 @@ function VoxelMeshes({ grid, wireframe, textures }: { grid: VoxelGrid; wireframe
     return () => { cancel = true; };
   }, [grid]);
 
-  const groups = useMemo(() => buildInstanceGroups(grid, fullCubeMap), [grid, fullCubeMap]);
+  const groups = useMemo(
+    () => buildInstanceGroups(grid, fullCubeMap, layerRange),
+    [grid, fullCubeMap, layerRange]
+  );
   return (
     <group>
       {groups.map((g) => (
@@ -283,7 +294,7 @@ function SceneCapture({ onReady }: { onReady: (gl: THREE.WebGLRenderer, scene: T
   return null;
 }
 
-const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings }, ref) {
+const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings, layerRange }, ref) {
   const s = settings ?? DEFAULT_SETTINGS;
   const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
 
@@ -313,7 +324,7 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
         <directionalLight castShadow={s.shadows} position={[40, 80, 30]} intensity={s.sun} />
         <directionalLight position={[-30, 30, -40]} intensity={s.sun * 0.4} />
         <Suspense fallback={null}>
-          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} />
+          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} layerRange={layerRange} />
         </Suspense>
         {s.grid && (
           <Grid

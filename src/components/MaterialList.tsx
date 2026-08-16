@@ -1,9 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp, Box } from 'lucide-react';
+import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp, Box, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSchematicParser } from '@/hooks/useSchematicParser';
 import IsometricBlockIcon from './IsometricBlockIcon';
@@ -20,21 +22,71 @@ const formatQuantity = (num: number): string => {
   return num.toLocaleString();
 };
 
+const STACK = 64;
+const SHULKER = STACK * 27; // 1728
+
 // Calculate stacks and remaining items
-const getStackInfo = (quantity: number, stackSize: number = 64): string => {
+const getStackInfo = (quantity: number, stackSize: number = STACK): string => {
   const stacks = Math.floor(quantity / stackSize);
   const remaining = quantity % stackSize;
-  
+
   if (stacks === 0) return `${quantity}`;
   if (remaining === 0) return `${stacks} stack${stacks > 1 ? 's' : ''}`;
   return `${stacks} stack${stacks > 1 ? 's' : ''} + ${remaining}`;
+};
+
+// Shulker box breakdown: N shulkers + M stacks + K items
+const getShulkerInfo = (quantity: number): string => {
+  const shulkers = Math.floor(quantity / SHULKER);
+  const stacks = Math.floor((quantity % SHULKER) / STACK);
+  const items = quantity % STACK;
+  const parts: string[] = [];
+  if (shulkers) parts.push(`${shulkers} shulker${shulkers > 1 ? 's' : ''}`);
+  if (stacks) parts.push(`${stacks} stack${stacks > 1 ? 's' : ''}`);
+  if (items || parts.length === 0) parts.push(`${items}`);
+  return parts.join(' + ');
 };
 
 const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: MaterialListProps) => {
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
+  const [unit, setUnit] = useState<'stacks' | 'shulkers'>('stacks');
+  const [gathered, setGathered] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+
+  const storageKey = useMemo(
+    () => `craftech:materials-progress:${buildId || schematicUrl || 'local'}`,
+    [buildId, schematicUrl]
+  );
+
+  // Load saved progress
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      setGathered(new Set(raw ? (JSON.parse(raw) as string[]) : []));
+    } catch {
+      setGathered(new Set());
+    }
+  }, [storageKey]);
+
+  const persist = useCallback(
+    (next: Set<string>) => {
+      setGathered(next);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...next]));
+      } catch {
+        /* storage unavailable */
+      }
+    },
+    [storageKey]
+  );
+
+  const toggleGathered = (blockId: string) => {
+    const next = new Set(gathered);
+    next.has(blockId) ? next.delete(blockId) : next.add(blockId);
+    persist(next);
+  };
 
   // Filter materials based on search
   const filteredMaterials = useMemo(() => {
@@ -52,14 +104,26 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
     return materials.reduce((sum, item) => sum + item.quantity, 0);
   }, [materials]);
 
+  const gatheredBlocks = useMemo(
+    () => materials.reduce((sum, item) => (gathered.has(item.blockId) ? sum + item.quantity : sum), 0),
+    [materials, gathered]
+  );
+  const gatheredTypes = useMemo(
+    () => materials.filter(item => gathered.has(item.blockId)).length,
+    [materials, gathered]
+  );
+  const progressPct = totalBlocks > 0 ? Math.round((gatheredBlocks / totalBlocks) * 100) : 0;
+
   // Export materials as CSV
   const exportCSV = () => {
-    const headers = ['Block Name', 'Block ID', 'Quantity', 'Stacks'];
+    const headers = ['Block Name', 'Block ID', 'Quantity', 'Stacks', 'Shulkers', 'Gathered'];
     const rows = materials.map(item => [
       item.displayName,
       item.blockId,
       item.quantity.toString(),
       getStackInfo(item.quantity),
+      getShulkerInfo(item.quantity),
+      gathered.has(item.blockId) ? 'yes' : 'no',
     ]);
     
     const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
@@ -165,9 +229,48 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
       {isExpanded && (
         <>
           {/* Stats bar */}
-          <div className="flex flex-wrap gap-2 sm:gap-4 mb-3 text-xs sm:text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 text-xs sm:text-sm text-muted-foreground">
             <span>Total blocks: <strong className="text-foreground">{formatQuantity(totalBlocks)}</strong></span>
             <span>Unique types: <strong className="text-foreground">{materials.length}</strong></span>
+            <div className="ml-auto flex items-center gap-1 rounded-full bg-background/70 p-0.5">
+              {(['stacks', 'shulkers'] as const).map(u => (
+                <button
+                  key={u}
+                  onClick={() => setUnit(u)}
+                  className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs capitalize transition-colors ${
+                    unit === u ? 'bg-primary text-primary-foreground' : 'hover:text-foreground'
+                  }`}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Gathering progress */}
+          <div className="mb-3 rounded-lg bg-background/60 p-2.5">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-xs sm:text-sm font-medium">
+                Gathering progress
+                <span className="text-muted-foreground font-normal ml-2">
+                  {gatheredTypes}/{materials.length} types · {formatQuantity(gatheredBlocks)}/{formatQuantity(totalBlocks)} blocks
+                </span>
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold tabular-nums">{progressPct}%</span>
+                {gathered.size > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px]"
+                    onClick={() => persist(new Set())}
+                  >
+                    <RotateCcw className="w-3 h-3 mr-1" /> Reset
+                  </Button>
+                )}
+              </div>
+            </div>
+            <Progress value={progressPct} className="h-2" />
           </div>
 
           {/* Search */}
@@ -187,10 +290,20 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
               {filteredMaterials.map((item, index) => (
                 <div
                   key={item.blockId}
-                  className="flex items-center gap-2 sm:gap-3 p-2 rounded-lg hover:bg-background/50 transition-colors"
+                  className={`flex items-center gap-2 sm:gap-3 p-2 rounded-lg hover:bg-background/50 transition-colors ${
+                    gathered.has(item.blockId) ? 'opacity-60' : ''
+                  }`}
                 >
+                  {/* Gathered checkbox */}
+                  <Checkbox
+                    checked={gathered.has(item.blockId)}
+                    onCheckedChange={() => toggleGathered(item.blockId)}
+                    aria-label={`Mark ${item.displayName} as gathered`}
+                    className="flex-shrink-0"
+                  />
+
                   {/* Rank */}
-                  <span className="w-6 sm:w-8 text-xs text-muted-foreground text-center flex-shrink-0">
+                  <span className="w-5 sm:w-6 text-xs text-muted-foreground text-center flex-shrink-0">
                     #{index + 1}
                   </span>
                   
@@ -201,7 +314,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
 
                   {/* Block name */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium truncate">
+                    <p className={`text-xs sm:text-sm font-medium truncate ${gathered.has(item.blockId) ? 'line-through' : ''}`}>
                       {item.displayName}
                     </p>
                     <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
@@ -215,7 +328,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
                       {formatQuantity(item.quantity)}
                     </p>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">
-                      {getStackInfo(item.quantity)}
+                      {unit === 'shulkers' ? getShulkerInfo(item.quantity) : getStackInfo(item.quantity)}
                     </p>
                   </div>
                 </div>
