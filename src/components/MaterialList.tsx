@@ -1,9 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp, Box } from 'lucide-react';
+import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp, Box, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSchematicParser } from '@/hooks/useSchematicParser';
 import IsometricBlockIcon from './IsometricBlockIcon';
@@ -20,14 +22,29 @@ const formatQuantity = (num: number): string => {
   return num.toLocaleString();
 };
 
+const STACK = 64;
+const SHULKER = STACK * 27; // 1728
+
 // Calculate stacks and remaining items
-const getStackInfo = (quantity: number, stackSize: number = 64): string => {
+const getStackInfo = (quantity: number, stackSize: number = STACK): string => {
   const stacks = Math.floor(quantity / stackSize);
   const remaining = quantity % stackSize;
-  
+
   if (stacks === 0) return `${quantity}`;
   if (remaining === 0) return `${stacks} stack${stacks > 1 ? 's' : ''}`;
   return `${stacks} stack${stacks > 1 ? 's' : ''} + ${remaining}`;
+};
+
+// Shulker box breakdown: N shulkers + M stacks + K items
+const getShulkerInfo = (quantity: number): string => {
+  const shulkers = Math.floor(quantity / SHULKER);
+  const stacks = Math.floor((quantity % SHULKER) / STACK);
+  const items = quantity % STACK;
+  const parts: string[] = [];
+  if (shulkers) parts.push(`${shulkers} shulker${shulkers > 1 ? 's' : ''}`);
+  if (stacks) parts.push(`${stacks} stack${stacks > 1 ? 's' : ''}`);
+  if (items || parts.length === 0) parts.push(`${items}`);
+  return parts.join(' + ');
 };
 
 const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: MaterialListProps) => {
