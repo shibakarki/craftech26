@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import ChestInventoryGrid, { InventorySlot } from "@/components/minecraft/ChestInventoryGrid";
 import SchematicBlockViewer from "@/components/minecraft/SchematicBlockViewer";
 
@@ -16,6 +17,10 @@ const slots: InventorySlot[] = [
 export default function McAssetsDemo() {
   return (
     <div className="container mx-auto max-w-5xl space-y-10 p-6">
+      <Helmet>
+        <title>Minecraft Asset Renderer Demo</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <header>
         <h1 className="text-3xl font-bold">Minecraft Asset Renderer</h1>
         <p className="text-muted-foreground">
