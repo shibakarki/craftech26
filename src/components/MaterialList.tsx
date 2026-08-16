@@ -227,9 +227,48 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
       {isExpanded && (
         <>
           {/* Stats bar */}
-          <div className="flex flex-wrap gap-2 sm:gap-4 mb-3 text-xs sm:text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 text-xs sm:text-sm text-muted-foreground">
             <span>Total blocks: <strong className="text-foreground">{formatQuantity(totalBlocks)}</strong></span>
             <span>Unique types: <strong className="text-foreground">{materials.length}</strong></span>
+            <div className="ml-auto flex items-center gap-1 rounded-full bg-background/70 p-0.5">
+              {(['stacks', 'shulkers'] as const).map(u => (
+                <button
+                  key={u}
+                  onClick={() => setUnit(u)}
+                  className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs capitalize transition-colors ${
+                    unit === u ? 'bg-primary text-primary-foreground' : 'hover:text-foreground'
+                  }`}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Gathering progress */}
+          <div className="mb-3 rounded-lg bg-background/60 p-2.5">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-xs sm:text-sm font-medium">
+                Gathering progress
+                <span className="text-muted-foreground font-normal ml-2">
+                  {gatheredTypes}/{materials.length} types · {formatQuantity(gatheredBlocks)}/{formatQuantity(totalBlocks)} blocks
+                </span>
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold tabular-nums">{progressPct}%</span>
+                {gathered.size > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px]"
+                    onClick={() => persist(new Set())}
+                  >
+                    <RotateCcw className="w-3 h-3 mr-1" /> Reset
+                  </Button>
+                )}
+              </div>
+            </div>
+            <Progress value={progressPct} className="h-2" />
           </div>
 
           {/* Search */}
@@ -249,10 +288,20 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
               {filteredMaterials.map((item, index) => (
                 <div
                   key={item.blockId}
-                  className="flex items-center gap-2 sm:gap-3 p-2 rounded-lg hover:bg-background/50 transition-colors"
+                  className={`flex items-center gap-2 sm:gap-3 p-2 rounded-lg hover:bg-background/50 transition-colors ${
+                    gathered.has(item.blockId) ? 'opacity-60' : ''
+                  }`}
                 >
+                  {/* Gathered checkbox */}
+                  <Checkbox
+                    checked={gathered.has(item.blockId)}
+                    onCheckedChange={() => toggleGathered(item.blockId)}
+                    aria-label={`Mark ${item.displayName} as gathered`}
+                    className="flex-shrink-0"
+                  />
+
                   {/* Rank */}
-                  <span className="w-6 sm:w-8 text-xs text-muted-foreground text-center flex-shrink-0">
+                  <span className="w-5 sm:w-6 text-xs text-muted-foreground text-center flex-shrink-0">
                     #{index + 1}
                   </span>
                   
@@ -263,7 +312,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
 
                   {/* Block name */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium truncate">
+                    <p className={`text-xs sm:text-sm font-medium truncate ${gathered.has(item.blockId) ? 'line-through' : ''}`}>
                       {item.displayName}
                     </p>
                     <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
@@ -277,7 +326,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
                       {formatQuantity(item.quantity)}
                     </p>
                     <p className="text-[10px] sm:text-xs text-muted-foreground">
-                      {getStackInfo(item.quantity)}
+                      {unit === 'shulkers' ? getShulkerInfo(item.quantity) : getStackInfo(item.quantity)}
                     </p>
                   </div>
                 </div>
