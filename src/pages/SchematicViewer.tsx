@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import {
   Upload, Box, Sparkles, AlertTriangle, RotateCcw, Loader2,
-  Boxes, FileBox,
+  Boxes, FileBox, Layers,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -46,6 +47,18 @@ const SchematicViewerPage = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<SchematicViewer3DHandle>(null);
   const [buildId, setBuildId] = useState<string | undefined>(undefined);
+  const [layerMode, setLayerMode] = useState(false);
+  const [layerRange, setLayerRange] = useState<[number, number]>([0, 0]);
+
+  const gridHeight = state.kind === "ready" ? state.grid.sizeY : 0;
+
+  // Reset the layer slider whenever a new schematic loads.
+  useEffect(() => {
+    if (state.kind === "ready") {
+      setLayerRange([0, Math.max(0, state.grid.sizeY - 1)]);
+      setLayerMode(false);
+    }
+  }, [state]);
 
   const presetFileUrl = params.get("file");
 
