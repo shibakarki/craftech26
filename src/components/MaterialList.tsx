@@ -116,12 +116,14 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
 
   // Export materials as CSV
   const exportCSV = () => {
-    const headers = ['Block Name', 'Block ID', 'Quantity', 'Stacks'];
+    const headers = ['Block Name', 'Block ID', 'Quantity', 'Stacks', 'Shulkers', 'Gathered'];
     const rows = materials.map(item => [
       item.displayName,
       item.blockId,
       item.quantity.toString(),
       getStackInfo(item.quantity),
+      getShulkerInfo(item.quantity),
+      gathered.has(item.blockId) ? 'yes' : 'no',
     ]);
     
     const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
