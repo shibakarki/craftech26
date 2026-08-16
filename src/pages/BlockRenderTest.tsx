@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async';
 import IsometricBlockIcon from '@/components/IsometricBlockIcon';
 import MinecraftIcon from '@/components/MinecraftIcon';
 import SchematicViewer3D from '@/components/schematic-viewer/SchematicViewer3D';
@@ -569,6 +570,10 @@ function cleanLabel(id: string): string {
 export default function BlockRenderTest() {
   return (
     <div className="min-h-screen bg-background text-foreground p-6">
+      <Helmet>
+        <title>Block Render Test</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <h1 className="text-2xl font-bold mb-2">Block Rendering Test Page</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Both isometric (left) and flat item icon (right) are shown for each block.
