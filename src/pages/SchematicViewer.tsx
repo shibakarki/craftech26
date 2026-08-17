@@ -50,14 +50,14 @@ const SchematicViewerPage = () => {
   const viewerRef = useRef<SchematicViewer3DHandle>(null);
   const [buildId, setBuildId] = useState<string | undefined>(undefined);
   const [layerMode, setLayerMode] = useState(false);
-  const [layerRange, setLayerRange] = useState<[number, number]>([0, 0]);
+  const [layerTop, setLayerTop] = useState(0);
 
   const gridHeight = state.kind === "ready" ? state.grid.sizeY : 0;
 
   // Reset the layer slider whenever a new schematic loads.
   useEffect(() => {
     if (state.kind === "ready") {
-      setLayerRange([0, Math.max(0, state.grid.sizeY - 1)]);
+      setLayerTop(Math.max(0, state.grid.sizeY - 1));
       setLayerMode(false);
     }
   }, [state]);
@@ -273,14 +273,14 @@ const SchematicViewerPage = () => {
                   {layerMode && (
                     <div className="flex-1 min-w-0 flex items-center gap-3">
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        Y {layerRange[0]} – {layerRange[1]}
+                        Layers 1 – {layerTop + 1}
                       </span>
                       <Slider
-                        value={layerRange}
+                        value={[layerTop]}
                         min={0}
                         max={Math.max(0, gridHeight - 1)}
                         step={1}
-                        onValueChange={(v) => setLayerRange(v as [number, number])}
+                        onValueChange={(v) => setLayerTop(v[0])}
                         className="flex-1"
                       />
                     </div>
@@ -324,7 +324,7 @@ const SchematicViewerPage = () => {
                     ref={viewerRef}
                     grid={state.grid}
                     settings={DEFAULT_SETTINGS}
-                    layerRange={layerMode ? layerRange : undefined}
+                    layerRange={layerMode ? [0, layerTop] : undefined}
                   />
                 </Suspense>
               )}
