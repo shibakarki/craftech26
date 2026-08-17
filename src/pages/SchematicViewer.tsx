@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   Upload, Box, Sparkles, AlertTriangle, RotateCcw, Loader2,
   Boxes, FileBox, Layers,
@@ -254,6 +256,39 @@ const SchematicViewerPage = () => {
               </CardContent>
             </Card>
 
+            {/* Layer view toolbar */}
+            {state.kind === "ready" && gridHeight > 1 && (
+              <Card>
+                <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <Switch
+                      id="layer-mode"
+                      checked={layerMode}
+                      onCheckedChange={setLayerMode}
+                    />
+                    <Label htmlFor="layer-mode" className="text-sm font-medium cursor-pointer">
+                      Layer view
+                    </Label>
+                  </div>
+                  {layerMode && (
+                    <div className="flex-1 min-w-0 flex items-center gap-3">
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        Y {layerRange[0]} – {layerRange[1]}
+                      </span>
+                      <Slider
+                        value={layerRange}
+                        min={0}
+                        max={Math.max(0, gridHeight - 1)}
+                        step={1}
+                        onValueChange={(v) => setLayerRange(v as [number, number])}
+                        className="flex-1"
+                      />
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
             {/* Viewport */}
             <div className="rounded-xl overflow-hidden border bg-muted/40 aspect-[16/10] sm:aspect-[16/9] w-full relative">
               {state.kind === "empty" && (
@@ -285,7 +320,12 @@ const SchematicViewerPage = () => {
                     <Loader2 className="h-5 w-5 animate-spin" /> Loading 3D engine…
                   </div>
                 }>
-                  <SchematicViewer3D ref={viewerRef} grid={state.grid} settings={DEFAULT_SETTINGS} />
+                  <SchematicViewer3D
+                    ref={viewerRef}
+                    grid={state.grid}
+                    settings={DEFAULT_SETTINGS}
+                    layerRange={layerMode ? layerRange : undefined}
+                  />
                 </Suspense>
               )}
             </div>
