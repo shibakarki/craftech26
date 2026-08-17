@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   Upload, Box, Sparkles, AlertTriangle, RotateCcw, Loader2,
-  Boxes, FileBox, Layers,
+  Boxes, FileBox, Layers, ChevronUp, ChevronDown,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -275,6 +275,28 @@ const SchematicViewerPage = () => {
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
                         Layers 1 – {layerTop + 1}
                       </span>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-7 w-7"
+                          disabled={layerTop <= 0}
+                          onClick={() => setLayerTop((t) => Math.max(0, t - 1))}
+                          aria-label="Show fewer layers"
+                        >
+                          <ChevronDown className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-7 w-7"
+                          disabled={layerTop >= gridHeight - 1}
+                          onClick={() => setLayerTop((t) => Math.min(gridHeight - 1, t + 1))}
+                          aria-label="Show more layers"
+                        >
+                          <ChevronUp className="h-4 w-4" />
+                        </Button>
+                      </div>
                       <Slider
                         value={[layerTop]}
                         min={0}
