@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   Upload, Box, Sparkles, AlertTriangle, RotateCcw, Loader2,
-  Boxes, FileBox, Layers,
+  Boxes, FileBox, Layers, ChevronUp, ChevronDown,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { useAuth } from "@/hooks/useAuth";
