@@ -320,7 +320,12 @@ const SchematicViewerPage = () => {
                     <Loader2 className="h-5 w-5 animate-spin" /> Loading 3D engine…
                   </div>
                 }>
-                  <SchematicViewer3D ref={viewerRef} grid={state.grid} settings={DEFAULT_SETTINGS} />
+                  <SchematicViewer3D
+                    ref={viewerRef}
+                    grid={state.grid}
+                    settings={DEFAULT_SETTINGS}
+                    layerRange={layerMode ? layerRange : undefined}
+                  />
                 </Suspense>
               )}
             </div>
