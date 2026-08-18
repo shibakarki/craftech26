@@ -3,6 +3,7 @@ import { Box, LayoutGrid, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-castle.webp";
 import { useMemo } from "react";
+import HeroSchematic3D from "@/components/HeroSchematic3D";
 
 const Hero = () => {
   // Precompute particle positions so we don't trigger forced reflows
@@ -31,6 +32,9 @@ const Hero = () => {
         className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/20" />
+
+      {/* Live 3D schematic backdrop (random public build) */}
+      <HeroSchematic3D className="absolute inset-0 w-full h-full opacity-60 mix-blend-screen" />
       
       {/* Floating Particles */}
       <div className="absolute inset-0">
