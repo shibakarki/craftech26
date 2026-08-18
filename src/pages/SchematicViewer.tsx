@@ -159,33 +159,33 @@ const SchematicViewerPage = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <main className="container mx-auto px-4 pt-20 pb-12 sm:pt-24">
-        <header className="mb-4 sm:mb-6 max-w-3xl">
-          <Badge variant="secondary" className="mb-3 gap-1.5">
+        <header className="mb-5 sm:mb-8 max-w-3xl">
+          <Badge variant="secondary" className="mb-3 gap-1.5 rounded-full border border-primary/20 bg-primary/10 text-primary text-[10px] uppercase tracking-wider">
             <Sparkles className="h-3 w-3" /> 3D Viewer
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-bold font-minecraft text-primary">
+          <h1 className="text-3xl sm:text-4xl font-bold font-minecraft text-primary tracking-wide">
             Minecraft Schematic 3D Viewer
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-muted-foreground mt-1.5 text-sm">
             Drop a <code>.litematic</code>, <code>.schem</code> or <code>.schematic</code> file and explore it in 3D.
           </p>
         </header>
 
-        <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+        <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
           {/* SIDEBAR */}
-          <aside className="space-y-4">
+          <aside className="space-y-5">
             {/* Drop zone - hide when opened from a URL */}
             {!presetFileUrl && (
-            <Card>
+            <Card className="rounded-2xl border-border/60 shadow-lg">
               <CardContent
-                className={`p-4 transition-colors ${dragOver ? "bg-primary/10" : ""}`}
+                className={`p-4 transition-colors rounded-2xl ${dragOver ? "bg-primary/10" : ""}`}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={onDrop}
               >
                 <button
                   onClick={() => inputRef.current?.click()}
-                  className="w-full flex flex-col items-center text-center gap-2 py-4 border-2 border-dashed rounded-lg hover:border-primary/50"
+                  className="w-full flex flex-col items-center text-center gap-2 py-5 border-2 border-dashed rounded-xl transition-colors hover:border-primary/50 hover:bg-primary/5"
                 >
                   <Upload className="h-6 w-6 text-primary" />
                   <p className="text-sm font-semibold">Drop file or click to browse</p>
@@ -207,10 +207,12 @@ const SchematicViewerPage = () => {
 
             {/* Stats */}
             {state.kind === "ready" && (
-              <Card>
-                <CardContent className="p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 text-sm font-semibold mb-1">
-                    <Boxes className="h-4 w-4 text-primary" /> Build stats
+              <Card className="rounded-2xl border-border/60 shadow-lg">
+                <CardContent className="p-5 space-y-2">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="h-5 w-1.5 rounded-full bg-primary" />
+                    <span className="font-minecraft text-lg text-primary tracking-wide">Build stats</span>
+                    <Boxes className="h-4 w-4 text-primary/60 ml-auto" />
                   </div>
                   <Row k="Size" v={dimensions!} />
                   <Row k="Blocks" v={state.grid.totalBlocks.toLocaleString()} />
@@ -233,86 +235,38 @@ const SchematicViewerPage = () => {
           </aside>
 
           {/* MAIN VIEWPORT */}
-          <section className="space-y-3">
+          <section className="space-y-4 min-w-0">
             {/* Top bar */}
-            <Card>
-              <CardContent className="p-3 flex items-center gap-3">
-                <FileBox className="h-5 w-5 text-primary flex-shrink-0" />
+            <Card className="rounded-2xl border-border/60 shadow-lg">
+              <CardContent className="p-4 flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                  <FileBox className="h-5 w-5 text-primary" />
+                </span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">
+                  <p className="font-semibold text-sm truncate">
                     {state.kind === "ready" ? state.fileName : "No file loaded"}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     {state.kind === "ready"
                       ? `${state.grid.totalBlocks.toLocaleString()} blocks · ${state.grid.palette.length} unique types`
                       : "Drop a schematic to begin"}
                   </p>
                 </div>
                 {state.kind === "ready" && (
-                  <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={reset}
+                    className="gap-1.5 rounded-full border border-accent/20 bg-accent/10 text-accent text-xs font-bold uppercase hover:bg-accent/20 hover:text-accent"
+                  >
                     <RotateCcw className="h-4 w-4" /> New
                   </Button>
                 )}
               </CardContent>
             </Card>
 
-            {/* Layer view toolbar */}
-            {state.kind === "ready" && gridHeight > 1 && (
-              <Card>
-                <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <Switch
-                      id="layer-mode"
-                      checked={layerMode}
-                      onCheckedChange={setLayerMode}
-                    />
-                    <Label htmlFor="layer-mode" className="text-sm font-medium cursor-pointer">
-                      Layer view
-                    </Label>
-                  </div>
-                  {layerMode && (
-                    <div className="flex-1 min-w-0 flex items-center gap-3">
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        Layers 1 – {layerTop + 1}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-7 w-7"
-                          disabled={layerTop <= 0}
-                          onClick={() => setLayerTop((t) => Math.max(0, t - 1))}
-                          aria-label="Show fewer layers"
-                        >
-                          <ChevronDown className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-7 w-7"
-                          disabled={layerTop >= gridHeight - 1}
-                          onClick={() => setLayerTop((t) => Math.min(gridHeight - 1, t + 1))}
-                          aria-label="Show more layers"
-                        >
-                          <ChevronUp className="h-4 w-4" />
-                        </Button>
-                      </div>
-                      <Slider
-                        value={[layerTop]}
-                        min={0}
-                        max={Math.max(0, gridHeight - 1)}
-                        step={1}
-                        onValueChange={(v) => setLayerTop(v[0])}
-                        className="flex-1"
-                      />
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
             {/* Viewport */}
-            <div className="rounded-xl overflow-hidden border bg-muted/40 aspect-[16/10] sm:aspect-[16/9] w-full relative">
+            <div className="rounded-2xl overflow-hidden border border-border/60 bg-black/40 aspect-[16/11] sm:aspect-[16/9] w-full relative shadow-2xl group">
               {state.kind === "empty" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-2 text-sm">
                   <Box className="h-10 w-10 opacity-50" />
@@ -347,14 +301,83 @@ const SchematicViewerPage = () => {
                     grid={state.grid}
                     settings={DEFAULT_SETTINGS}
                     layerRange={layerMode ? [0, layerTop] : undefined}
+                    hideBadge
                   />
                 </Suspense>
               )}
-            </div>
 
-            <p className="text-xs text-muted-foreground">
-              Tip: drag to rotate · scroll to zoom · right-click drag to pan.
-            </p>
+              {/* Docked layer controls — inside the viewport */}
+              {state.kind === "ready" && gridHeight > 1 && (
+                <div className="absolute top-3 left-3 right-3 flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-white/10 bg-black/60 backdrop-blur-md px-4 py-2.5">
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <Switch id="layer-mode" checked={layerMode} onCheckedChange={setLayerMode} />
+                    <Label
+                      htmlFor="layer-mode"
+                      className="text-[11px] font-bold uppercase tracking-wide text-white cursor-pointer"
+                    >
+                      Layer view
+                    </Label>
+                  </div>
+                  {layerMode && (
+                    <>
+                      <span className="hidden sm:block h-6 w-px bg-white/10" />
+                      <div className="flex-1 min-w-0 flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7 rounded-lg border-white/15 bg-white/5 text-white hover:bg-white/15 hover:text-white"
+                            disabled={layerTop <= 0}
+                            onClick={() => setLayerTop((t) => Math.max(0, t - 1))}
+                            aria-label="Show fewer layers"
+                          >
+                            <ChevronDown className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7 rounded-lg border-white/15 bg-white/5 text-white hover:bg-white/15 hover:text-white"
+                            disabled={layerTop >= gridHeight - 1}
+                            onClick={() => setLayerTop((t) => Math.min(gridHeight - 1, t + 1))}
+                            aria-label="Show more layers"
+                          >
+                            <ChevronUp className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <Slider
+                          value={[layerTop]}
+                          min={0}
+                          max={Math.max(0, gridHeight - 1)}
+                          step={1}
+                          onValueChange={(v) => setLayerTop(v[0])}
+                          className="flex-1"
+                        />
+                        <span className="text-[11px] font-mono text-white bg-white/10 border border-white/10 rounded px-2 py-1 whitespace-nowrap">
+                          Y: 1–{layerTop + 1}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Canvas overlays */}
+              {state.kind === "ready" && (
+                <>
+                  <div className="absolute bottom-3 right-3 rounded-lg border border-primary/25 bg-black/60 backdrop-blur-md px-3 py-1.5 text-right">
+                    <span className="block text-[9px] font-bold uppercase tracking-wide text-white/50">
+                      Total rendered
+                    </span>
+                    <span className="text-xs font-mono text-primary">
+                      {state.grid.totalBlocks.toLocaleString()} blocks
+                    </span>
+                  </div>
+                  <p className="absolute bottom-3 left-3 hidden sm:block text-[10px] text-white/70 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full opacity-70 transition-opacity group-hover:opacity-100">
+                    Tip: drag to rotate · scroll to zoom · right-click drag to pan
+                  </p>
+                </>
+              )}
+            </div>
           </section>
         </div>
       </main>

@@ -25,6 +25,14 @@ interface Props {
   settings?: RenderSettings;
   /** Inclusive Y-layer range to render. Defaults to the whole build. */
   layerRange?: [number, number];
+  /** Slowly spin the camera around the build (used by the homepage hero). */
+  autoRotate?: boolean;
+  /** Allow mouse/touch camera control. Defaults to true. */
+  interactive?: boolean;
+  /** Hide the block-count badge overlay. */
+  hideBadge?: boolean;
+  /** Canvas clear colour. Defaults to the viewer's dark slate. */
+  background?: string | null;
 }
 
 const DEFAULT_SETTINGS: RenderSettings = {
@@ -294,7 +302,9 @@ function SceneCapture({ onReady }: { onReady: (gl: THREE.WebGLRenderer, scene: T
   return null;
 }
 
-const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({ grid, settings, layerRange }, ref) {
+const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({
+  grid, settings, layerRange, autoRotate = false, interactive = true, hideBadge = false, background,
+}, ref) {
   const s = settings ?? DEFAULT_SETTINGS;
   const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
 
@@ -319,7 +329,7 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
         gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
         camera={{ position: [30, 30, 30], fov: 50 }}
       >
-        <color attach="background" args={["#0f1115"]} />
+        {background !== null && <color attach="background" args={[background ?? "#0f1115"]} />}
         <ambientLight intensity={s.ambient} />
         <directionalLight castShadow={s.shadows} position={[40, 80, 30]} intensity={s.sun} />
         <directionalLight position={[-30, 30, -40]} intensity={s.sun * 0.4} />
@@ -339,11 +349,20 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
         )}
         <CenterCamera grid={grid} />
         <SceneCapture onReady={(gl, scene, camera) => { captureRef.current = { gl, scene, camera }; }} />
-        <OrbitControls makeDefault enableDamping dampingFactor={0.08} />
+        <OrbitControls
+          makeDefault
+          enableDamping
+          dampingFactor={0.08}
+          autoRotate={autoRotate}
+          autoRotateSpeed={0.6}
+          enabled={interactive}
+        />
       </Canvas>
-      <div className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-1 text-[10px] text-white/80">
-        {grid.totalBlocks.toLocaleString()} blocks
-      </div>
+      {!hideBadge && (
+        <div className="absolute bottom-2 right-2 rounded-md bg-black/60 px-2 py-1 text-[10px] text-white/80">
+          {grid.totalBlocks.toLocaleString()} blocks
+        </div>
+      )}
     </div>
   );
 });
