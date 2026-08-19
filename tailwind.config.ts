@@ -80,14 +80,16 @@ export default {
         },
       },
       fontFamily: {
-        'minecraft': ['Courier New', 'monospace'],
-        'sans': ['Inter', 'system-ui', 'sans-serif'],
+        'minecraft': ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        'display': ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        'sans': ['"DM Sans"', '-apple-system', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        block: "0.25rem", /* Minecraft block corners */
+        block: "1rem",
+        glass: "1.75rem",
       },
       backgroundImage: {
         'hero-pattern': "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-hover)))",

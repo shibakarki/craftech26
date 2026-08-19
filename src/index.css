@@ -8,45 +8,53 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
 
 @layer base {
   :root {
-    /* Clean neutral palette */
-    --background: 0 0% 98%;
-    --foreground: 220 15% 15%;
+    /* Light mode = "Cloud Glass": crisp whites, graphite ink */
+    --background: 240 14% 97%;
+    --foreground: 240 6% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 15% 15%;
+    --card-foreground: 240 6% 8%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 15%;
+    --popover-foreground: 240 6% 8%;
 
-    /* Primary: Rich emerald green */
-    --primary: 152 55% 42%;
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 152 55% 36%;
+    /* Primary: graphite ink (Apple-style solid button) */
+    --primary: 240 6% 10%;
+    --primary-foreground: 240 20% 98%;
+    --primary-hover: 240 6% 18%;
 
-    /* Secondary: Soft gray */
-    --secondary: 220 10% 94%;
-    --secondary-foreground: 220 15% 25%;
+    --secondary: 240 8% 93%;
+    --secondary-foreground: 240 6% 18%;
 
-    --muted: 220 10% 96%;
-    --muted-foreground: 220 10% 50%;
+    --muted: 240 10% 95%;
+    --muted-foreground: 240 4% 44%;
 
-    /* Accent: Warm coral */
-    --accent: 12 85% 58%;
+    /* Accent: signal emerald */
+    --accent: 152 58% 40%;
     --accent-foreground: 0 0% 100%;
 
-    /* Destructive: Clean red */
-    --destructive: 0 72% 55%;
+    --destructive: 4 76% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 10% 90%;
-    --input: 220 10% 92%;
-    --ring: 152 55% 42%;
+    --border: 240 8% 88%;
+    --input: 240 8% 90%;
+    --ring: 240 6% 30%;
+
+    /* Liquid glass materials */
+    --glass-tint: 0 0% 100%;
+    --glass-alpha: 0.62;
+    --glass-alpha-strong: 0.82;
+    --glass-alpha-subtle: 0.4;
+    --glass-border: 240 8% 70%;
+    --glass-highlight: 0 0% 100%;
+    --glow-a: 152 58% 45%;
+    --glow-b: 220 90% 60%;
 
     /* Premium shadows */
-    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.04), 0 4px 12px hsl(0 0% 0% / 0.06);
-    --shadow-card-hover: 0 4px 16px hsl(0 0% 0% / 0.08), 0 8px 32px hsl(0 0% 0% / 0.1);
+    --shadow-card: 0 1px 2px hsl(240 10% 10% / 0.06), 0 8px 24px hsl(240 10% 10% / 0.08);
+    --shadow-card-hover: 0 2px 6px hsl(240 10% 10% / 0.08), 0 18px 48px hsl(240 10% 10% / 0.14);
     --shadow-block: 0 2px 8px hsl(0 0% 0% / 0.06);
-    --shadow-elevated: 0 8px 30px hsl(0 0% 0% / 0.1);
+    --shadow-elevated: 0 12px 40px hsl(240 10% 10% / 0.12);
     --shadow-inset: inset 0 2px 4px hsl(0 0% 0% / 0.05);
     
     /* Pastel tag colors */
@@ -59,7 +67,7 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
     --tag-orange: 30 90% 94%;
     --tag-orange-text: 30 80% 40%;
 
-    --radius: 0.5rem;
+    --radius: 0.9rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 220 15% 25%;
@@ -78,39 +86,49 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
   }
 
   .dark {
-    /* Dark theme: Premium dark aesthetic */
-    --background: 220 15% 8%;
-    --foreground: 220 10% 92%;
+    /* Dark mode = "Graphite Glass" (#0a0a0c / #1c1c1e / #48484a / #f5f5f7) */
+    --background: 240 9% 4%;
+    --foreground: 240 20% 96%;
 
-    --card: 220 15% 11%;
-    --card-foreground: 220 10% 92%;
+    --card: 240 3% 11%;
+    --card-foreground: 240 20% 96%;
 
-    --popover: 220 15% 11%;
-    --popover-foreground: 220 10% 92%;
+    --popover: 240 4% 9%;
+    --popover-foreground: 240 20% 96%;
 
-    --primary: 152 55% 50%;
-    --primary-foreground: 220 15% 8%;
-    --primary-hover: 152 55% 55%;
+    --primary: 240 20% 96%;
+    --primary-foreground: 240 9% 4%;
+    --primary-hover: 0 0% 100%;
 
-    --secondary: 220 12% 18%;
-    --secondary-foreground: 220 10% 80%;
+    --secondary: 240 3% 16%;
+    --secondary-foreground: 240 12% 88%;
 
-    --muted: 220 12% 15%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 240 3% 13%;
+    --muted-foreground: 240 5% 62%;
 
-    --accent: 12 85% 60%;
-    --accent-foreground: 220 15% 8%;
+    --accent: 152 60% 48%;
+    --accent-foreground: 240 9% 4%;
 
-    --destructive: 0 72% 58%;
-    --destructive-foreground: 220 10% 92%;
+    --destructive: 4 78% 58%;
+    --destructive-foreground: 240 20% 96%;
 
-    --border: 220 12% 20%;
-    --input: 220 12% 18%;
-    --ring: 152 55% 50%;
+    --border: 240 2% 28%;
+    --input: 240 3% 18%;
+    --ring: 240 12% 70%;
+
+    --glass-tint: 240 3% 11%;
+    --glass-alpha: 0.44;
+    --glass-alpha-strong: 0.76;
+    --glass-alpha-subtle: 0.24;
+    --glass-border: 240 2% 40%;
+    --glass-highlight: 0 0% 100%;
+    --glow-a: 152 60% 45%;
+    --glow-b: 220 90% 58%;
     
     /* Dark mode shadows */
-    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.2), 0 4px 12px hsl(0 0% 0% / 0.3);
-    --shadow-card-hover: 0 4px 16px hsl(0 0% 0% / 0.3), 0 8px 32px hsl(0 0% 0% / 0.4);
+    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.5), 0 12px 32px hsl(0 0% 0% / 0.45);
+    --shadow-card-hover: 0 2px 6px hsl(0 0% 0% / 0.5), 0 24px 60px hsl(0 0% 0% / 0.6);
+    --shadow-elevated: 0 20px 60px hsl(0 0% 0% / 0.55);
     
     /* Dark mode tag colors */
     --tag-blue: 220 50% 20%;
@@ -141,9 +159,85 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  /* ---------- Liquid glass materials ---------- */
+  .glass {
+    background-color: hsl(var(--glass-tint) / var(--glass-alpha));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid hsl(var(--glass-border) / 0.35);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--glass-highlight) / 0.12),
+      var(--shadow-card);
+  }
+
+  .glass-strong {
+    background-color: hsl(var(--glass-tint) / var(--glass-alpha-strong));
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid hsl(var(--glass-border) / 0.4);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--glass-highlight) / 0.16),
+      var(--shadow-elevated);
+  }
+
+  .glass-subtle {
+    background-color: hsl(var(--glass-tint) / var(--glass-alpha-subtle));
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid hsl(var(--glass-border) / 0.25);
+  }
+
+  /* Specular sheen that sits on top of a glass surface */
+  .glass-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--glass-highlight) / 0.10) 0%,
+      transparent 42%,
+      transparent 60%,
+      hsl(var(--glass-highlight) / 0.05) 100%
+    );
+  }
+
+  .glass-hover {
+    transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1),
+      box-shadow 400ms cubic-bezier(0.32, 0.72, 0, 1),
+      border-color 400ms ease;
+  }
+  @media (hover: hover) {
+    .glass-hover:hover {
+      transform: translateY(-2px) scale(1.005);
+      border-color: hsl(var(--glass-border) / 0.6);
+      box-shadow:
+        inset 0 1px 0 hsl(var(--glass-highlight) / 0.2),
+        var(--shadow-card-hover);
+    }
+  }
+
+  /* Ambient aurora blobs that the glass refracts */
+  .ambient-glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(120px);
+    pointer-events: none;
   }
 
   /* Premium utility classes */
+
+@layer base {
   .block-shadow {
     box-shadow: var(--shadow-block);
   }
