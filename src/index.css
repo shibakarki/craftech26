@@ -189,4 +189,40 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
     image-rendering: -moz-crisp-edges;
     image-rendering: crisp-edges;
   }
+
+  /* ---- Touch / iOS (Safari) button ergonomics ---- */
+  .touch-target {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Enlarge the invisible hit area of small controls on touch devices only.
+     Desktop layout/appearance is untouched. */
+  @media (pointer: coarse) {
+    .touch-target::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    /* Avoid sticky :hover states lingering after a tap */
+    .touch-target:hover {
+      transition: none;
+    }
+  }
+
+  /* Bottom-docked control bars clear the iPhone home indicator */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
