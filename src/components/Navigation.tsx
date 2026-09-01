@@ -123,7 +123,7 @@ const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border animate-fade-in-up">
+          <div className="md:hidden mt-2 p-4 rounded-[1.5rem] glass-strong glass-sheen animate-fade-in-up">
             <div className="flex flex-col space-y-3">
               {navGroups.map((group) => (
                 <div key={group.label} className="space-y-1">
