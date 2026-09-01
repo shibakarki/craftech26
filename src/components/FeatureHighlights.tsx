@@ -9,27 +9,29 @@ const features = [
 
 const FeatureHighlights = () => {
   return (
-    <section className="py-20 bg-background">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold font-minecraft text-primary mb-4">
-            WHY CRAFT &amp; BUILD
-          </h2>
+    <section className="relative py-24 overflow-hidden">
+      <div
+        className="ambient-glow w-[30rem] h-[30rem] left-1/2 -translate-x-1/2 top-10 opacity-25"
+        style={{ background: "hsl(var(--glow-b) / 0.4)" }}
+      />
+      <div className="container relative mx-auto px-4">
+        <div className="text-center mb-14">
+          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-4">Why Craft &amp; Build</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             A tool-driven platform built for builders who want results, not tutorials.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 max-w-4xl mx-auto">
           {features.map((f) => (
             <div
               key={f.title}
-              className="flex gap-4 p-6 rounded-2xl border border-border/60 bg-card hover:border-primary/40 transition-all duration-300"
+              className="flex gap-4 p-6 rounded-[1.5rem] glass glass-sheen glass-hover"
             >
-              <div className="shrink-0 w-12 h-12 rounded-xl bg-accent/15 flex items-center justify-center">
-                <f.icon className="w-6 h-6 text-accent" />
+              <div className="shrink-0 w-11 h-11 rounded-2xl glass-subtle flex items-center justify-center">
+                <f.icon className="w-5 h-5 text-accent" />
               </div>
               <div>
-                <h3 className="font-bold text-lg mb-1">{f.title}</h3>
+                <h3 className="font-semibold text-lg mb-1 tracking-tight">{f.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
               </div>
             </div>

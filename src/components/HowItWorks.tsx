@@ -9,27 +9,25 @@ const steps = [
 
 const HowItWorks = () => {
   return (
-    <section className="py-20 bg-muted/30">
+    <section className="relative py-24">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold font-minecraft text-primary mb-4">HOW IT WORKS</h2>
+        <div className="text-center mb-14">
+          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-4">How it works</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             From discovery to in-game build in four simple steps.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {steps.map((s, i) => (
             <div
               key={s.title}
-              className="relative bg-card border border-border/60 rounded-2xl p-6 hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-md"
+              className="relative glass glass-sheen glass-hover rounded-[1.5rem] p-6"
             >
-              <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center shadow">
-                {i + 1}
+              <div className="text-xs font-medium text-muted-foreground mb-4">0{i + 1}</div>
+              <div className="w-11 h-11 rounded-2xl glass-subtle flex items-center justify-center mb-4">
+                <s.icon className="w-5 h-5 text-accent" />
               </div>
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                <s.icon className="w-6 h-6 text-primary" />
-              </div>
-              <h3 className="font-bold text-lg mb-2">{s.title}</h3>
+              <h3 className="font-semibold text-lg mb-2 tracking-tight">{s.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
             </div>
           ))}
