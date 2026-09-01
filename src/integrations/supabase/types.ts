@@ -44,6 +44,127 @@ export type Database = {
         }
         Relationships: []
       }
+      asset_downloads: {
+        Row: {
+          asset_id: string
+          created_at: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          asset_id: string
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          asset_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_downloads_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      asset_images: {
+        Row: {
+          asset_id: string
+          created_at: string
+          display_order: number
+          id: string
+          image_url: string
+        }
+        Insert: {
+          asset_id: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url: string
+        }
+        Update: {
+          asset_id?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_images_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assets: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          download_count: number
+          height: number | null
+          id: string
+          is_public: boolean
+          length: number | null
+          mc_version: string | null
+          name: string
+          schematic_file_url: string | null
+          tags: string[]
+          thumbnail_url: string | null
+          total_blocks: number
+          updated_at: string
+          width: number | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          download_count?: number
+          height?: number | null
+          id?: string
+          is_public?: boolean
+          length?: number | null
+          mc_version?: string | null
+          name: string
+          schematic_file_url?: string | null
+          tags?: string[]
+          thumbnail_url?: string | null
+          total_blocks?: number
+          updated_at?: string
+          width?: number | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          download_count?: number
+          height?: number | null
+          id?: string
+          is_public?: boolean
+          length?: number | null
+          mc_version?: string | null
+          name?: string
+          schematic_file_url?: string | null
+          tags?: string[]
+          thumbnail_url?: string | null
+          total_blocks?: number
+          updated_at?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
       build_downloads: {
         Row: {
           build_id: string
@@ -797,6 +918,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_asset_download: {
+        Args: { _asset_id: string }
+        Returns: undefined
       }
       is_valid_youtube_url: { Args: { url: string }; Returns: boolean }
     }
