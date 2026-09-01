@@ -236,8 +236,6 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
   }
 
   /* Premium utility classes */
-
-@layer base {
   .block-shadow {
     box-shadow: var(--shadow-block);
   }
