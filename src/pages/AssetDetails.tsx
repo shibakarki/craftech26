@@ -1,0 +1,207 @@
+import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { Link, useParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
+import { Box, Download, ArrowLeft, Layers } from "lucide-react";
+import type { AssetRow } from "@/components/assets/AssetCard";
+
+interface AssetImage {
+  id: string;
+  image_url: string;
+  display_order: number;
+}
+
+const AssetDetails = () => {
+  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const [asset, setAsset] = useState<(AssetRow & { mc_version: string | null }) | null>(null);
+  const [images, setImages] = useState<AssetImage[]>([]);
+  const [active, setActive] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!id) return;
+    (async () => {
+      const [{ data: a }, { data: imgs }] = await Promise.all([
+        supabase.from("assets").select("*").eq("id", id).maybeSingle(),
+        supabase.from("asset_images").select("*").eq("asset_id", id).order("display_order"),
+      ]);
+      const row = a as unknown as (AssetRow & { mc_version: string | null }) | null;
+      setAsset(row);
+      setImages((imgs as AssetImage[]) || []);
+      setActive(row?.thumbnail_url || (imgs?.[0] as AssetImage | undefined)?.image_url || null);
+      setLoading(false);
+    })();
+  }, [id]);
+
+  const handleDownload = async () => {
+    if (!asset?.schematic_file_url) return;
+    try {
+      await supabase.from("asset_downloads").insert({ asset_id: asset.id, user_id: user?.id ?? null });
+      await supabase.rpc("increment_asset_download", { _asset_id: asset.id });
+    } catch (e) {
+      console.error("download tracking failed", e);
+    }
+    window.open(asset.schematic_file_url, "_blank");
+    toast({ title: "Download started", description: asset.name });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <main className="container mx-auto px-4 pt-24 pb-16 text-muted-foreground">Loading asset…</main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!asset) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <main className="container mx-auto px-4 pt-24 pb-16 text-center">
+          <h1 className="text-2xl font-bold mb-4">Asset not found</h1>
+          <Button asChild variant="outline">
+            <Link to="/assets">Back to assets</Link>
+          </Button>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const dims =
+    asset.width && asset.height && asset.length ? `${asset.width}×${asset.height}×${asset.length}` : "—";
+  const gallery = [
+    ...(asset.thumbnail_url ? [asset.thumbnail_url] : []),
+    ...images.map((i) => i.image_url),
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{`${asset.name} — Minecraft Asset | Craft & Build`}</title>
+        <meta
+          name="description"
+          content={(asset.description || `Download the ${asset.name} Minecraft build asset and preview it in 3D.`).slice(0, 155)}
+        />
+        <link rel="canonical" href={`https://craftech26.lovable.app/assets/${asset.id}`} />
+        <meta property="og:title" content={`${asset.name} — Minecraft Asset`} />
+        <meta property="og:type" content="article" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CreativeWork",
+            name: asset.name,
+            description: asset.description || undefined,
+            url: `https://craftech26.lovable.app/assets/${asset.id}`,
+          })}
+        </script>
+      </Helmet>
+      <Navigation />
+      <main className="container mx-auto px-4 pt-24 pb-16">
+        <Button asChild variant="ghost" size="sm" className="mb-4">
+          <Link to="/assets">
+            <ArrowLeft className="h-4 w-4 mr-2" /> All assets
+          </Link>
+        </Button>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="glass rounded-2xl overflow-hidden aspect-video bg-muted/40">
+              {active ? (
+                <img src={active} alt={`${asset.name} preview`} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  <Box className="h-10 w-10" />
+                </div>
+              )}
+            </div>
+            {gallery.length > 1 && (
+              <div className="flex gap-2 flex-wrap">
+                {gallery.map((url) => (
+                  <button
+                    key={url}
+                    onClick={() => setActive(url)}
+                    className={`h-16 w-24 rounded-lg overflow-hidden border ${active === url ? "border-primary" : "border-border"}`}
+                    aria-label="Show image"
+                  >
+                    <img src={url} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <Card className="glass border-0">
+              <CardHeader>
+                <CardTitle className="text-lg">{asset.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {asset.description && <p className="text-muted-foreground">{asset.description}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary" className="capitalize">{asset.category}</Badge>
+                  {asset.tags?.map((t) => (
+                    <Badge key={t} variant="outline">{t}</Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <aside className="space-y-4">
+            <Card className="glass border-0">
+              <CardHeader>
+                <CardTitle className="text-base">Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground inline-flex items-center gap-1">
+                    <Layers className="h-3.5 w-3.5" /> Size (W×H×L)
+                  </span>
+                  <span className="font-medium">{dims}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Total blocks</span>
+                  <span className="font-medium">{asset.total_blocks.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">MC version</span>
+                  <span className="font-medium">{asset.mc_version || "—"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Downloads</span>
+                  <span className="font-medium">{asset.download_count}</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            {asset.schematic_file_url && (
+              <div className="space-y-2">
+                <Button asChild className="w-full rounded-full">
+                  <Link to={`/3d-view?file=${encodeURIComponent(asset.schematic_file_url)}`}>
+                    <Box className="h-4 w-4 mr-2" /> Open in 3D Viewer
+                  </Link>
+                </Button>
+                <Button variant="outline" className="w-full rounded-full" onClick={handleDownload}>
+                  <Download className="h-4 w-4 mr-2" /> Download schematic
+                </Button>
+              </div>
+            )}
+          </aside>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default AssetDetails;
