@@ -18,6 +18,8 @@ export interface RenderSettings {
 
 export interface SchematicViewer3DHandle {
   exportPNG: (filename?: string) => void;
+  /** Render the current frame and return it as a PNG blob (used for thumbnails). */
+  capturePNGBlob: () => Promise<Blob | null>;
 }
 
 interface Props {
@@ -319,6 +321,13 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
       a.download = filename;
       a.click();
     },
+    capturePNGBlob: () =>
+      new Promise<Blob | null>((resolve) => {
+        const c = captureRef.current;
+        if (!c) return resolve(null);
+        c.gl.render(c.scene, c.camera);
+        c.gl.domElement.toBlob((b) => resolve(b), "image/png");
+      }),
   }), []);
 
   return (
