@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, Shield, Eye, ChevronDown, Box, LayoutGrid, Users, BookOpen } from "lucide-react";
+import { Menu, X, Shield, Eye, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
@@ -16,6 +16,7 @@ const Navigation = () => {
       label: "Explore",
       items: [
         { name: "Builds", href: "/builds", icon: LayoutGrid, desc: "Browse all builds" },
+        { name: "Assets", href: "/assets", icon: Blocks, desc: "Trees, roofs & components" },
         { name: "Community", href: "/community-builds", icon: Users, desc: "Showcase from creators" },
       ],
     },

@@ -8,6 +8,7 @@ import { CommunityManager } from './CommunityManager';
 import { CommentsManager } from './CommentsManager';
 import BuildRequestsManager from './BuildRequestsManager';
 import SchematicViewerManager from './SchematicViewerManager';
+import AssetManager from './AssetManager';
 
 const AdminDashboard = () => {
   const [stats] = useState({
@@ -78,7 +79,7 @@ const AdminDashboard = () => {
 
       {/* Management Tabs */}
       <Tabs defaultValue="builds" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 bg-muted/30">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 bg-muted/30">
           <TabsTrigger value="builds" className="font-medium">
             Build Management
           </TabsTrigger>
@@ -93,6 +94,9 @@ const AdminDashboard = () => {
           </TabsTrigger>
           <TabsTrigger value="schematics" className="font-medium">
             3D Schematics
+          </TabsTrigger>
+          <TabsTrigger value="assets" className="font-medium">
+            Assets
           </TabsTrigger>
         </TabsList>
 
@@ -114,6 +118,10 @@ const AdminDashboard = () => {
 
         <TabsContent value="schematics">
           <SchematicViewerManager />
+        </TabsContent>
+
+        <TabsContent value="assets">
+          <AssetManager />
         </TabsContent>
       </Tabs>
     </div>
