@@ -7,7 +7,9 @@ import AssetCard, { AssetRow } from "@/components/assets/AssetCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search } from "lucide-react";
+import { Search, Plus, X } from "lucide-react";
+import { useAdminMode } from "@/contexts/AdminModeContext";
+import AdminAssetUpload from "@/components/admin/AdminAssetUpload";
 
 export const ASSET_CATEGORIES = [
   "Trees",
@@ -25,18 +27,22 @@ const Assets = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
+  const [showUpload, setShowUpload] = useState(false);
+  const { isAdmin } = useAdminMode();
+
+  const fetchAssets = async () => {
+    const { data, error } = await supabase
+      .from("assets")
+      .select("*")
+      .eq("is_public", true)
+      .order("created_at", { ascending: false });
+    if (error) console.error("Error fetching assets:", error);
+    setAssets((data as unknown as AssetRow[]) || []);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    (async () => {
-      const { data, error } = await supabase
-        .from("assets")
-        .select("*")
-        .eq("is_public", true)
-        .order("created_at", { ascending: false });
-      if (error) console.error("Error fetching assets:", error);
-      setAssets((data as unknown as AssetRow[]) || []);
-      setLoading(false);
-    })();
+    fetchAssets();
   }, []);
 
   const filtered = useMemo(() => {
@@ -84,6 +90,29 @@ const Assets = () => {
             your world.
           </p>
         </header>
+
+        {isAdmin && (
+          <div className="mb-8">
+            <Button
+              variant={showUpload ? "outline" : "default"}
+              className="rounded-full"
+              onClick={() => setShowUpload((v) => !v)}
+            >
+              {showUpload ? <X className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+              {showUpload ? "Close uploader" : "Upload asset"}
+            </Button>
+            {showUpload && (
+              <div className="mt-4">
+                <AdminAssetUpload
+                  onUploaded={() => {
+                    fetchAssets();
+                    setShowUpload(false);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="flex flex-col md:flex-row gap-3 mb-8">
           <div className="relative flex-1">
