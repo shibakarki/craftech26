@@ -10,9 +10,11 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, Send } from "lucide-react";
+import { Loader2, Plus, Send } from "lucide-react";
 import UploadProgressBar from "@/components/UploadProgressBar";
 import { ASSET_CATEGORIES } from "@/pages/Assets";
+import SchematicViewer3D, { type SchematicViewer3DHandle } from "@/components/schematic-viewer/SchematicViewer3D";
+import { detectFormat, parseSchematic, type VoxelGrid } from "@/lib/schematic/parser";
 
 const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const [isOpen, setIsOpen] = useState(false);
