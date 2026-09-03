@@ -18,6 +18,8 @@ export interface RenderSettings {
 
 export interface SchematicViewer3DHandle {
   exportPNG: (filename?: string) => void;
+  /** Render the current frame and return it as a PNG blob (used for thumbnails). */
+  capturePNGBlob: () => Promise<Blob | null>;
 }
 
 interface Props {
