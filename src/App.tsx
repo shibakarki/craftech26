@@ -26,6 +26,8 @@ const AdminMaterialListEditor = lazy(() => import("./pages/AdminMaterialListEdit
 const SchematicViewer = lazy(() => import("./pages/SchematicViewer"));
 const BlockRenderTest = lazy(() => import("./pages/BlockRenderTest"));
 const McAssetsDemo = lazy(() => import("./pages/McAssetsDemo"));
+const Assets = lazy(() => import("./pages/Assets"));
+const AssetDetails = lazy(() => import("./pages/AssetDetails"));
 
 const queryClient = new QueryClient();
 
@@ -46,6 +48,8 @@ const App = () => (
               <Route path="/admin" element={<Admin />} />
               <Route path="/build-requests" element={<BuildRequests />} />
               <Route path="/builds" element={<Builds />} />
+              <Route path="/assets" element={<Assets />} />
+              <Route path="/assets/:id" element={<AssetDetails />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
