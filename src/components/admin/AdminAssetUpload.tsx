@@ -83,7 +83,7 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
     setProgress(0);
     setComplete(false);
     try {
-      const steps = (schematic ? 1 : 0) + (thumbnail ? 1 : 0) + gallery.length + 1;
+      const steps = (schematic ? 1 : 0) + 1 + gallery.length + 1;
       let done = 0;
       const bump = () => { done++; setProgress((done / steps) * 100); };
 
@@ -98,12 +98,18 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
       }
 
       let thumbUrl = "";
-      if (thumbnail) {
+      let thumbFile: File | null = thumbnail;
+      if (!thumbFile && grid && viewerRef.current) {
+        const blob = await viewerRef.current.capturePNGBlob();
+        if (blob) thumbFile = new File([blob], `${Date.now()}-render.png`, { type: "image/png" });
+      }
+      if (thumbFile) {
         thumbUrl = await uploadFile({
           bucket: "build-thumbnails",
-          path: `assets/${Date.now()}-${thumbnail.name}`,
-          file: thumbnail,
+          path: `assets/${Date.now()}-${thumbFile.name}`,
+          file: thumbFile,
         });
+
         bump();
       }
 
