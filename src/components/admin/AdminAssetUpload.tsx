@@ -30,9 +30,12 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
+  const [grid, setGrid] = useState<VoxelGrid | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [complete, setComplete] = useState(false);
+  const viewerRef = useRef<SchematicViewer3DHandle>(null);
 
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
@@ -42,9 +45,36 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const reset = () => {
     setName(""); setDescription(""); setCategory(ASSET_CATEGORIES[0]); setTags("");
     setMcVersion(""); setWidth(""); setHeight(""); setLength(""); setTotalBlocks("");
-    setThumbnail(null); setGallery([]); setSchematic(null);
+    setThumbnail(null); setGallery([]); setSchematic(null); setGrid(null);
     setProgress(0); setComplete(false);
   };
+
+  const handleSchematicSelect = async (file: File | null) => {
+    setSchematic(file);
+    setGrid(null);
+    if (!file) return;
+    setAnalyzing(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      const fmt = detectFormat(file.name) || undefined;
+      const g = await parseSchematic(buffer, fmt);
+      setGrid(g);
+      setWidth(String(g.sizeX));
+      setHeight(String(g.sizeY));
+      setLength(String(g.sizeZ));
+      setTotalBlocks(String(g.totalBlocks));
+      if (!name.trim()) {
+        setName(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
+      }
+      toast({ title: "Schematic analyzed", description: `${g.sizeX}×${g.sizeY}×${g.sizeZ} · ${g.totalBlocks.toLocaleString()} blocks` });
+    } catch (err) {
+      console.error("Failed to analyze schematic:", err);
+      toast({ title: "Could not analyze file", description: "Fill in dimensions manually.", variant: "destructive" });
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
