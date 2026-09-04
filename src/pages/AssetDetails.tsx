@@ -155,7 +155,16 @@ const AssetDetails = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {asset.schematic_file_url && (
+              <MaterialList
+                schematicUrl={asset.schematic_file_url}
+                buildTitle={asset.name}
+                buildId={`asset-${asset.id}`}
+              />
+            )}
           </div>
+
 
           <aside className="space-y-4">
             <Card className="glass border-0">
