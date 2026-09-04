@@ -77,20 +77,6 @@ const Navigation = () => {
               </div>
             ))}
             <div className="ml-4 flex items-center gap-3">
-            {isAdmin && (
-              <Button
-                variant={isModeration ? "default" : "outline"}
-                size="sm"
-                onClick={toggleMode}
-                className={isModeration ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground" : ""}
-              >
-                {isModeration ? (
-                  <><Shield className="h-4 w-4 mr-1.5" /> Moderation</>
-                ) : (
-                  <><Eye className="h-4 w-4 mr-1.5" /> View Mode</>
-                )}
-              </Button>
-            )}
             <ThemeToggle />
             <AuthButton />
             </div>
