@@ -84,16 +84,6 @@ const Navigation = () => {
 
           {/* Mobile Menu Button and Theme Toggle */}
           <div className="md:hidden flex items-center gap-2">
-            {isAdmin && (
-              <Button
-                variant={isModeration ? "default" : "outline"}
-                size="icon"
-                onClick={toggleMode}
-                className={`h-8 w-8 ${isModeration ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground" : ""}`}
-              >
-                {isModeration ? <Shield className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </Button>
-            )}
             <ThemeToggle />
             <Button
               variant="ghost"
