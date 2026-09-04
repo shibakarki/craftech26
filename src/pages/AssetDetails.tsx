@@ -162,7 +162,6 @@ const AssetDetails = () => {
               <MaterialList
                 schematicUrl={asset.schematic_file_url}
                 buildTitle={asset.name}
-                buildId={`asset-${asset.id}`}
               />
             )}
           </div>
