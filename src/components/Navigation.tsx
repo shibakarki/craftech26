@@ -1,15 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, Shield, Eye, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks } from "lucide-react";
+import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
-import { useAdminMode } from "@/contexts/AdminModeContext";
 import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isAdmin, isModeration, toggleMode } = useAdminMode();
 
   const navGroups = [
     {
