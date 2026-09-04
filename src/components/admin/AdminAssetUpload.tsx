@@ -229,7 +229,7 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="asset-thumb" className="text-xs">Thumbnail</Label>
+              <Label htmlFor="asset-thumb" className="text-xs">Thumbnail (optional)</Label>
               <Input id="asset-thumb" type="file" accept="image/*" onChange={(e) => setThumbnail(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
             </div>
             <div className="space-y-1">
@@ -240,8 +240,23 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
 
           <div className="space-y-1">
             <Label htmlFor="asset-file" className="text-xs">Schematic (.litematic/.schem/.nbt)</Label>
-            <Input id="asset-file" type="file" accept=".litematic,.schem,.schematic,.nbt" onChange={(e) => setSchematic(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
+            <Input id="asset-file" type="file" accept=".litematic,.schem,.schematic,.nbt" onChange={(e) => handleSchematicSelect(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
+            {analyzing && (
+              <p className="text-xs text-muted-foreground inline-flex items-center gap-1">
+                <Loader2 className="h-3 w-3 animate-spin" /> Analyzing schematic…
+              </p>
+            )}
           </div>
+
+          {grid && (
+            <div className="space-y-1">
+              <Label className="text-xs">3D preview {!thumbnail && "(used as thumbnail)"}</Label>
+              <div className="h-56 rounded-xl overflow-hidden border border-border">
+                <SchematicViewer3D ref={viewerRef} grid={grid} interactive hideBadge />
+              </div>
+            </div>
+          )}
+
 
           {uploading && <UploadProgressBar progress={progress} isComplete={complete} label="Uploading asset…" />}
 
