@@ -4,13 +4,13 @@ import AdminProfilePanel from "@/components/admin/AdminProfilePanel";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 
 const Profile = () => {
-  const { isAdmin, isModeration } = useAdminMode();
+  const { isAdmin } = useAdminMode();
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="pt-16">
-        {isAdmin && isModeration ? (
+        {isAdmin ? (
           <div className="container mx-auto px-4 py-8">
             <AdminProfilePanel />
           </div>

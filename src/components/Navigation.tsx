@@ -1,15 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, Shield, Eye, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks } from "lucide-react";
+import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
-import { useAdminMode } from "@/contexts/AdminModeContext";
 import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isAdmin, isModeration, toggleMode } = useAdminMode();
 
   const navGroups = [
     {
@@ -77,20 +75,6 @@ const Navigation = () => {
               </div>
             ))}
             <div className="ml-4 flex items-center gap-3">
-            {isAdmin && (
-              <Button
-                variant={isModeration ? "default" : "outline"}
-                size="sm"
-                onClick={toggleMode}
-                className={isModeration ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground" : ""}
-              >
-                {isModeration ? (
-                  <><Shield className="h-4 w-4 mr-1.5" /> Moderation</>
-                ) : (
-                  <><Eye className="h-4 w-4 mr-1.5" /> View Mode</>
-                )}
-              </Button>
-            )}
             <ThemeToggle />
             <AuthButton />
             </div>
@@ -98,16 +82,6 @@ const Navigation = () => {
 
           {/* Mobile Menu Button and Theme Toggle */}
           <div className="md:hidden flex items-center gap-2">
-            {isAdmin && (
-              <Button
-                variant={isModeration ? "default" : "outline"}
-                size="icon"
-                onClick={toggleMode}
-                className={`h-8 w-8 ${isModeration ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground" : ""}`}
-              >
-                {isModeration ? <Shield className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </Button>
-            )}
             <ThemeToggle />
             <Button
               variant="ghost"
