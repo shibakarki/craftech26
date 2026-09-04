@@ -11,6 +11,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { Box, Download, ArrowLeft, Layers } from "lucide-react";
 import type { AssetRow } from "@/components/assets/AssetCard";
+import MaterialList from "@/components/MaterialList";
+
 
 interface AssetImage {
   id: string;
@@ -155,7 +157,15 @@ const AssetDetails = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {asset.schematic_file_url && (
+              <MaterialList
+                schematicUrl={asset.schematic_file_url}
+                buildTitle={asset.name}
+              />
+            )}
           </div>
+
 
           <aside className="space-y-4">
             <Card className="glass border-0">

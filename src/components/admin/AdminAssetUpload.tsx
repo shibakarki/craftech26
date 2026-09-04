@@ -30,9 +30,12 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
+  const [grid, setGrid] = useState<VoxelGrid | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [complete, setComplete] = useState(false);
+  const viewerRef = useRef<SchematicViewer3DHandle>(null);
 
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
@@ -42,9 +45,36 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const reset = () => {
     setName(""); setDescription(""); setCategory(ASSET_CATEGORIES[0]); setTags("");
     setMcVersion(""); setWidth(""); setHeight(""); setLength(""); setTotalBlocks("");
-    setThumbnail(null); setGallery([]); setSchematic(null);
+    setThumbnail(null); setGallery([]); setSchematic(null); setGrid(null);
     setProgress(0); setComplete(false);
   };
+
+  const handleSchematicSelect = async (file: File | null) => {
+    setSchematic(file);
+    setGrid(null);
+    if (!file) return;
+    setAnalyzing(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      const fmt = detectFormat(file.name) || undefined;
+      const g = await parseSchematic(buffer, fmt);
+      setGrid(g);
+      setWidth(String(g.sizeX));
+      setHeight(String(g.sizeY));
+      setLength(String(g.sizeZ));
+      setTotalBlocks(String(g.totalBlocks));
+      if (!name.trim()) {
+        setName(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
+      }
+      toast({ title: "Schematic analyzed", description: `${g.sizeX}×${g.sizeY}×${g.sizeZ} · ${g.totalBlocks.toLocaleString()} blocks` });
+    } catch (err) {
+      console.error("Failed to analyze schematic:", err);
+      toast({ title: "Could not analyze file", description: "Fill in dimensions manually.", variant: "destructive" });
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +83,7 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
     setProgress(0);
     setComplete(false);
     try {
-      const steps = (schematic ? 1 : 0) + (thumbnail ? 1 : 0) + gallery.length + 1;
+      const steps = (schematic ? 1 : 0) + 1 + gallery.length + 1;
       let done = 0;
       const bump = () => { done++; setProgress((done / steps) * 100); };
 
@@ -68,12 +98,18 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
       }
 
       let thumbUrl = "";
-      if (thumbnail) {
+      let thumbFile: File | null = thumbnail;
+      if (!thumbFile && grid && viewerRef.current) {
+        const blob = await viewerRef.current.capturePNGBlob();
+        if (blob) thumbFile = new File([blob], `${Date.now()}-render.png`, { type: "image/png" });
+      }
+      if (thumbFile) {
         thumbUrl = await uploadFile({
           bucket: "build-thumbnails",
-          path: `assets/${Date.now()}-${thumbnail.name}`,
-          file: thumbnail,
+          path: `assets/${Date.now()}-${thumbFile.name}`,
+          file: thumbFile,
         });
+
         bump();
       }
 
@@ -193,7 +229,7 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="asset-thumb" className="text-xs">Thumbnail</Label>
+              <Label htmlFor="asset-thumb" className="text-xs">Thumbnail (optional)</Label>
               <Input id="asset-thumb" type="file" accept="image/*" onChange={(e) => setThumbnail(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
             </div>
             <div className="space-y-1">
@@ -204,8 +240,23 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
 
           <div className="space-y-1">
             <Label htmlFor="asset-file" className="text-xs">Schematic (.litematic/.schem/.nbt)</Label>
-            <Input id="asset-file" type="file" accept=".litematic,.schem,.schematic,.nbt" onChange={(e) => setSchematic(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
+            <Input id="asset-file" type="file" accept=".litematic,.schem,.schematic,.nbt" onChange={(e) => handleSchematicSelect(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
+            {analyzing && (
+              <p className="text-xs text-muted-foreground inline-flex items-center gap-1">
+                <Loader2 className="h-3 w-3 animate-spin" /> Analyzing schematic…
+              </p>
+            )}
           </div>
+
+          {grid && (
+            <div className="space-y-1">
+              <Label className="text-xs">3D preview {!thumbnail && "(used as thumbnail)"}</Label>
+              <div className="h-56 rounded-xl overflow-hidden border border-border">
+                <SchematicViewer3D ref={viewerRef} grid={grid} interactive hideBadge />
+              </div>
+            </div>
+          )}
+
 
           {uploading && <UploadProgressBar progress={progress} isComplete={complete} label="Uploading asset…" />}
 
