@@ -11,6 +11,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { Box, Download, ArrowLeft, Layers } from "lucide-react";
 import type { AssetRow } from "@/components/assets/AssetCard";
+import MaterialList from "@/components/MaterialList";
+
 
 interface AssetImage {
   id: string;
