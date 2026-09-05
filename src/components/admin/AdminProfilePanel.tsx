@@ -637,6 +637,23 @@ const AdminProfilePanel = () => {
           )}
         </TabsContent>
 
+        {/* === Build Requests Tab === */}
+        <TabsContent value="requests">
+          <BuildRequestsManager />
+        </TabsContent>
+
+        {/* === 3D Schematics Tab === */}
+        <TabsContent value="schematics">
+          <SchematicViewerManager />
+        </TabsContent>
+
+        {/* === Assets Tab === */}
+        <TabsContent value="assets">
+          <AssetManager />
+        </TabsContent>
+
+
+
         {/* === Activity Log Tab === */}
         <TabsContent value="activity" className="space-y-4">
           {activitiesLoading ? (
