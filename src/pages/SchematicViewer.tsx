@@ -171,11 +171,9 @@ const SchematicViewerPage = () => {
           </p>
         </header>
 
-        <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
-          {/* SIDEBAR */}
-          <aside className="space-y-5">
-            {/* Drop zone - hide when opened from a URL */}
-            {!presetFileUrl && (
+        <div className="space-y-4">
+          {/* Drop zone — hide when opened from a URL */}
+          {!presetFileUrl && (
             <Card className="rounded-2xl border-border/60 shadow-lg">
               <CardContent
                 className={`p-4 transition-colors rounded-2xl ${dragOver ? "bg-primary/10" : ""}`}
@@ -203,36 +201,7 @@ const SchematicViewerPage = () => {
                 />
               </CardContent>
             </Card>
-            )}
-
-            {/* Stats */}
-            {state.kind === "ready" && (
-              <Card className="rounded-2xl border-border/60 shadow-lg">
-                <CardContent className="p-5 space-y-2">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="h-5 w-1.5 rounded-full bg-primary" />
-                    <span className="font-minecraft text-lg text-primary tracking-wide">Build stats</span>
-                    <Boxes className="h-4 w-4 text-primary/60 ml-auto" />
-                  </div>
-                  <Row k="Size" v={dimensions!} />
-                  <Row k="Blocks" v={state.grid.totalBlocks.toLocaleString()} />
-                  <Row k="Unique types" v={String(state.grid.palette.length)} />
-                  <Row k="Format" v={state.format} />
-                  <Row k="File size" v={formatBytes(state.size)} />
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Materials — same as build details page */}
-            {state.kind === "ready" && presetFileUrl && (
-              <MaterialList
-                schematicUrl={presetFileUrl}
-                buildTitle={state.fileName}
-                buildId={buildId}
-                hideView3D
-              />
-            )}
-          </aside>
+          )}
 
           {/* MAIN VIEWPORT */}
           <section className="space-y-4 min-w-0">
@@ -266,7 +235,7 @@ const SchematicViewerPage = () => {
             </Card>
 
             {/* Viewport */}
-            <div className="rounded-2xl overflow-hidden border border-border/60 bg-black/40 aspect-[16/11] sm:aspect-[16/9] w-full relative shadow-2xl group">
+            <div className="rounded-2xl overflow-hidden border border-border/60 bg-black/40 h-[70vh] min-h-[520px] w-full relative shadow-2xl group">
               {state.kind === "empty" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-2 text-sm">
                   <Box className="h-10 w-10 opacity-50" />
@@ -364,20 +333,54 @@ const SchematicViewerPage = () => {
               {/* Canvas overlays */}
               {state.kind === "ready" && (
                 <>
-                  <div className="absolute bottom-3 right-3 rounded-lg border border-primary/25 bg-black/60 backdrop-blur-md px-3 py-1.5 text-right">
-                    <span className="block text-[9px] font-bold uppercase tracking-wide text-white/50">
-                      Total rendered
-                    </span>
-                    <span className="text-xs font-mono text-primary">
-                      {state.grid.totalBlocks.toLocaleString()} blocks
-                    </span>
-                  </div>
-                  <p className="absolute bottom-3 left-3 hidden sm:block text-[10px] text-white/70 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full opacity-70 transition-opacity group-hover:opacity-100">
+                  {/* Tip — top right, below the layer bar */}
+                  <p className="absolute right-3 top-[4.5rem] hidden lg:block text-[10px] text-white/70 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full opacity-70 transition-opacity group-hover:opacity-100">
                     Tip: drag to rotate · scroll to zoom · right-click drag to pan
                   </p>
+
+                  {/* Build stats — bottom right */}
+                  <div className="absolute bottom-3 right-3 w-[210px] rounded-xl border border-white/10 bg-black/65 backdrop-blur-md p-3 space-y-1.5 text-white">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="h-4 w-1.5 rounded-full bg-primary" />
+                      <span className="font-minecraft text-sm text-primary tracking-wide">Build stats</span>
+                      <Boxes className="h-3.5 w-3.5 text-primary/60 ml-auto" />
+                    </div>
+                    <Row k="Size" v={dimensions!} />
+                    <Row k="Blocks" v={state.grid.totalBlocks.toLocaleString()} />
+                    <Row k="Unique types" v={String(state.grid.palette.length)} />
+                    <Row k="Format" v={state.format} />
+                    <Row k="File size" v={formatBytes(state.size)} />
+                  </div>
+
+                  {/* Materials — bottom left */}
+                  {presetFileUrl && (
+                    <div className="absolute bottom-3 left-3 w-[min(92vw,380px)] hidden sm:block">
+                      <MaterialList
+                        schematicUrl={presetFileUrl}
+                        buildTitle={state.fileName}
+                        buildId={buildId}
+                        hideView3D
+                        scrollHeightClass="h-[clamp(120px,22vh,300px)]"
+                        className="!bg-black/65 backdrop-blur-md border border-white/10 text-white"
+                      />
+                    </div>
+                  )}
                 </>
               )}
             </div>
+
+            {/* Materials — stacked below the canvas on small screens */}
+            {state.kind === "ready" && presetFileUrl && (
+              <div className="sm:hidden">
+                <MaterialList
+                  schematicUrl={presetFileUrl}
+                  buildTitle={state.fileName}
+                  buildId={buildId}
+                  hideView3D
+                  scrollHeightClass="h-[clamp(160px,35vh,320px)]"
+                />
+              </div>
+            )}
           </section>
         </div>
       </main>
