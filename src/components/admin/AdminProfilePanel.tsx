@@ -21,6 +21,10 @@ import { useAdminActivity } from '@/hooks/useAdminActivity';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from '@/hooks/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
+import BuildRequestsManager from './BuildRequestsManager';
+import SchematicViewerManager from './SchematicViewerManager';
+import AssetManager from './AssetManager';
+
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
@@ -406,17 +410,21 @@ const AdminProfilePanel = () => {
       </div>
 
       <Tabs defaultValue="notifications" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 bg-muted/30">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 bg-muted/30 h-auto">
           <TabsTrigger value="notifications" className="relative">
             <Bell className="h-4 w-4 mr-1" /> Notifications
             {totalNotifications > 0 && (
               <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded-full bg-destructive text-destructive-foreground">{totalNotifications}</span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="submissions">Submissions ({pendingSubmissions.length} pending)</TabsTrigger>
+          <TabsTrigger value="submissions">Submissions ({pendingSubmissions.length})</TabsTrigger>
           <TabsTrigger value="builds">Builds ({builds.length})</TabsTrigger>
+          <TabsTrigger value="requests">Build Requests</TabsTrigger>
+          <TabsTrigger value="schematics">3D Schematics</TabsTrigger>
+          <TabsTrigger value="assets">Assets</TabsTrigger>
           <TabsTrigger value="activity">Activity Log</TabsTrigger>
         </TabsList>
+
 
         {/* === Notifications Tab === */}
         <TabsContent value="notifications" className="space-y-6">
@@ -632,6 +640,23 @@ const AdminProfilePanel = () => {
             ))
           )}
         </TabsContent>
+
+        {/* === Build Requests Tab === */}
+        <TabsContent value="requests">
+          <BuildRequestsManager />
+        </TabsContent>
+
+        {/* === 3D Schematics Tab === */}
+        <TabsContent value="schematics">
+          <SchematicViewerManager />
+        </TabsContent>
+
+        {/* === Assets Tab === */}
+        <TabsContent value="assets">
+          <AssetManager />
+        </TabsContent>
+
+
 
         {/* === Activity Log Tab === */}
         <TabsContent value="activity" className="space-y-4">
