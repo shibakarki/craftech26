@@ -51,7 +51,7 @@ const getShulkerInfo = (quantity: number): string => {
   return parts.join(' + ');
 };
 
-const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: MaterialListProps) => {
+const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHeightClass = 'h-[300px] sm:h-[400px]', className = '' }: MaterialListProps) => {
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
@@ -187,7 +187,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
   }
 
   return (
-    <div className="bg-muted/50 rounded-lg sm:rounded-xl p-3 sm:p-4">
+    <div className={`bg-muted/50 rounded-lg sm:rounded-xl p-3 sm:p-4 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <button 
@@ -289,7 +289,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D }: Materia
           </div>
 
           {/* Materials list */}
-          <ScrollArea className="h-[300px] sm:h-[400px] pr-2">
+          <ScrollArea className={`${scrollHeightClass} pr-2`}>
             <div className="space-y-1">
               {filteredMaterials.map((item, index) => (
                 <div
