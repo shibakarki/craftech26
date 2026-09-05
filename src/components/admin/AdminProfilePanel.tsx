@@ -406,17 +406,21 @@ const AdminProfilePanel = () => {
       </div>
 
       <Tabs defaultValue="notifications" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 bg-muted/30">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 bg-muted/30 h-auto">
           <TabsTrigger value="notifications" className="relative">
             <Bell className="h-4 w-4 mr-1" /> Notifications
             {totalNotifications > 0 && (
               <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded-full bg-destructive text-destructive-foreground">{totalNotifications}</span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="submissions">Submissions ({pendingSubmissions.length} pending)</TabsTrigger>
+          <TabsTrigger value="submissions">Submissions ({pendingSubmissions.length})</TabsTrigger>
           <TabsTrigger value="builds">Builds ({builds.length})</TabsTrigger>
+          <TabsTrigger value="requests">Build Requests</TabsTrigger>
+          <TabsTrigger value="schematics">3D Schematics</TabsTrigger>
+          <TabsTrigger value="assets">Assets</TabsTrigger>
           <TabsTrigger value="activity">Activity Log</TabsTrigger>
         </TabsList>
+
 
         {/* === Notifications Tab === */}
         <TabsContent value="notifications" className="space-y-6">
