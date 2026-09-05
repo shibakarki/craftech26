@@ -15,6 +15,10 @@ interface MaterialListProps {
   buildTitle?: string;
   buildId?: string;
   hideView3D?: boolean;
+  /** Tailwind height class for the scrollable list area. */
+  scrollHeightClass?: string;
+  /** Extra classes for the outer container. */
+  className?: string;
 }
 
 // Format large numbers with commas
