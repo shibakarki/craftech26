@@ -21,6 +21,10 @@ import { useAdminActivity } from '@/hooks/useAdminActivity';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from '@/hooks/use-toast';
 import ConfirmationDialog from './ConfirmationDialog';
+import BuildRequestsManager from './BuildRequestsManager';
+import SchematicViewerManager from './SchematicViewerManager';
+import AssetManager from './AssetManager';
+
 import type { Tables } from '@/integrations/supabase/types';
 
 type Build = Tables<'builds'>;
