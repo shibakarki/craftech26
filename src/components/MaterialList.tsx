@@ -240,6 +240,8 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
 
       {isExpanded && (
         <>
+          {!minimal && (
+          <>
           {/* Stats bar */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 text-xs sm:text-sm text-muted-foreground">
             <span>Total blocks: <strong className="text-foreground">{formatQuantity(totalBlocks)}</strong></span>
@@ -295,6 +297,9 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
               className="pl-8 h-8 sm:h-9 text-sm"
             />
           </div>
+          </>
+          )}
+
 
           {/* Materials list */}
           <ScrollArea className={`${scrollHeightClass} pr-2`}>
