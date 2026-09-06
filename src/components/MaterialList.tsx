@@ -198,10 +198,12 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
           className="flex items-center gap-2 hover:text-primary transition-colors min-w-0"
         >
           <Package className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-          <h3 className="text-sm sm:text-base font-semibold">Required Materials</h3>
-          <Badge variant="secondary" className="text-xs ml-1">
-            {materials.length} types
-          </Badge>
+          <h3 className="text-sm sm:text-base font-semibold">{minimal ? 'Material list' : 'Required Materials'}</h3>
+          {!minimal && (
+            <Badge variant="secondary" className="text-xs ml-1">
+              {materials.length} types
+            </Badge>
+          )}
           {isExpanded ? (
             <ChevronUp className="w-4 h-4 text-muted-foreground" />
           ) : (
@@ -209,29 +211,32 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
           )}
         </button>
         
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {schematicUrl && !hideView3D && (
+        {!minimal && (
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {schematicUrl && !hideView3D && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/3d-view?file=${encodeURIComponent(schematicUrl)}`)}
+                className="text-xs h-7 sm:h-8"
+              >
+                <Box className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                <span className="hidden xs:inline">View </span>3D
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate(`/3d-view?file=${encodeURIComponent(schematicUrl)}`)}
+              onClick={exportCSV}
               className="text-xs h-7 sm:h-8"
             >
-              <Box className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-              <span className="hidden xs:inline">View </span>3D
+              <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden xs:inline">Export</span> CSV
             </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={exportCSV}
-            className="text-xs h-7 sm:h-8"
-          >
-            <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-            <span className="hidden xs:inline">Export</span> CSV
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
+
 
       {isExpanded && (
         <>
