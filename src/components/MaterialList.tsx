@@ -311,23 +311,28 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
                     gathered.has(item.blockId) ? 'opacity-60' : ''
                   }`}
                 >
-                  {/* Gathered checkbox */}
-                  <Checkbox
-                    checked={gathered.has(item.blockId)}
-                    onCheckedChange={() => toggleGathered(item.blockId)}
-                    aria-label={`Mark ${item.displayName} as gathered`}
-                    className="flex-shrink-0"
-                  />
+                  {!minimal && (
+                    <>
+                      {/* Gathered checkbox */}
+                      <Checkbox
+                        checked={gathered.has(item.blockId)}
+                        onCheckedChange={() => toggleGathered(item.blockId)}
+                        aria-label={`Mark ${item.displayName} as gathered`}
+                        className="flex-shrink-0"
+                      />
 
-                  {/* Rank */}
-                  <span className="w-5 sm:w-6 text-xs text-muted-foreground text-center flex-shrink-0">
-                    #{index + 1}
-                  </span>
-                  
+                      {/* Rank */}
+                      <span className="w-5 sm:w-6 text-xs text-muted-foreground text-center flex-shrink-0">
+                        #{index + 1}
+                      </span>
+                    </>
+                  )}
+
                   {/* Block icon - Minecraft inventory style */}
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <IsometricBlockIcon blockId={item.blockId} size={48} />
                   </div>
+
 
                   {/* Block name */}
                   <div className="flex-1 min-w-0">
