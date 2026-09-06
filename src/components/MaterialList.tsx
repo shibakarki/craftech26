@@ -54,7 +54,7 @@ const getShulkerInfo = (quantity: number): string => {
   return parts.join(' + ');
 };
 
-const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHeightClass = 'h-[300px] sm:h-[400px]', className = '' }: MaterialListProps) => {
+const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHeightClass = 'h-[300px] sm:h-[400px]', className = '', minimal = false }: MaterialListProps) => {
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
