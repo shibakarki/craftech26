@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Litematic } from '@kleppe/litematic-reader';
 import pako from 'pako';
 import { supabase } from '@/integrations/supabase/client';
+import { parseSchematic as parseVoxelSchematic } from '@/lib/schematic/parser';
+
 
 export interface MaterialItem {
   blockId: string;
