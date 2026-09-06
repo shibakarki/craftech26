@@ -19,7 +19,10 @@ interface MaterialListProps {
   scrollHeightClass?: string;
   /** Extra classes for the outer container. */
   className?: string;
+  /** Only title + collapse toggle + the list itself. */
+  minimal?: boolean;
 }
+
 
 // Format large numbers with commas
 const formatQuantity = (num: number): string => {
