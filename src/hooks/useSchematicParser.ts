@@ -1378,10 +1378,11 @@ export const useSchematicParser = (
 
       if (fileName.includes('.litematic')) {
         parsedMaterials = await parseLitematic(buffer);
-      } else if (fileName.includes('.schem')) {
-        parsedMaterials = await parseSchem(buffer);
       } else if (fileName.includes('.schematic')) {
         parsedMaterials = await parseSchematic(buffer);
+      } else if (fileName.includes('.schem')) {
+        parsedMaterials = await parseSchem(buffer);
+
       } else {
         // Try to auto-detect format based on NBT structure
         try {
