@@ -360,7 +360,8 @@ const SchematicViewerPage = () => {
                         buildTitle={state.fileName}
                         buildId={buildId}
                         hideView3D
-                        scrollHeightClass="h-[clamp(120px,22vh,300px)]"
+                        minimal
+                        scrollHeightClass="h-[clamp(140px,28vh,340px)]"
                         className="!bg-black/65 backdrop-blur-md border border-white/10 text-white"
                       />
                     </div>
@@ -377,6 +378,7 @@ const SchematicViewerPage = () => {
                   buildTitle={state.fileName}
                   buildId={buildId}
                   hideView3D
+                  minimal
                   scrollHeightClass="h-[clamp(160px,35vh,320px)]"
                 />
               </div>

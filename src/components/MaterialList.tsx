@@ -19,7 +19,10 @@ interface MaterialListProps {
   scrollHeightClass?: string;
   /** Extra classes for the outer container. */
   className?: string;
+  /** Only title + collapse toggle + the list itself. */
+  minimal?: boolean;
 }
+
 
 // Format large numbers with commas
 const formatQuantity = (num: number): string => {
@@ -51,7 +54,7 @@ const getShulkerInfo = (quantity: number): string => {
   return parts.join(' + ');
 };
 
-const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHeightClass = 'h-[300px] sm:h-[400px]', className = '' }: MaterialListProps) => {
+const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHeightClass = 'h-[300px] sm:h-[400px]', className = '', minimal = false }: MaterialListProps) => {
   const { materials, error, isLoading } = useSchematicParser(schematicUrl, buildId);
   const [searchTerm, setSearchTerm] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
@@ -195,10 +198,12 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
           className="flex items-center gap-2 hover:text-primary transition-colors min-w-0"
         >
           <Package className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-          <h3 className="text-sm sm:text-base font-semibold">Required Materials</h3>
-          <Badge variant="secondary" className="text-xs ml-1">
-            {materials.length} types
-          </Badge>
+          <h3 className="text-sm sm:text-base font-semibold">{minimal ? 'Material list' : 'Required Materials'}</h3>
+          {!minimal && (
+            <Badge variant="secondary" className="text-xs ml-1">
+              {materials.length} types
+            </Badge>
+          )}
           {isExpanded ? (
             <ChevronUp className="w-4 h-4 text-muted-foreground" />
           ) : (
@@ -206,32 +211,37 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
           )}
         </button>
         
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {schematicUrl && !hideView3D && (
+        {!minimal && (
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {schematicUrl && !hideView3D && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/3d-view?file=${encodeURIComponent(schematicUrl)}`)}
+                className="text-xs h-7 sm:h-8"
+              >
+                <Box className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                <span className="hidden xs:inline">View </span>3D
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate(`/3d-view?file=${encodeURIComponent(schematicUrl)}`)}
+              onClick={exportCSV}
               className="text-xs h-7 sm:h-8"
             >
-              <Box className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-              <span className="hidden xs:inline">View </span>3D
+              <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden xs:inline">Export</span> CSV
             </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={exportCSV}
-            className="text-xs h-7 sm:h-8"
-          >
-            <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-            <span className="hidden xs:inline">Export</span> CSV
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
+
 
       {isExpanded && (
         <>
+          {!minimal && (
+          <>
           {/* Stats bar */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 text-xs sm:text-sm text-muted-foreground">
             <span>Total blocks: <strong className="text-foreground">{formatQuantity(totalBlocks)}</strong></span>
@@ -287,6 +297,9 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
               className="pl-8 h-8 sm:h-9 text-sm"
             />
           </div>
+          </>
+          )}
+
 
           {/* Materials list */}
           <ScrollArea className={`${scrollHeightClass} pr-2`}>
@@ -298,23 +311,28 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
                     gathered.has(item.blockId) ? 'opacity-60' : ''
                   }`}
                 >
-                  {/* Gathered checkbox */}
-                  <Checkbox
-                    checked={gathered.has(item.blockId)}
-                    onCheckedChange={() => toggleGathered(item.blockId)}
-                    aria-label={`Mark ${item.displayName} as gathered`}
-                    className="flex-shrink-0"
-                  />
+                  {!minimal && (
+                    <>
+                      {/* Gathered checkbox */}
+                      <Checkbox
+                        checked={gathered.has(item.blockId)}
+                        onCheckedChange={() => toggleGathered(item.blockId)}
+                        aria-label={`Mark ${item.displayName} as gathered`}
+                        className="flex-shrink-0"
+                      />
 
-                  {/* Rank */}
-                  <span className="w-5 sm:w-6 text-xs text-muted-foreground text-center flex-shrink-0">
-                    #{index + 1}
-                  </span>
-                  
+                      {/* Rank */}
+                      <span className="w-5 sm:w-6 text-xs text-muted-foreground text-center flex-shrink-0">
+                        #{index + 1}
+                      </span>
+                    </>
+                  )}
+
                   {/* Block icon - Minecraft inventory style */}
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <IsometricBlockIcon blockId={item.blockId} size={48} />
                   </div>
+
 
                   {/* Block name */}
                   <div className="flex-1 min-w-0">

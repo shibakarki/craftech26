@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Litematic } from '@kleppe/litematic-reader';
 import pako from 'pako';
 import { supabase } from '@/integrations/supabase/client';
+import { parseSchematic as parseVoxelSchematic } from '@/lib/schematic/parser';
+
 
 export interface MaterialItem {
   blockId: string;
@@ -1211,49 +1213,27 @@ class NBTReader {
   }
 }
 
-// Parse .schematic format (MCEdit - legacy)
+// Parse .schematic format (MCEdit - legacy) using the shared voxel parser so
+// block IDs resolve to real Minecraft names instead of numeric IDs.
 const parseSchematic = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
   try {
-    let data: ArrayBuffer;
-    
-    try {
-      const uint8 = new Uint8Array(buffer);
-      const decompressed = pako.ungzip(uint8);
-      data = decompressed.buffer;
-    } catch {
-      data = buffer;
-    }
-    
-    const reader = new NBTReader(data);
-    const nbtData = reader.parse().value;
-    const materials: Record<string, number> = {};
-    
-    const blocks = nbtData?.Blocks as number[];
-    
-    if (!blocks || !Array.isArray(blocks)) {
-      throw new Error('Invalid schematic format: no blocks found');
-    }
-    
-    for (let i = 0; i < blocks.length; i++) {
-      const blockId = blocks[i];
-      if (blockId === 0) continue;
-      
-      const key = `block_${blockId}`;
-      materials[key] = (materials[key] || 0) + 1;
-    }
-    
-    return Object.entries(materials)
-      .map(([blockId, quantity]) => ({
-        blockId,
-        displayName: blockId.replace('block_', 'Block #'),
-        quantity,
-      }))
+    const grid = await parseVoxelSchematic(buffer, 'schematic');
+    return Array.from(grid.counts.entries())
+      .map(([rawId, quantity]) => {
+        const blockId = rawId.replace(/[[{].*/g, '');
+        return {
+          blockId,
+          displayName: formatBlockName(blockId),
+          quantity,
+        };
+      })
       .sort((a, b) => b.quantity - a.quantity);
   } catch (error) {
     console.error('Error parsing schematic:', error);
     throw new Error('Failed to parse schematic file');
   }
 };
+
 
 // Parse .schem format (Sponge/WorldEdit)
 const parseSchem = async (buffer: ArrayBuffer): Promise<MaterialItem[]> => {
@@ -1398,10 +1378,11 @@ export const useSchematicParser = (
 
       if (fileName.includes('.litematic')) {
         parsedMaterials = await parseLitematic(buffer);
-      } else if (fileName.includes('.schem')) {
-        parsedMaterials = await parseSchem(buffer);
       } else if (fileName.includes('.schematic')) {
         parsedMaterials = await parseSchematic(buffer);
+      } else if (fileName.includes('.schem')) {
+        parsedMaterials = await parseSchem(buffer);
+
       } else {
         // Try to auto-detect format based on NBT structure
         try {
