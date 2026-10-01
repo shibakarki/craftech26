@@ -194,7 +194,7 @@ const AdminAssetBulkUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
 
   if (!user || !isAdmin) return null;
 
-  const pendingCount = rows.filter((r) => r.status === "pending" || r.status === "error").length;
+  const pendingCount = rows.filter((r) => r.status === "pending").length;
   const readyCount = rows.filter((r) => r.status === "ready").length;
   const allDone = rows.length > 0 && rows.every((r) => r.status === "done");
 
