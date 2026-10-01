@@ -5,28 +5,26 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import AdminAssetUpload from "./AdminAssetUpload";
+import AdminAssetBulkUpload from "./AdminAssetBulkUpload";
+import AssetEditDialog, { type EditableAsset } from "./AssetEditDialog";
 
-interface AdminAsset {
-  id: string;
-  name: string;
-  category: string;
-  total_blocks: number;
+interface AdminAsset extends EditableAsset {
   download_count: number;
-  is_public: boolean;
   created_at: string;
 }
 
 export const AssetManager = () => {
   const [assets, setAssets] = useState<AdminAsset[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<AdminAsset | null>(null);
   const { toast } = useToast();
 
   const fetchAssets = useCallback(async () => {
     const { data, error } = await supabase
       .from("assets")
-      .select("id, name, category, total_blocks, download_count, is_public, created_at")
+      .select("id, name, description, category, tags, mc_version, width, height, length, thumbnail_url, total_blocks, download_count, is_public, created_at")
       .order("created_at", { ascending: false });
     if (error) console.error(error);
     setAssets((data as AdminAsset[]) || []);
@@ -59,7 +57,7 @@ export const AssetManager = () => {
     <Card className="bg-card border-0 block-shadow">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Assets</CardTitle>
-        <AdminAssetUpload onUploaded={fetchAssets} />
+        <div className="flex gap-2"><AdminAssetBulkUpload onUploaded={fetchAssets} /><AdminAssetUpload onUploaded={fetchAssets} /></div>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -92,6 +90,9 @@ export const AssetManager = () => {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right space-x-1">
+                      <Button variant="ghost" size="icon" aria-label="Edit asset" onClick={() => setEditing(asset)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -111,6 +112,7 @@ export const AssetManager = () => {
           </div>
         )}
       </CardContent>
+      <AssetEditDialog asset={editing} open={!!editing} onOpenChange={(o) => !o && setEditing(null)} onSaved={fetchAssets} />
     </Card>
   );
 };
