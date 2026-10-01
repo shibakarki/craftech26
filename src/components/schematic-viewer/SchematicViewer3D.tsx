@@ -35,6 +35,8 @@ interface Props {
   hideBadge?: boolean;
   /** Canvas clear colour. Defaults to the viewer's dark slate. */
   background?: string | null;
+  /** Called once every block model + texture has finished loading (or failed). */
+  onLoaded?: () => void;
 }
 
 const DEFAULT_SETTINGS: RenderSettings = {
@@ -116,8 +118,8 @@ function buildInstanceGroups(
 
 /** Renders one InstancedMesh per (blockId, element). Awaits model resolution. */
 function ModelInstancedBlocks({
-  blockId, positions, wireframe, textures,
-}: { blockId: string; positions: Float32Array; wireframe: boolean; textures: boolean }) {
+  blockId, positions, wireframe, textures, onDone,
+}: { blockId: string; positions: Float32Array; wireframe: boolean; textures: boolean; onDone?: () => void }) {
   const [baked, setBaked] = useState<BakedElement[] | null>(null);
   const [materialsList, setMaterialsList] = useState<THREE.Material[][] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -127,13 +129,14 @@ function ModelInstancedBlocks({
     (async () => {
       const model = await resolveBlockModel(blockId);
       if (cancel) return;
-      if (model.fallback || !model.elements.length) { setFailed(true); return; }
+      if (model.fallback || !model.elements.length) { setFailed(true); onDone?.(); return; }
       const baked = bakeModel(model);
       const matsByElement = await Promise.all(baked.map((b) => buildElementMaterials(blockId, b)));
       if (cancel) return;
       setBaked(baked);
       setMaterialsList(matsByElement);
-    })();
+      onDone?.();
+    })().catch(() => { if (!cancel) { setFailed(true); onDone?.(); } });
     return () => { cancel = true; };
   }, [blockId]);
 
@@ -238,7 +241,12 @@ function FallbackInstancedCube({
   );
 }
 
-function VoxelMeshes({ grid, wireframe, textures, layerRange }: { grid: VoxelGrid; wireframe: boolean; textures: boolean; layerRange?: [number, number] }) {
+function VoxelMeshes({ grid, wireframe, textures, layerRange, onLoaded }: { grid: VoxelGrid; wireframe: boolean; textures: boolean; layerRange?: [number, number]; onLoaded?: () => void }) {
+  const [cubeMapReady, setCubeMapReady] = useState(false);
+  const doneRef = useRef<Set<number>>(new Set());
+  const firedRef = useRef(false);
+  const onLoadedRef = useRef(onLoaded);
+  onLoadedRef.current = onLoaded;
   // First pass: build groups using a "best guess" full-cube map. We start
   // empty (no culling) to be safe — culling refines as models resolve.
   const [fullCubeMap, setFullCubeMap] = useState<Map<number, boolean>>(new Map());
@@ -257,15 +265,28 @@ function VoxelMeshes({ grid, wireframe, textures, layerRange }: { grid: VoxelGri
         }
       });
       await Promise.all(promises);
-      if (!cancel) setFullCubeMap(m);
+      if (!cancel) { setFullCubeMap(m); setCubeMapReady(true); }
     })();
     return () => { cancel = true; };
   }, [grid]);
+
+  useEffect(() => { doneRef.current = new Set(); firedRef.current = false; setCubeMapReady(false); }, [grid]);
 
   const groups = useMemo(
     () => buildInstanceGroups(grid, fullCubeMap, layerRange),
     [grid, fullCubeMap, layerRange]
   );
+
+  const check = () => {
+    if (firedRef.current || !cubeMapReady) return;
+    if (groups.every((g) => doneRef.current.has(g.paletteIndex))) {
+      firedRef.current = true;
+      // Give the renderer a couple of frames to draw the final textures.
+      requestAnimationFrame(() => requestAnimationFrame(() => onLoadedRef.current?.()));
+    }
+  };
+  useEffect(check); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <group>
       {groups.map((g) => (
@@ -275,6 +296,7 @@ function VoxelMeshes({ grid, wireframe, textures, layerRange }: { grid: VoxelGri
           positions={g.positions}
           wireframe={wireframe}
           textures={textures}
+          onDone={() => { doneRef.current.add(g.paletteIndex); check(); }}
         />
       ))}
     </group>
@@ -305,7 +327,7 @@ function SceneCapture({ onReady }: { onReady: (gl: THREE.WebGLRenderer, scene: T
 }
 
 const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function SchematicViewer3D({
-  grid, settings, layerRange, autoRotate = false, interactive = true, hideBadge = false, background,
+  grid, settings, layerRange, autoRotate = false, interactive = true, hideBadge = false, background, onLoaded,
 }, ref) {
   const s = settings ?? DEFAULT_SETTINGS;
   const captureRef = useRef<{ gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera } | null>(null);
@@ -343,7 +365,7 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
         <directionalLight castShadow={s.shadows} position={[40, 80, 30]} intensity={s.sun} />
         <directionalLight position={[-30, 30, -40]} intensity={s.sun * 0.4} />
         <Suspense fallback={null}>
-          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} layerRange={layerRange} />
+          <VoxelMeshes grid={grid} wireframe={s.wireframe} textures={s.textures} layerRange={layerRange} onLoaded={onLoaded} />
         </Suspense>
         {s.grid && (
           <Grid
