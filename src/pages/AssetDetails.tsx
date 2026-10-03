@@ -203,7 +203,7 @@ const AssetDetails = () => {
                     <Box className="h-4 w-4 mr-2" /> Open in 3D Viewer
                   </Link>
                 </Button>
-                <Button variant="outline" className="w-full rounded-full" onClick={handleDownload}>
+                <Button variant="outline" className="w-full rounded-full" onClick={() => setDownloadOpen(true)}>
                   <Download className="h-4 w-4 mr-2" /> Download schematic
                 </Button>
               </div>
