@@ -45,7 +45,7 @@ const AdGatedDownload = ({ open, onOpenChange, ads = 1, seconds = 10, title = 'P
         <Progress value={((seconds - left) / seconds) * 100} className="h-1.5" />
         <div className="space-y-3 min-h-[60px]">
           {Array.from({ length: ads }).map((_, i) => (
-            <AdSlot key={i} adSlot={AD_SLOTS.downloadGate} format="rectangle" eager />
+            <AdSlot key={i} adSlot={AD_SLOTS.downloadGate} format="auto" eager />
           ))}
         </div>
         <Button
