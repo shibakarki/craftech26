@@ -312,7 +312,7 @@ const Builds = () => {
           )}
         </div>
 
-        <AdBanner adSlot="YOUR_BANNER_SLOT" />
+        <AdBanner />
 
         {loading ? (
           <div className="text-center py-12">
@@ -333,7 +333,7 @@ const Builds = () => {
                   />
                   {(index + 1) % 6 === 0 && index !== paginatedBuilds.length - 1 && (
                     <div className="col-span-1 md:col-span-2 lg:col-span-3 mt-4">
-                      <AdInFeed adSlot="YOUR_INFEED_SLOT" />
+                      <AdInFeed />
                     </div>
                   )}
                 </div>
