@@ -5,10 +5,12 @@ export const AD_CLIENT = 'ca-pub-7687782545042843';
  * Empty entries render nothing, so unconfigured placements never show blank boxes.
  */
 export const AD_SLOTS = {
-  banner: '',
+  banner: '7521950069',
   sidebar: '',
-  inFeed: '',
-  inFeedLayoutKey: '',
+  inFeed: '4517261206',
+  inFeedLayoutKey: '-6p+cu+2g-1u+65',
+  inFeedMobile: '1376267559',
+  inFeedMobileLayoutKey: '-fb+5w+4e-db+86',
   downloadGate: '',
 };
 

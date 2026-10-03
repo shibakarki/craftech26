@@ -12,7 +12,7 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { toast } from '@/hooks/use-toast';
 import CommentSystem from './CommentSystem';
 import Navigation from './Navigation';
-import { AdSidebar } from './ads';
+import { AdSidebar, AdGatedDownload } from './ads';
 import MaterialList from './MaterialList';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -28,6 +28,7 @@ const BuildDetails = () => {
   const [galleryImages, setGalleryImages] = useState<Array<{ id: string; image_url: string; display_order: number }>>([]);
   const [loading, setLoading] = useState(true);
   const [showVideoDialog, setShowVideoDialog] = useState(false);
+  const [downloadGate, setDownloadGate] = useState<{ url: string; fileType: string } | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
@@ -99,6 +100,12 @@ const BuildDetails = () => {
       console.error('Failed to track download:', err);
     }
     window.open(url, '_blank');
+  };
+
+  // Downloads are ad-gated: worlds 2 ads / 20s, schematics 1 ad / 10s.
+  const startDownload = (url: string, fileType: string) => {
+    if (!url) return;
+    setDownloadGate({ url, fileType });
   };
 
   const handleShare = () => {
@@ -346,7 +353,7 @@ const BuildDetails = () => {
                         <Button
                           size="sm"
                           className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
-                          onClick={() => handleDownload(build.schematic_file_url!, 'schematic')}
+                          onClick={() => startDownload(build.schematic_file_url!, 'schematic')}
                         >
                           <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
                           Schematic (.litematic)
@@ -357,7 +364,7 @@ const BuildDetails = () => {
                           variant="secondary"
                           size="sm"
                           className="rounded-full text-xs sm:text-sm h-8 sm:h-9"
-                          onClick={() => handleDownload(build.world_file_url!, 'world')}
+                          onClick={() => startDownload(build.world_file_url!, 'world')}
                         >
                           <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
                           World File
@@ -427,7 +434,7 @@ const BuildDetails = () => {
             {/* Sidebar - Right Side */}
             <aside className="w-full xl:w-[350px] 2xl:w-[420px] flex-shrink-0">
               {/* Ad Space */}
-              <AdSidebar adSlot="YOUR_SIDEBAR_SLOT" />
+              <AdSidebar />
 
               {/* Related Builds */}
               <div className="mt-3 sm:mt-4">
@@ -473,6 +480,16 @@ const BuildDetails = () => {
           </div>
         </div>
       </main>
+
+      {/* Ad-gated download */}
+      <AdGatedDownload
+        open={!!downloadGate}
+        onOpenChange={(o) => { if (!o) setDownloadGate(null); }}
+        ads={downloadGate?.fileType === 'world' ? 2 : 1}
+        seconds={downloadGate?.fileType === 'world' ? 20 : 10}
+        title={downloadGate?.fileType === 'world' ? 'Preparing your world download' : 'Preparing your schematic download'}
+        onDownload={() => downloadGate && handleDownload(downloadGate.url, downloadGate.fileType)}
+      />
 
       {/* YouTube Video Dialog */}
       {build.youtube_link && (

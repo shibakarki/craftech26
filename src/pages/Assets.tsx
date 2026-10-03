@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, Plus, X } from "lucide-react";
+import { AdBanner, AdInFeed } from "@/components/ads";
 import { useAdminMode } from "@/contexts/AdminModeContext";
 import AdminAssetUpload from "@/components/admin/AdminAssetUpload";
 
@@ -90,6 +91,8 @@ const Assets = () => {
             your world.
           </p>
         </header>
+
+        <AdBanner className="mb-8" />
 
         {isAdmin && (
           <div className="mb-8">
@@ -177,8 +180,15 @@ const Assets = () => {
           <p className="text-center py-12 text-muted-foreground">No assets found yet.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 gap-4 md:gap-6">
-            {filtered.map((asset) => (
-              <AssetCard key={asset.id} asset={asset} />
+            {filtered.map((asset, index) => (
+              <div key={asset.id}>
+                <AssetCard asset={asset} />
+                {(index + 1) % 6 === 0 && index !== filtered.length - 1 && (
+                  <div className="col-span-1 md:col-span-2 lg:col-span-3 mt-4">
+                    <AdInFeed />
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         )}

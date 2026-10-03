@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { AdGatedDownload } from "@/components/ads";
 import { Box, Download, ArrowLeft, Layers } from "lucide-react";
 import type { AssetRow } from "@/components/assets/AssetCard";
 import MaterialList from "@/components/MaterialList";
@@ -27,6 +28,7 @@ const AssetDetails = () => {
   const [images, setImages] = useState<AssetImage[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloadOpen, setDownloadOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -201,7 +203,7 @@ const AssetDetails = () => {
                     <Box className="h-4 w-4 mr-2" /> Open in 3D Viewer
                   </Link>
                 </Button>
-                <Button variant="outline" className="w-full rounded-full" onClick={handleDownload}>
+                <Button variant="outline" className="w-full rounded-full" onClick={() => setDownloadOpen(true)}>
                   <Download className="h-4 w-4 mr-2" /> Download schematic
                 </Button>
               </div>
@@ -209,6 +211,14 @@ const AssetDetails = () => {
           </aside>
         </div>
       </main>
+      <AdGatedDownload
+        open={downloadOpen}
+        onOpenChange={setDownloadOpen}
+        ads={1}
+        seconds={10}
+        title="Preparing your schematic download"
+        onDownload={handleDownload}
+      />
       <Footer />
     </div>
   );

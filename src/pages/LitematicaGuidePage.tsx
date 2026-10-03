@@ -248,14 +248,12 @@ const LitematicaGuidePage = () => {
 
           {/* Resources Tab */}
           <TabsContent value="resources" className="mt-8">
-            <AdBanner adSlot="YOUR_BANNER_SLOT" className="mb-8" />
+            <AdBanner className="mb-8" />
             <ResourcesHub />
-            <AdBanner adSlot="YOUR_BANNER_SLOT" className="mt-12" />
           </TabsContent>
 
           {/* Installation Tutorial Tab */}
           <TabsContent value="tutorial" className="mt-8 space-y-12">
-            <AdBanner adSlot="YOUR_BANNER_SLOT" />
 
             <div className="text-center mb-8">
               <h2 className="text-2xl md:text-3xl 3xl:text-4xl font-bold font-minecraft text-primary mb-3">
@@ -411,12 +409,12 @@ const LitematicaGuidePage = () => {
               </CardContent>
             </Card>
 
-            <AdBanner adSlot="YOUR_BANNER_SLOT" />
+            <AdBanner />
           </TabsContent>
 
           {/* Litematica Guide Tab */}
           <TabsContent value="guide" className="mt-8 space-y-12">
-            <AdBanner adSlot="YOUR_BANNER_SLOT" />
+            <AdBanner />
 
             {/* Requirements Section */}
             <Card className="block-shadow border-0">
@@ -551,7 +549,6 @@ const LitematicaGuidePage = () => {
               </CardContent>
             </Card>
 
-            <AdBanner adSlot="YOUR_BANNER_SLOT" />
 
             {/* Advanced Tips */}
             <div>
@@ -637,7 +634,6 @@ const LitematicaGuidePage = () => {
               </CardContent>
             </Card>
 
-            <AdBanner adSlot="YOUR_BANNER_SLOT" />
           </TabsContent>
         </Tabs>
       </main>

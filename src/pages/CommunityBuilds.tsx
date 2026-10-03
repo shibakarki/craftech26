@@ -225,7 +225,7 @@ const CommunityBuilds = () => {
           </p>
         </div>
 
-        <AdBanner adSlot="YOUR_BANNER_SLOT" />
+        <AdBanner />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
           {/* MAIN COLUMN */}
@@ -347,7 +347,7 @@ const CommunityBuilds = () => {
                     </Card>
                     {(index + 1) % 8 === 0 && index !== paginatedSubmissions.length - 1 && (
                       <div className="col-span-1 sm:col-span-2 xl:col-span-3 mt-4">
-                        <AdInFeed adSlot="YOUR_INFEED_SLOT" />
+                        <AdInFeed />
                       </div>
                     )}
                   </div>
