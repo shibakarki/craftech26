@@ -5,6 +5,7 @@ import HowItWorks from "@/components/HowItWorks";
 import FeatureHighlights from "@/components/FeatureHighlights";
 import SecondaryCTA from "@/components/SecondaryCTA";
 import { EnhancedFeaturedBuilds } from "@/components/EnhancedFeaturedBuilds";
+import AssetsSection from "@/components/AssetsSection";
 import CommunitySubmissions from "@/components/CommunitySubmissions";
 import CommunityShowcase from "@/components/CommunityShowcase";
 import LitematicaGuide from "@/components/LitematicaGuide";
