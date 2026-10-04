@@ -26,15 +26,37 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
   const facing = state.facing as "north" | "south" | "east" | "west" | "up" | "down" | undefined;
   const face = state.face as "floor" | "wall" | "ceiling" | undefined;
 
-  // HOPPER — wide rim + narrow stem.
+  // HOPPER — vanilla geometry: 6px bowl rim, 8x6x8 funnel, 4x4x4 spout.
   if (id === "hopper") {
-    const rim: BlockPart = { size: [1, 0.25, 1], offset: [0, 0.625, 0], faces };
-    if (!facing || facing === "down") {
-      return [rim, { size: [0.375, 0.625, 0.375], offset: [0.3125, 0, 0.3125], faces }];
+    const out = { ...faces, top: "hopper_outside" };
+    const parts: BlockPart[] = [
+      { size: [1, 0.375, 1], offset: [0, 0.625, 0], faces },
+      { size: [0.5, 0.375, 0.5], offset: [0.25, 0.25, 0.25], faces: out },
+    ];
+    const s = 0.25;
+    switch (facing) {
+      case "north": parts.push({ size: [s, s, s], offset: [0.375, 0.25, 0], faces: out }); break;
+      case "south": parts.push({ size: [s, s, s], offset: [0.375, 0.25, 0.75], faces: out }); break;
+      case "west": parts.push({ size: [s, s, s], offset: [0, 0.25, 0.375], faces: out }); break;
+      case "east": parts.push({ size: [s, s, s], offset: [0.75, 0.25, 0.375], faces: out }); break;
+      default: parts.push({ size: [s, s, s], offset: [0.375, 0, 0.375], faces: out });
     }
-    // Sideways stem
-    const stem: BlockPart = { size: [0.25, 0.375, 0.25], offset: [0.375, 0.25, 0.375], faces };
-    return [rim, stem];
+    return parts;
+  }
+
+  // PISTONS — extended base is 12px deep; head is a 4px plate + arm.
+  if ((id === "piston" || id === "sticky_piston") && state.extended === "true") {
+    return [directionalBox([0, 0, 4], [16, 16, 16], facing, { ...faces, ...frontFace(facing, "piston_inner") })];
+  }
+  if (id === "piston_head") {
+    const plateTex = state.type === "sticky" ? "piston_top_sticky" : "piston_top";
+    const plate = uniformFaces(plateTex);
+    const arm = { ...uniformFaces("piston_side") };
+    const short = state.short === "true";
+    return [
+      directionalBox([0, 0, 0], [16, 16, 4], facing, plate),
+      directionalBox([6, 6, 4], [10, 10, short ? 16 : 16], facing, arm),
+    ];
   }
 
   // REDSTONE WIRE — flat dust on the floor.
@@ -708,4 +730,38 @@ export function isFullCubeBlock(blockId: string): boolean {
     p.offset[0] === 0 && p.offset[1] === 0 && p.offset[2] === 0 &&
     !p.faces.transparent
   );
+}
+function uniformFaces(t: string): FaceTextures {
+  return { top: t, bottom: t, north: t, south: t, east: t, west: t };
+}
+
+/** Override only the face pointing in `facing` direction. */
+function frontFace(facing: string | undefined, tex: string): Partial<FaceTextures> {
+  const dir = facing === "up" ? "top" : facing === "down" ? "bottom" : (facing || "north");
+  return { [dir]: tex } as Partial<FaceTextures>;
+}
+
+/**
+ * Box defined in pixel coords (0..16) for a NORTH-facing block (front at z=0),
+ * rotated to the given facing. Returns a unit-space BlockPart.
+ */
+function directionalBox(
+  from: [number, number, number], to: [number, number, number],
+  facing: string | undefined, faces: FaceTextures,
+): BlockPart {
+  const map = (p: [number, number, number]): [number, number, number] => {
+    const [x, y, z] = p;
+    switch (facing) {
+      case "south": return [16 - x, y, 16 - z];
+      case "east": return [16 - z, y, x];
+      case "west": return [z, y, 16 - x];
+      case "up": return [x, 16 - z, y];
+      case "down": return [x, z, 16 - y];
+      default: return [x, y, z];
+    }
+  };
+  const a = map(from), b = map(to);
+  const min = [0, 1, 2].map((i) => Math.min(a[i], b[i]) / 16) as [number, number, number];
+  const max = [0, 1, 2].map((i) => Math.max(a[i], b[i]) / 16) as [number, number, number];
+  return { size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], offset: min, faces };
 }
