@@ -26,15 +26,37 @@ export function resolveBlockShape(blockId: string): BlockPart[] {
   const facing = state.facing as "north" | "south" | "east" | "west" | "up" | "down" | undefined;
   const face = state.face as "floor" | "wall" | "ceiling" | undefined;
 
-  // HOPPER — wide rim + narrow stem.
+  // HOPPER — vanilla geometry: 6px bowl rim, 8x6x8 funnel, 4x4x4 spout.
   if (id === "hopper") {
-    const rim: BlockPart = { size: [1, 0.25, 1], offset: [0, 0.625, 0], faces };
-    if (!facing || facing === "down") {
-      return [rim, { size: [0.375, 0.625, 0.375], offset: [0.3125, 0, 0.3125], faces }];
+    const out = { ...faces, top: "hopper_outside" };
+    const parts: BlockPart[] = [
+      { size: [1, 0.375, 1], offset: [0, 0.625, 0], faces },
+      { size: [0.5, 0.375, 0.5], offset: [0.25, 0.25, 0.25], faces: out },
+    ];
+    const s = 0.25;
+    switch (facing) {
+      case "north": parts.push({ size: [s, s, s], offset: [0.375, 0.25, 0], faces: out }); break;
+      case "south": parts.push({ size: [s, s, s], offset: [0.375, 0.25, 0.75], faces: out }); break;
+      case "west": parts.push({ size: [s, s, s], offset: [0, 0.25, 0.375], faces: out }); break;
+      case "east": parts.push({ size: [s, s, s], offset: [0.75, 0.25, 0.375], faces: out }); break;
+      default: parts.push({ size: [s, s, s], offset: [0.375, 0, 0.375], faces: out });
     }
-    // Sideways stem
-    const stem: BlockPart = { size: [0.25, 0.375, 0.25], offset: [0.375, 0.25, 0.375], faces };
-    return [rim, stem];
+    return parts;
+  }
+
+  // PISTONS — extended base is 12px deep; head is a 4px plate + arm.
+  if ((id === "piston" || id === "sticky_piston") && state.extended === "true") {
+    return [directionalBox([0, 0, 4], [16, 16, 16], facing, { ...faces, ...frontFace(facing, "piston_inner") })];
+  }
+  if (id === "piston_head") {
+    const plateTex = state.type === "sticky" ? "piston_top_sticky" : "piston_top";
+    const plate = uniformFaces(plateTex);
+    const arm = { ...uniformFaces("piston_side") };
+    const short = state.short === "true";
+    return [
+      directionalBox([0, 0, 0], [16, 16, 4], facing, plate),
+      directionalBox([6, 6, 4], [10, 10, short ? 16 : 16], facing, arm),
+    ];
   }
 
   // REDSTONE WIRE — flat dust on the floor.
