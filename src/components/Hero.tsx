@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Box, LayoutGrid, Sparkles, Layers, Users } from "lucide-react";
+import { Box, LayoutGrid, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-castle.webp";
-import HeroSchematic3D from "@/components/HeroSchematic3D";
+import HeroRandomCard from "@/components/HeroRandomCard";
 
 const Hero = () => {
   return (
@@ -64,15 +64,7 @@ const Hero = () => {
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover opacity-25"
               />
-              <HeroSchematic3D className="absolute inset-0 w-full h-full" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-2xl glass-subtle px-3.5 py-2 text-xs">
-                <span className="flex items-center gap-2 font-medium">
-                  <Layers className="h-3.5 w-3.5 text-accent" /> Live schematic preview
-                </span>
-                <Link to="/3d-view" className="text-accent font-medium">
-                  Open →
-                </Link>
-              </div>
+              <HeroRandomCard className="absolute inset-0" />
             </div>
 
             <div className="grid grid-cols-2 gap-4 md:gap-5">
