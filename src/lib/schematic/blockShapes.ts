@@ -731,3 +731,37 @@ export function isFullCubeBlock(blockId: string): boolean {
     !p.faces.transparent
   );
 }
+function uniformFaces(t: string): FaceTextures {
+  return { top: t, bottom: t, north: t, south: t, east: t, west: t };
+}
+
+/** Override only the face pointing in `facing` direction. */
+function frontFace(facing: string | undefined, tex: string): Partial<FaceTextures> {
+  const dir = facing === "up" ? "top" : facing === "down" ? "bottom" : (facing || "north");
+  return { [dir]: tex } as Partial<FaceTextures>;
+}
+
+/**
+ * Box defined in pixel coords (0..16) for a NORTH-facing block (front at z=0),
+ * rotated to the given facing. Returns a unit-space BlockPart.
+ */
+function directionalBox(
+  from: [number, number, number], to: [number, number, number],
+  facing: string | undefined, faces: FaceTextures,
+): BlockPart {
+  const map = (p: [number, number, number]): [number, number, number] => {
+    const [x, y, z] = p;
+    switch (facing) {
+      case "south": return [16 - x, y, 16 - z];
+      case "east": return [16 - z, y, x];
+      case "west": return [z, y, 16 - x];
+      case "up": return [x, 16 - z, y];
+      case "down": return [x, z, 16 - y];
+      default: return [x, y, z];
+    }
+  };
+  const a = map(from), b = map(to);
+  const min = [0, 1, 2].map((i) => Math.min(a[i], b[i]) / 16) as [number, number, number];
+  const max = [0, 1, 2].map((i) => Math.max(a[i], b[i]) / 16) as [number, number, number];
+  return { size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], offset: min, faces };
+}
