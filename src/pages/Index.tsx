@@ -27,6 +27,7 @@ const Index = () => {
       <HowItWorks />
       <FeatureHighlights />
       <EnhancedFeaturedBuilds />
+      <AssetsSection />
       <CommunitySubmissions />
       <CommunityShowcase />
       <LitematicaGuide />
