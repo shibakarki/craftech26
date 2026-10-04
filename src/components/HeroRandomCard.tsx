@@ -27,7 +27,7 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
         const [buildsRes, assetsRes] = await Promise.all([
           supabase
             .from("builds")
-            .select("id, title, thumbnail_url, total_blocks")
+            .select("id, title, thumbnail_url")
             .eq("is_public", true)
             .limit(25),
           supabase
