@@ -629,6 +629,11 @@ export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
   if (p) return p;
 
   p = (async () => {
+    if (name.startsWith("entity/")) {
+      const t = await loadFromUrl(`${FALLBACK_BASE.replace(/\/block$/, "")}/${name}.png`);
+      emit(name, !!t);
+      return t;
+    }
     const primary = await loadFromUrl(`${PRIMARY_BASE}/${name}.png`);
     if (primary) { emit(name, true); void setupAnimatedTexture(name, primary); return primary; }
     const fallback = await loadFromUrl(`${FALLBACK_BASE}/${name}.png`);

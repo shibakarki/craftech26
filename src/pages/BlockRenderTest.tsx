@@ -5,7 +5,7 @@ import SchematicViewer3D from '@/components/schematic-viewer/SchematicViewer3D';
 import type { VoxelGrid } from '@/lib/schematic/parser';
 
 // ── Synthetic 3D test scene: blocks fixed in the model-driven renderer ──
-const TEST_BLOCKS: Array<{ id: string; x: number; z: number }> = [
+const TEST_BLOCKS: Array<{ id: string; x: number; z: number; y?: number }> = [
   // Chests in all facings + variants
   { id: 'minecraft:chest[facing=north]', x: 0, z: 0 },
   { id: 'minecraft:chest[facing=south]', x: 2, z: 0 },
@@ -34,10 +34,18 @@ const TEST_BLOCKS: Array<{ id: string; x: number; z: number }> = [
   { id: 'minecraft:water[level=5]', x: 6, z: 6 },
   { id: 'minecraft:water[level=7]', x: 8, z: 6 },
   { id: 'minecraft:lava[level=0]', x: 10, z: 6 },
+  // Hoppers + pistons
+  { id: 'minecraft:hopper[facing=down]', x: 0, z: 8 },
+  { id: 'minecraft:hopper[facing=north]', x: 2, z: 8 },
+  { id: 'minecraft:piston[facing=up,extended=false]', x: 4, z: 8 },
+  { id: 'minecraft:piston[facing=north,extended=true]', x: 6, z: 9 },
+  { id: 'minecraft:piston_head[facing=north,type=normal]', x: 6, z: 8 },
+  { id: 'minecraft:sticky_piston[facing=up,extended=true]', x: 8, z: 8 },
+  { id: 'minecraft:piston_head[facing=up,type=sticky]', x: 8, z: 8, y: 1 },
 ];
 
 function buildTestGrid(): VoxelGrid {
-  const sizeX = 12, sizeY = 2, sizeZ = 8;
+  const sizeX = 12, sizeY = 2, sizeZ = 10;
   const cells = new Int16Array(sizeX * sizeY * sizeZ).fill(-1);
   const palette: string[] = [];
   const seen = new Map<string, number>();
@@ -49,7 +57,7 @@ function buildTestGrid(): VoxelGrid {
       palette.push(b.id);
       seen.set(b.id, pi);
     }
-    cells[0 * sizeX * sizeZ + b.z * sizeX + b.x] = pi;
+    cells[(b.y ?? 0) * sizeX * sizeZ + b.z * sizeX + b.x] = pi;
     const bare = b.id.split('[')[0];
     counts.set(bare, (counts.get(bare) || 0) + 1);
   }
@@ -573,6 +581,7 @@ function cleanLabel(id: string): string {
 }
 
 export default function BlockRenderTest() {
+  const only3d = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('only3d');
   return (
     <div className="min-h-screen bg-background text-foreground p-6">
       <Helmet>
@@ -587,7 +596,7 @@ export default function BlockRenderTest() {
       <h2 className="text-lg font-semibold mb-2">3D viewer — chests, ladders, torches, water levels</h2>
       <p className="text-xs text-muted-foreground mb-3">
         Row 1: chests (N/S/W/E, trapped, ender). Row 2: ladders (N/S/W/E) + torches.
-        Row 3: wall torches (N/S/W/E) + redstone torches. Row 4: water levels 0/1/3/5/7 + lava.
+        Row 3: wall torches (N/S/W/E) + redstone torches. Row 4: water levels 0/1/3/5/7 + lava. Row 5: hoppers (down, north) + pistons.
       </p>
       <div className="h-[480px] w-full mb-10 rounded-lg overflow-hidden border border-border">
         <SchematicViewer3D grid={testGrid} />
@@ -595,7 +604,7 @@ export default function BlockRenderTest() {
 
       <h2 className="text-lg font-semibold mb-4">Item icons</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4">
-        {BLOCKS.map((id, index) => (
+        {(only3d ? [] : BLOCKS).map((id, index) => (
           <div
             key={`${id}-${index}`}
             className="flex flex-col items-center gap-2 p-3 rounded-lg border border-border bg-card"
