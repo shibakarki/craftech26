@@ -5,7 +5,7 @@ import SchematicViewer3D from '@/components/schematic-viewer/SchematicViewer3D';
 import type { VoxelGrid } from '@/lib/schematic/parser';
 
 // ── Synthetic 3D test scene: blocks fixed in the model-driven renderer ──
-const TEST_BLOCKS: Array<{ id: string; x: number; z: number }> = [
+const TEST_BLOCKS: Array<{ id: string; x: number; z: number; y?: number }> = [
   // Chests in all facings + variants
   { id: 'minecraft:chest[facing=north]', x: 0, z: 0 },
   { id: 'minecraft:chest[facing=south]', x: 2, z: 0 },
@@ -41,7 +41,7 @@ const TEST_BLOCKS: Array<{ id: string; x: number; z: number }> = [
   { id: 'minecraft:piston[facing=north,extended=true]', x: 6, z: 9 },
   { id: 'minecraft:piston_head[facing=north,type=normal]', x: 6, z: 8 },
   { id: 'minecraft:sticky_piston[facing=up,extended=true]', x: 8, z: 8 },
-  { id: 'minecraft:piston_head[facing=up,type=sticky]', x: 8, z: 8, y: 1 } as any,
+  { id: 'minecraft:piston_head[facing=up,type=sticky]', x: 8, z: 8, y: 1 },
 ];
 
 function buildTestGrid(): VoxelGrid {
@@ -57,7 +57,7 @@ function buildTestGrid(): VoxelGrid {
       palette.push(b.id);
       seen.set(b.id, pi);
     }
-    cells[0 * sizeX * sizeZ + b.z * sizeX + b.x] = pi;
+    cells[(b.y ?? 0) * sizeX * sizeZ + b.z * sizeX + b.x] = pi;
     const bare = b.id.split('[')[0];
     counts.set(bare, (counts.get(bare) || 0) + 1);
   }
