@@ -595,7 +595,7 @@ export default function BlockRenderTest() {
       <h2 className="text-lg font-semibold mb-2">3D viewer — chests, ladders, torches, water levels</h2>
       <p className="text-xs text-muted-foreground mb-3">
         Row 1: chests (N/S/W/E, trapped, ender). Row 2: ladders (N/S/W/E) + torches.
-        Row 3: wall torches (N/S/W/E) + redstone torches. Row 4: water levels 0/1/3/5/7 + lava.
+        Row 3: wall torches (N/S/W/E) + redstone torches. Row 4: water levels 0/1/3/5/7 + lava. Row 5: hoppers (down, north) + pistons.
       </p>
       <div className="h-[480px] w-full mb-10 rounded-lg overflow-hidden border border-border">
         <SchematicViewer3D grid={testGrid} />
