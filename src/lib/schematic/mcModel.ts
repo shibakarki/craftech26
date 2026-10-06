@@ -288,28 +288,36 @@ function synthesizeFluid(bare: string, props: Record<string, string>): ModelElem
  */
 function synthesizeBuiltinModel(bare: string, props: Record<string, string>): ModelElement[] | null {
   const chestTex =
-    bare === "ender_chest" ? "obsidian" :
-    bare === "trapped_chest" ? "dark_oak_planks" :
-    bare === "chest" ? "oak_planks" :
+    bare === "ender_chest" ? "entity/chest/ender" :
+    bare === "trapped_chest" ? "entity/chest/trapped" :
+    bare === "chest" ? "entity/chest/normal" :
     null;
   if (chestTex) {
-    const face = { texture: chestTex } as ModelFace;
-    const faces = { up: face, down: face, north: face, south: face, east: face, west: face };
-    // Real chests are 14x14x14 with a 1px margin, latch on the facing side.
-    const body: ModelElement = {
-      from: [1, 0, 1], to: [15, 14, 15],
-      faces,
+    // UVs map the 64x64 vanilla chest entity atlas (px / 4 = model uv units).
+    const f = (uv: [number, number, number, number]) => ({ texture: chestTex, uv } as ModelFace);
+    const lidSide = f([0, 3.5, 3.5, 4.75]);
+    const baseSide = f([0, 10.75, 3.5, 8.25]); // atlas strip is stored upside down
+    const base: ModelElement = {
+      from: [1, 0, 1], to: [15, 10, 15],
+      faces: {
+        down: f([3.5, 4.75, 7, 8.25]), up: f([7, 4.75, 10.5, 8.25]),
+        north: f([10.5, 10.75, 14, 8.25]), south: baseSide, east: baseSide, west: baseSide,
+      },
     };
-    let latchFrom: [number, number, number] = [7, 7, 0];
-    let latchTo: [number, number, number] = [9, 11, 1];
-    switch (props.facing) {
-      case "south": latchFrom = [7, 7, 15]; latchTo = [9, 11, 16]; break;
-      case "west":  latchFrom = [0, 7, 7];  latchTo = [1, 11, 9];  break;
-      case "east":  latchFrom = [15, 7, 7]; latchTo = [16, 11, 9]; break;
-      // "north" (and unknown) keeps the latch on the north face.
-    }
-    const latch: ModelElement = { from: latchFrom, to: latchTo, faces };
-    return [body, latch];
+    const lid: ModelElement = {
+      from: [1, 10, 1], to: [15, 14, 15],
+      faces: {
+        up: f([7, 0, 10.5, 3.5]), down: f([3.5, 0, 7, 3.5]),
+        north: f([10.5, 3.5, 14, 4.75]), south: lidSide, east: lidSide, west: lidSide,
+      },
+    };
+    const lf = f([0.25, 0.25, 0.75, 1.25]);
+    const latch: ModelElement = {
+      from: [7, 7, 0], to: [9, 11, 1],
+      faces: { up: lf, down: lf, north: lf, south: lf, east: lf, west: lf },
+    };
+    const rotY = props.facing === "south" ? 180 : props.facing === "east" ? 90 : props.facing === "west" ? 270 : 0;
+    return [base, lid, latch].map((e) => ({ ...e, rotY }));
   }
   const shulkerMatch = bare.match(/^(\w+_)?shulker_box$/);
   if (shulkerMatch) {
