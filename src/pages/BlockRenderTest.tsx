@@ -34,10 +34,18 @@ const TEST_BLOCKS: Array<{ id: string; x: number; z: number }> = [
   { id: 'minecraft:water[level=5]', x: 6, z: 6 },
   { id: 'minecraft:water[level=7]', x: 8, z: 6 },
   { id: 'minecraft:lava[level=0]', x: 10, z: 6 },
+  // Hoppers + pistons
+  { id: 'minecraft:hopper[facing=down]', x: 0, z: 8 },
+  { id: 'minecraft:hopper[facing=north]', x: 2, z: 8 },
+  { id: 'minecraft:piston[facing=up,extended=false]', x: 4, z: 8 },
+  { id: 'minecraft:piston[facing=north,extended=true]', x: 6, z: 9 },
+  { id: 'minecraft:piston_head[facing=north,type=normal]', x: 6, z: 8 },
+  { id: 'minecraft:sticky_piston[facing=up,extended=true]', x: 8, z: 8 },
+  { id: 'minecraft:piston_head[facing=up,type=sticky]', x: 8, z: 8, y: 1 } as any,
 ];
 
 function buildTestGrid(): VoxelGrid {
-  const sizeX = 12, sizeY = 2, sizeZ = 8;
+  const sizeX = 12, sizeY = 2, sizeZ = 10;
   const cells = new Int16Array(sizeX * sizeY * sizeZ).fill(-1);
   const palette: string[] = [];
   const seen = new Map<string, number>();
