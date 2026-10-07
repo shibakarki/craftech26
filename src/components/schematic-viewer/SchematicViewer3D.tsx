@@ -355,6 +355,7 @@ const SchematicViewer3D = forwardRef<SchematicViewer3DHandle, Props>(function Sc
   return (
     <div className="relative w-full h-full">
       <Canvas
+        flat
         shadows={s.shadows}
         dpr={[1, 1.5]}
         gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}

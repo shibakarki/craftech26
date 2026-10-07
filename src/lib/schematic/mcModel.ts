@@ -24,6 +24,7 @@ export interface ElementRotation {
   origin: [number, number, number]; // 0..16
   axis: "x" | "y" | "z";
   angle: number; // degrees
+  rescale?: boolean;
 }
 
 export interface ModelElement {
@@ -133,7 +134,7 @@ function selectVariants(bs: unknown, props: Record<string, string>): VariantAppl
 
 interface RawModel {
   parent?: string;
-  textures?: Record<string, string>;
+  textures?: Record<string, string | { sprite: string; force_translucent?: boolean }>;
   elements?: unknown[];
 }
 
@@ -152,14 +153,15 @@ async function resolveModelChain(modelName: string, depth = 0): Promise<RawModel
   };
 }
 
-function resolveTextureRef(ref: string | undefined, textures: Record<string, string>): string {
-  if (!ref) return "";
-  let v = ref;
+export function resolveTextureRef(ref: string | undefined, textures: NonNullable<RawModel['textures']>): string {
+  if (typeof ref !== 'string') return "";
+  let v: string = ref;
   let depth = 0;
   while (v.startsWith("#") && depth++ < 8) {
     const next = textures[v.slice(1)];
     if (!next) return "";
-    v = next;
+    v = typeof next === 'string' ? next : next.sprite;
+    if (typeof v !== 'string') return "";
   }
   return v.replace(/^minecraft:/, "").replace(/^block\//, "");
 }
@@ -203,6 +205,7 @@ function buildElements(raw: RawModel, rotX = 0, rotY = 0): ModelElement[] {
         origin: asXYZ(rotRaw.origin) || [8, 8, 8],
         axis: rotRaw.axis,
         angle: rotRaw.angle as number,
+        rescale: rotRaw.rescale === true,
       };
     }
     out.push({ from, to, faces, rotation, rotX, rotY });
