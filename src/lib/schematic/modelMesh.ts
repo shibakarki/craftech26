@@ -19,14 +19,14 @@ export interface BakedElement {
   rotX: number;
   rotY: number;
   /** Element-local rotation (lean), applied before the blockstate rotation. */
-  elemRot?: { origin: [number, number, number]; axis: "x" | "y" | "z"; angleRad: number };
+  elemRot?: { origin: [number, number, number]; axis: "x" | "y" | "z"; angleRad: number; rescale?: boolean };
 }
 
 /**
  * Zero-thickness model planes (ladder, pressure plates, crossed plants) get
  * inflated to a sliver so BoxGeometry can render them.
  */
-const MIN_THICKNESS = 1 / 24;
+const MIN_THICKNESS = 0.0001;
 
 export function bakeModel(model: ResolvedModel): BakedElement[] {
   const out: BakedElement[] = [];
@@ -54,6 +54,7 @@ export function bakeModel(model: ResolvedModel): BakedElement[] {
         origin: el.rotation.origin.map((v) => v / 16) as [number, number, number],
         axis: el.rotation.axis,
         angleRad: (el.rotation.angle * Math.PI) / 180,
+        rescale: el.rotation.rescale,
       };
     }
     for (const dir of ["up", "down", "north", "south", "east", "west"] as FaceDir[]) {
@@ -124,6 +125,10 @@ export function buildElementGeometry(baked: BakedElement): THREE.BoxGeometry {
     );
     const m = new THREE.Matrix4().makeRotationAxis(axis, baked.elemRot.angleRad);
     g.translate(-ox, -oy, -oz);
+    if (baked.elemRot.rescale) {
+      const s = 1 / Math.cos(baked.elemRot.angleRad);
+      g.scale(axis.x ? 1 : s, axis.y ? 1 : s, axis.z ? 1 : s);
+    }
     g.applyMatrix4(m);
     g.translate(ox, oy, oz);
   }
@@ -157,7 +162,7 @@ function tintForBlock(blockId: string, idx: number | undefined): string | null {
 export async function buildElementMaterials(blockId: string, baked: BakedElement): Promise<THREE.Material[]> {
   const bare = blockId.replace(/^minecraft:/, "").replace(/\[.*$/, "").toLowerCase();
   const isWater = bare === "water";
-  const translucent = isWater || bare === "ice" || bare === "frosted_ice" || bare === "slime_block" || bare === "honey_block" || bare === "tinted_glass" || bare.endsWith("_stained_glass");
+  const translucent = isWater || bare === "glass" || bare === "ice" || bare === "frosted_ice" || bare === "slime_block" || bare === "honey_block" || bare === "tinted_glass" || bare.endsWith("_stained_glass");
   // 6 materials in BoxGeometry order
   const mats = await Promise.all(FACE_DIRS.map(async (dir) => {
     const f = baked.faces[dir];

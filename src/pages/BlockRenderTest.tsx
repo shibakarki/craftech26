@@ -626,7 +626,7 @@ export default function BlockRenderTest() {
       </div>
       <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
         {activeIds.map((id, i) => <li key={`${id}-${i}`} className="text-xs text-muted-foreground break-words">
-          <span className="font-medium text-foreground">{i + 1}. </span>{id.replace('minecraft:', '').replaceAll('_', ' ')}
+          <span className="font-medium text-foreground">{i + 1}. </span>{id.replace('minecraft:', '').replace(/_/g, ' ')}
         </li>)}
       </ol>
       {!only3d && <Button variant="outline" className="mb-4" aria-expanded={showIcons} onClick={() => setShowIcons((value) => !value)}>Item icons</Button>}

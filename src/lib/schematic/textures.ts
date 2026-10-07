@@ -574,8 +574,8 @@ function emit(name: string, ok: boolean) {
 
 function configurePixelTexture(tex: THREE.Texture) {
   tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestMipmapNearestFilter;
-  tex.generateMipmaps = true;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -635,10 +635,10 @@ export function loadBlockTexture(name: string): Promise<THREE.Texture | null> {
       return t;
     }
     const primary = await loadFromUrl(`${PRIMARY_BASE}/${name}.png`);
-    if (primary) { emit(name, true); void setupAnimatedTexture(name, primary); return primary; }
+    if (primary) { await setupAnimatedTexture(name, primary); emit(name, true); return primary; }
     const fallback = await loadFromUrl(`${FALLBACK_BASE}/${name}.png`);
     if (!fallback) console.warn(`[textures] missing block texture: ${name}`);
-    if (fallback) void setupAnimatedTexture(name, fallback);
+    if (fallback) await setupAnimatedTexture(name, fallback);
     emit(name, !!fallback);
     return fallback;
   })();
