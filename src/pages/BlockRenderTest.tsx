@@ -3,6 +3,21 @@ import IsometricBlockIcon from '@/components/IsometricBlockIcon';
 import MinecraftIcon from '@/components/MinecraftIcon';
 import SchematicViewer3D from '@/components/schematic-viewer/SchematicViewer3D';
 import type { VoxelGrid } from '@/lib/schematic/parser';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+
+const CUBE_BLOCKS = [
+  'stone', 'dirt', 'grass_block[snowy=false]', 'grass_block[snowy=true]', 'sandstone', 'quartz_block',
+  'oak_log[axis=y]', 'oak_log[axis=x]', 'oak_log[axis=z]', 'hay_block[axis=y]', 'basalt[axis=y]', 'crafting_table',
+  'furnace[facing=north,lit=false]', 'furnace[facing=east,lit=true]', 'observer[facing=south,powered=false]',
+  'dispenser[facing=up,triggered=false]', 'pumpkin', 'carved_pumpkin[facing=south]',
+  'glass', 'white_stained_glass', 'ice', 'oak_leaves[persistent=true,distance=1]', 'sea_lantern', 'magma_block',
+].map((id) => `minecraft:${id}`);
+
+const PLANT_BLOCKS = [
+  'poppy', 'dandelion', 'oak_sapling[stage=0]', 'short_grass', 'fern', 'dead_bush',
+  'wheat[age=0]', 'wheat[age=7]', 'carrots[age=7]', 'potatoes[age=7]', 'sugar_cane', 'sweet_berry_bush[age=3]',
+].map((id) => `minecraft:${id}`);
 
 // ── Synthetic 3D test scene: blocks fixed in the model-driven renderer ──
 const TEST_BLOCKS: Array<{ id: string; x: number; z: number; y?: number }> = [
@@ -44,13 +59,15 @@ const TEST_BLOCKS: Array<{ id: string; x: number; z: number; y?: number }> = [
   { id: 'minecraft:piston_head[facing=up,type=sticky]', x: 8, z: 8, y: 1 },
 ];
 
-function buildTestGrid(): VoxelGrid {
-  const sizeX = 12, sizeY = 2, sizeZ = 10;
+function buildTestGrid(blocks = TEST_BLOCKS): VoxelGrid {
+  const sizeX = Math.max(...blocks.map((b) => b.x)) + 2;
+  const sizeY = Math.max(...blocks.map((b) => b.y ?? 0)) + 1;
+  const sizeZ = Math.max(...blocks.map((b) => b.z)) + 2;
   const cells = new Int16Array(sizeX * sizeY * sizeZ).fill(-1);
   const palette: string[] = [];
   const seen = new Map<string, number>();
   const counts = new Map<string, number>();
-  for (const b of TEST_BLOCKS) {
+  for (const b of blocks) {
     let pi = seen.get(b.id);
     if (pi === undefined) {
       pi = palette.length;
@@ -65,11 +82,14 @@ function buildTestGrid(): VoxelGrid {
     format: 'litematic',
     sizeX, sizeY, sizeZ,
     cells, palette, counts,
-    totalBlocks: TEST_BLOCKS.length,
+    totalBlocks: blocks.length,
   };
 }
 
 const testGrid = buildTestGrid();
+const gridFor = (ids: string[]) => buildTestGrid(ids.map((id, i) => ({ id, x: (i % 6) * 2, z: Math.floor(i / 6) * 2 })));
+const cubeGrid = gridFor(CUBE_BLOCKS);
+const plantGrid = gridFor(PLANT_BLOCKS);
 
 const BLOCKS = [
   // Full cubes
@@ -582,6 +602,11 @@ function cleanLabel(id: string): string {
 
 export default function BlockRenderTest() {
   const only3d = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('only3d');
+  const [batch, setBatch] = useState<'cubes' | 'completed' | 'plants'>('cubes');
+  const [loaded, setLoaded] = useState(false);
+  const [showIcons, setShowIcons] = useState(false);
+  const activeGrid = batch === 'cubes' ? cubeGrid : batch === 'plants' ? plantGrid : testGrid;
+  const activeIds = batch === 'cubes' ? CUBE_BLOCKS : batch === 'plants' ? PLANT_BLOCKS : TEST_BLOCKS.map((b) => b.id);
   return (
     <div className="min-h-screen bg-background text-foreground p-6">
       <Helmet>
@@ -589,22 +614,24 @@ export default function BlockRenderTest() {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <h1 className="text-2xl font-bold mb-2">Block Rendering Test Page</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Both isometric (left) and flat item icon (right) are shown for each block.
-      </p>
-
-      <h2 className="text-lg font-semibold mb-2">3D viewer — chests, ladders, torches, water levels</h2>
-      <p className="text-xs text-muted-foreground mb-3">
-        Row 1: chests (N/S/W/E, trapped, ender). Row 2: ladders (N/S/W/E) + torches.
-        Row 3: wall torches (N/S/W/E) + redstone torches. Row 4: water levels 0/1/3/5/7 + lava. Row 5: hoppers (down, north) + pistons.
-      </p>
-      <div className="h-[480px] w-full mb-10 rounded-lg overflow-hidden border border-border">
-        <SchematicViewer3D grid={testGrid} />
+      <div className="flex flex-wrap gap-2 my-4" role="group" aria-label="Block batch">
+        {([['cubes', 'Full cubes'], ['completed', 'Completed shapes'], ['plants', 'Batch 8 · Plants & crops']] as const).map(([value, label]) => (
+          <Button key={value} variant={batch === value ? 'default' : 'outline'} aria-pressed={batch === value}
+            onClick={() => { setLoaded(false); setBatch(value); }}>{label}</Button>
+        ))}
+        <span role="status" className="self-center text-sm text-muted-foreground">{loaded ? 'Textures ready' : 'Loading textures…'}</span>
       </div>
-
-      <h2 className="text-lg font-semibold mb-4">Item icons</h2>
+      <div className="h-[480px] w-full mb-4 overflow-hidden border border-border">
+        <SchematicViewer3D key={batch} grid={activeGrid} onLoaded={() => setLoaded(true)} />
+      </div>
+      <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+        {activeIds.map((id, i) => <li key={`${id}-${i}`} className="text-xs text-muted-foreground break-words">
+          <span className="font-medium text-foreground">{i + 1}. </span>{id.replace('minecraft:', '').replaceAll('_', ' ')}
+        </li>)}
+      </ol>
+      {!only3d && <Button variant="outline" className="mb-4" aria-expanded={showIcons} onClick={() => setShowIcons((value) => !value)}>Item icons</Button>}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4">
-        {(only3d ? [] : BLOCKS).map((id, index) => (
+        {(only3d || !showIcons ? [] : BLOCKS).map((id, index) => (
           <div
             key={`${id}-${index}`}
             className="flex flex-col items-center gap-2 p-3 rounded-lg border border-border bg-card"

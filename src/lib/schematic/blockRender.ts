@@ -13,13 +13,13 @@ interface Entry {
 
 const cache = new Map<string, Entry>();
 
-function isFullCubeBaked(b: BakedElement[]): boolean {
-  if (b.length !== 1) return false;
-  const e = b[0];
-  return (
+export function isFullCubeBaked(b: BakedElement[]): boolean {
+  // A grass overlay is a second element on the same full-cube boundary.
+  if (!b.length) return false;
+  return b.every((e) => (
     e.size[0] === 1 && e.size[1] === 1 && e.size[2] === 1 &&
-    e.offset[0] === 0 && e.offset[1] === 0 && e.offset[2] === 0
-  );
+    e.offset[0] === 0 && e.offset[1] === 0 && e.offset[2] === 0 && !e.elemRot
+  ));
 }
 
 export function getBaked(blockId: string): Entry {
