@@ -41,8 +41,26 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://craftech26.lovable.app/build/920f66df-33d2-45db-b1bb-c3473487faca</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://craftech26.lovable.app/build/5fe149b9-7131-4c26-b73a-8764ea7f0f42</loc>
+    <lastmod>2026-10-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://craftech26.lovable.app/build/6611ac58-8370-4972-8f76-3d05a8bbcbc7</loc>
-    <lastmod>2026-10-06</lastmod>
+    <lastmod>2026-10-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://craftech26.lovable.app/build/b9fe84d8-87ec-4573-9f88-5ef90ca3057f</loc>
+    <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
