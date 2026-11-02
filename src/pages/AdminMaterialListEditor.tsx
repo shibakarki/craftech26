@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import Navigation from '@/components/Navigation';
-import MinecraftIcon from '@/components/MinecraftIcon';
+import MinecraftIcon from '@/components/ToolkitIcon';
 import { Plus, Trash2, Save, Search, Package, X, Loader2, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 
 interface MaterialEntry {
