@@ -101,3 +101,4 @@ body.dragging #sv-drop .sv-card { border-color: var(--accent); background: rgba(
 #sv-toast { position: fixed; top: calc(var(--shell-h) + 10px); left: 50%; transform: translate(-50%, -140px); background: #2a1618; border: 2px solid #6b2a2e; color: #ffd3d3; padding: 10px 16px; z-index: 80; transition: .3s; max-width: min(560px, 92vw); }
 #sv-toast.show { transform: translate(-50%, 0); }
 #sv-toast.info { background: #14241a; border-color: #2f6b45; color: #cdf5df; }
+.sv-colL .dock.sv-bottom + .dock.sv-bottom { margin-top: 0; }
