@@ -591,7 +591,7 @@ function makeTemplates(parts, tints, name, props) {
   }
   return out;
 }
-const NO_MODEL = new Set(['air', 'cave_air', 'void_air', 'light', 'barrier', 'structure_void', 'moving_piston', 'bubble_column', 'nether_portal', 'end_portal', 'end_gateway']);
+const NO_MODEL = new Set(['air', 'cave_air', 'void_air', 'light', 'barrier', 'structure_void', 'moving_piston', 'nether_portal', 'end_portal', 'end_gateway']);
 const WATER_PLANTS = new Set(['kelp', 'kelp_plant', 'seagrass', 'tall_seagrass']);
 const shapeCache = new Map();
 function buildShape(name, props) {
@@ -599,6 +599,7 @@ function buildShape(name, props) {
   if (!shapeCache.has(key)) shapeCache.set(key, (async () => {
     const sh = { name, props, tpl: [], vis: false, opaque: false, full: false, fluid: null, water: false, swatch: null, missing: false, fullKeys: null };
     if (NO_MODEL.has(name)) return sh;
+    if (name === 'bubble_column') { sh.fluid = 'water'; sh.vis = true; sh.water = true; sh.swatch = 'b:water_still'; return sh; }       // water with bubbles (drawn as water + rising bubbles)
     if (name === 'water' || name === 'lava') { sh.fluid = name; sh.vis = true; sh.water = name === 'water'; sh.swatch = name === 'water' ? 'b:water_still' : 'b:lava_still'; return sh; }
     if (props.waterlogged === 'true' || WATER_PLANTS.has(name)) sh.water = true;
     let parts = null, tints = [];
@@ -677,6 +678,28 @@ async function buildGeometry(model, shapes, hiddenNames, lo, hi, tick, anim) {
     }
     return w ? sum / w : 0;
   };
+  // bubble columns: water sources above soul sand (bubbles rise) or magma blocks (they sink), and the columns the game already stored
+  const bubbles = [];
+  {
+    const up = new Uint8Array(P), dn = new Uint8Array(P), src = new Uint8Array(P), col = new Uint8Array(P);
+    let any = false;
+    for (let i = 0; i < P; i++) {
+      const n = palette[i].n, s = shapes[i];
+      if (n === 'soul_sand') up[i] = 1; else if (n === 'magma_block') dn[i] = 1;
+      if (n === 'bubble_column') { col[i] = palette[i].p.drag === 'true' ? 2 : 1; any = true; }
+      if (vis[i] && n === 'water' && !(parseInt(palette[i].p.level, 10) > 0)) src[i] = 1;
+      if (up[i] || dn[i]) any = true;
+    }
+    if (any) {
+      const dir = new Uint8Array(data.length);               // 0 none, 1 rises, 2 sinks
+      for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) { let i = (y * sz + z) * sx; for (let x = 0; x < sx; x++, i++) {
+        const q = data[i]; if (!vis[q]) continue;
+        let d = col[q];
+        if (!d && src[q] && y > 0) { const b = data[i - layer]; d = up[b] ? 1 : dn[b] ? 2 : (dir[i - layer] && (src[b] || col[b])) ? dir[i - layer] : 0; }
+        if (d) { dir[i] = d; if (y >= lo && y <= hi) bubbles.push(x, y, z, d); }
+      } }
+    }
+  }
   // animation: number every visible cell in build order (bottom layer first, then row by row)
   let seqArr = null, cellOrder = null, counter = 0;
   if (anim) {
@@ -750,7 +773,7 @@ async function buildGeometry(model, shapes, hiddenNames, lo, hi, tick, anim) {
       }
     }
   }
-  return { buckets, quads, vis, total: counter, cellOrder };
+  return { buckets, quads, vis, total: counter, cellOrder, bubbles };
 }
 
 /* ===================================================================================
@@ -818,6 +841,7 @@ function frame() {
   }
   animStep(dt);
   stepZoom(dt);
+  if (bubbleMesh) { bubbleMesh.material.uniforms.uT.value = performance.now() / 1000; bubbleMesh.material.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); }
   controls.autoRotate = $('#sv-tRotate').checked; controls.autoRotateSpeed = 1.2;
   controls.update();
   renderer.render(scene, camera);
@@ -939,11 +963,35 @@ async function rebuild(silent) {
     mesh.userData.seq = animMode ? b.seq.done() : null;
     world.add(mesh); meshes.push(mesh);
   }
+  if (bubbleMesh) { world.remove(bubbleMesh); bubbleMesh.geometry.dispose(); bubbleMesh.material.dispose(); bubbleMesh = null; }
+  if (res.bubbles && res.bubbles.length) bubbleMesh = await makeBubbles(res.bubbles);
+  if (bubbleMesh) { bubbleMesh.visible = showTrans; world.add(bubbleMesh); }
   visArr = res.vis; M.quads = res.quads; animInfo = animMode ? { total: res.total, cellOrder: res.cellOrder } : null;
   if (animMode) applyAnimRange();
   const q = $('#sv-statQuads'); if (q) q.textContent = fmtN(res.quads);
 }
 
+/* ---- bubble columns: small bubbles drift through the water (up over soul sand, down over magma) */
+let bubbleMesh = null, bubbleTex = null;
+async function makeBubbles(list) {
+  if (!bubbleTex) { const im = await loadImg('textures/particle/bubble.png'); if (!im) return null; bubbleTex = new THREE.Texture(im); bubbleTex.magFilter = bubbleTex.minFilter = THREE.NearestFilter; bubbleTex.needsUpdate = true; }
+  const PER = 5, n = list.length / 4 * PER, pos = new Float32Array(n * 3), ph = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  let k = 0;
+  for (let c = 0; c < list.length; c += 4) for (let j = 0; j < PER; j++, k++) {
+    const r = (a) => { const v = Math.sin((list[c] * 73856093 ^ list[c + 1] * 19349663 ^ list[c + 2] * 83492791) + j * 12.9898 + a * 78.233) * 43758.5453; return v - Math.floor(v); };
+    pos[k * 3] = list[c] + 0.15 + r(1) * 0.7; pos[k * 3 + 1] = list[c + 1]; pos[k * 3 + 2] = list[c + 2] + 0.15 + r(2) * 0.7;
+    ph[k * 3] = r(3); ph[k * 3 + 1] = 0.6 + r(4) * 0.8; ph[k * 3 + 2] = list[c + 3] === 2 ? -1 : 1;
+    const g = list[c + 3] === 2 ? 0.55 : 1; col[k * 3] = g; col[k * 3 + 1] = g; col[k * 3 + 2] = g;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aPh', new THREE.BufferAttribute(ph, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 }, uTex: { value: bubbleTex }, uScale: { value: 600 } }, transparent: true, depthWrite: false,
+    vertexShader: 'attribute vec3 aPh; attribute vec3 aCol; uniform float uT; uniform float uScale; varying vec3 vC; void main(){ float f = fract(uT * 0.45 * aPh.y + aPh.x); float y = aPh.z > 0.0 ? f : 1.0 - f; vec3 p = position + vec3(sin(uT * 2.0 + aPh.x * 20.0) * 0.06, y * 0.9, cos(uT * 1.7 + aPh.x * 15.0) * 0.06); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = 0.1 * uScale / max(0.1, -mv.z); vC = aCol * (0.5 + 0.5 * sin(f * 3.14159)); }',
+    fragmentShader: 'uniform sampler2D uTex; varying vec3 vC; void main(){ vec4 t = texture2D(uTex, gl_PointCoord); if (t.a < 0.1) discard; gl_FragColor = vec4(t.rgb * vC + 0.15, t.a * 0.9); }'
+  });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 3; return pts;
+}
 function fitCamera() {
   zoomT = null;
   const { sx, sy, sz } = M; const c = new THREE.Vector3(sx / 2, sy / 2, sz / 2); const r = Math.max(sx, sy, sz);
@@ -1173,7 +1221,7 @@ if (matchMedia('(max-width: 820px)').matches) document.querySelectorAll('#v-sche
 $('#sv-uiToggle').onclick = () => { const off = $('#v-schem').classList.toggle('sv-ui-off'); $('#sv-uiToggle').textContent = off ? 'Show panels' : 'Hide panels'; };
 $('#sv-tGrid').onchange = (e) => { if (gridHelper) gridHelper.visible = e.target.checked; };
 $('#sv-tBox').onchange = (e) => { if (boxHelper) boxHelper.visible = e.target.checked; };
-$('#sv-tTrans').onchange = (e) => { showTrans = e.target.checked; meshes.forEach((m) => { if (m.userData.trans) m.visible = showTrans; }); };
+$('#sv-tTrans').onchange = (e) => { showTrans = e.target.checked; meshes.forEach((m) => { if (m.userData.trans) m.visible = showTrans; }); if (bubbleMesh) bubbleMesh.visible = showTrans; };
 $('#sv-topSl').oninput = applyLayers; $('#sv-botSl').oninput = applyLayers;
 $('#sv-bgSel').onchange = (e) => { stage.className = e.target.value; };
 $('#sv-resetView').onclick = () => { if (M) fitCamera(); };
@@ -1268,5 +1316,4 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
     } catch (e) { console.error(e); idle(); toast(e.message || String(e)); }
   })();
 })();
-
 })();
