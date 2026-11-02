@@ -102,3 +102,12 @@ body.dragging #sv-drop .sv-card { border-color: var(--accent); background: rgba(
 #sv-toast.show { transform: translate(-50%, 0); }
 #sv-toast.info { background: #14241a; border-color: #2f6b45; color: #cdf5df; }
 .sv-colL .dock.sv-bottom + .dock.sv-bottom { margin-top: 0; }
+
+/* ---- vertical layer sliders ---- */
+.sv-layers { display: flex; gap: 16px; justify-content: center; align-items: stretch; padding-top: 4px; }
+.sv-lcol { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; }
+.sv-lcol label { display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.2; }
+.sv-lcol label b { color: #eaf0f8; font-variant-numeric: tabular-nums; }
+.sv-lcol .btn.small { width: 100%; max-width: 64px; padding: 3px 6px; font-size: 14px; line-height: 1; }
+.sv-lcol input[type=range] { writing-mode: vertical-lr; direction: rtl; -webkit-appearance: slider-vertical; appearance: auto; width: 26px; height: clamp(96px, 22vh, 168px); flex: 0 0 auto; margin: 2px 0; accent-color: var(--accent); cursor: ns-resize; }
+@media (max-width: 820px) { .sv-lcol input[type=range] { height: 96px; } .sv-layers { gap: 12px; } }
