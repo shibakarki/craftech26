@@ -13,3 +13,4 @@ body.clean, body.zen { --shell-h: 0px; }
 /* CrafTech embed mode */
 html.embed nav.shell { display: none !important; }
 html.embed body { padding-top: 0 !important; }
+html.embed { --shell-h: 0px !important; }
