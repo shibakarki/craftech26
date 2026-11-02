@@ -43,6 +43,12 @@
 <div class="dock sv-bottom" id="sv-layerDock" hidden><div class="dock-h"><span class="dock-t">Layers</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="ssl"><label><span>Top layer</span><b id="sv-topVal"></b></label><input type="range" id="sv-topSl" min="0" max="0" value="0"></div>
       <div class="ssl"><label><span>Bottom layer</span><b id="sv-botVal"></b></label><input type="range" id="sv-botSl" min="0" max="0" value="0"></div>
       <div class="srow" style="margin-top:10px"><button class="btn small" id="sv-resetView">Reset view</button><button class="btn small" id="sv-shot">Save PNG</button></div></div></div>
+<div class="dock sv-bottom" id="sv-animDock" hidden><div class="dock-h"><span class="dock-t">Build animation</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b">
+        
+        <div class="srow"><button class="btn primary" id="sv-animBtn">▶ Build animation</button><button class="btn small" id="sv-animStop" hidden>Stop</button></div>
+        <div style="margin-top:8px"><label style="display:block;font-size:12px;color:var(--mute);margin-bottom:4px">Blocks placed per second</label><select class="field" id="sv-animDur"><option value="5">Slow · 5 blocks/s</option><option value="20" selected>Normal · 20 blocks/s</option><option value="60">Fast · 60 blocks/s</option><option value="200">Very fast · 200 blocks/s</option><option value="1000">Instant-ish · 1000 blocks/s</option></select></div>
+        <div id="sv-animCtl" hidden><div class="ssl"><label><span>Placed</span><b id="sv-animVal"></b></label><input type="range" id="sv-animSl" min="0" max="1000" value="0"></div></div>
+      </div></div>
 </div>
 <div class="sv-col sv-colR">
 <div class="dock " id="sv-infoSec" hidden><div class="dock-h"><span class="dock-t">Build</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="skv" id="sv-info"></div></div></div>
@@ -55,12 +61,6 @@
         <small>Counts what is visible now (hidden types and layer range respected).</small>
       </div>
 </div></div>
-<div class="dock sv-bottom" id="sv-animDock" hidden><div class="dock-h"><span class="dock-t">Build animation</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b">
-        
-        <div class="srow"><button class="btn primary" id="sv-animBtn">▶ Build animation</button><button class="btn small" id="sv-animStop" hidden>Stop</button></div>
-        <div style="margin-top:8px"><select class="field" id="sv-animDur"><option value="8">Fast · 8 s</option><option value="20" selected>Normal · 20 s</option><option value="45">Slow · 45 s</option><option value="90">Very slow · 90 s</option></select></div>
-        <div id="sv-animCtl" hidden><div class="ssl"><label><span>Placed</span><b id="sv-animVal"></b></label><input type="range" id="sv-animSl" min="0" max="1000" value="0"></div></div>
-      </div></div>
 </div>
 
 
