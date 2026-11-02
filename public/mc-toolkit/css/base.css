@@ -1,0 +1,81 @@
+:root {
+  /* Layout: left rail = search + amount. Right = chest GUI(s) and the item list. Library check opens above. Clean view hides everything but chest + list. */
+  --bg: #16171a;
+  --panel: #1f2125;
+  --panel-2: #272a30;
+  --line: #363a42;
+  --text: #e9eaed;
+  --muted: #8e93a0;
+  --accent: #7ccf5b;
+  --warn: #f0b34a;
+  --danger: #ef6b5e;
+  --gui: #c6c6c6;
+  --gui-hi: #ffffff;
+  --gui-lo: #555555;
+  --slot: #8b8b8b;
+  --slot-lo: #373737;
+  --gui-text: #404040;
+  --font-pixel: 'VT323', 'Courier New', monospace;
+  --font-body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { max-width: 1480px; margin-inline: auto; display: grid; gap: 20px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+h1 { margin: 0; font-family: var(--font-pixel); font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1; letter-spacing: .02em; text-wrap: balance; }
+h2 { margin: 0; font-family: var(--font-pixel); font-weight: 400; font-size: 30px; line-height: 1; }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+
+/* ---------- Minecraft-style controls ---------- */
+.btn {
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  line-height: 1;
+  color: #fff;
+  background: #6b6b6b;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 #a8a8a8, inset -2px -2px 0 #3a3a3a;
+  padding: 8px 14px;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  border-radius: 0;
+}
+.btn:hover:not(:disabled) { background: #7a86c4; box-shadow: inset 2px 2px 0 #b3bcf0, inset -2px -2px 0 #4a5391; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: #4b8f2d; box-shadow: inset 2px 2px 0 #86cf62, inset -2px -2px 0 #2d5a19; }
+.btn.primary:hover:not(:disabled) { background: #5aa536; box-shadow: inset 2px 2px 0 #9be276, inset -2px -2px 0 #386f1f; }
+.btn[aria-pressed="true"] { background: #4b8f2d; box-shadow: inset 2px 2px 0 #86cf62, inset -2px -2px 0 #2d5a19; }
+.btn.small { font-size: 18px; padding: 5px 9px; }
+
+.field {
+  width: 100%;
+  background: #0c0c0e;
+  border: 2px solid #8a8a8a;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 1.1;
+  padding: 7px 10px;
+  border-radius: 0;
+}
+.field:focus { outline: none; border-color: #fff; }
+.field::placeholder { color: #6d717c; }
+
+.lbl { display: block; margin-bottom: 6px; font-family: var(--font-pixel); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 16px; min-width: 0; }

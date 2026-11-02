@@ -1,0 +1,28 @@
+/* ---------- Icons: flat item, isometric block, or shaped block ---------- */
+.ico { container-type: inline-size; position: relative; aspect-ratio: 1; flex: none; }
+.ico img { width: 100%; height: 100%; display: block; image-rendering: pixelated; object-fit: contain; }
+.ico img.smooth { image-rendering: auto; }
+.ico .q {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  font-family: var(--font-pixel); font-size: 42cqw; color: #a9adb8;
+  border: 2px dashed #6f737e; background: rgba(0, 0, 0, .18);
+}
+.cube-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; --c: 60cqw; perspective: calc(var(--c) * 9); }
+.cube { width: var(--c); height: var(--c); position: relative; transform-style: preserve-3d; transform: rotateX(-30deg) rotateY(45deg); }
+.face {
+  position: absolute; top: -1px; left: -1px;
+  width: calc(var(--c) + 2px); height: calc(var(--c) + 2px);
+  background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
+  image-rendering: pixelated; backface-visibility: hidden;
+}
+.face.top { transform: rotateX(90deg) translateZ(calc(var(--c) / 2 + 1px)); }
+.face.left { transform: rotateY(-90deg) translateZ(calc(var(--c) / 2 + 1px)); filter: brightness(.85); }
+.face.right { transform: rotateY(0deg) translateZ(calc(var(--c) / 2 + 1px)); filter: brightness(.65); }
+
+.slot-sm {
+  flex: none; width: 52px; height: 52px;
+  background: var(--slot);
+  box-shadow: inset 2px 2px 0 var(--slot-lo), inset -2px -2px 0 #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.slot-sm .ico { width: 80%; }
