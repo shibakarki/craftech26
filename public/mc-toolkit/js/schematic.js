@@ -1224,6 +1224,7 @@ $('#sv-tGrid').onchange = (e) => { if (gridHelper) gridHelper.visible = e.target
 $('#sv-tBox').onchange = (e) => { if (boxHelper) boxHelper.visible = e.target.checked; };
 $('#sv-tTrans').onchange = (e) => { showTrans = e.target.checked; meshes.forEach((m) => { if (m.userData.trans) m.visible = showTrans; }); if (bubbleMesh) bubbleMesh.visible = showTrans; };
 $('#sv-topSl').oninput = applyLayers; $('#sv-botSl').oninput = applyLayers;
+document.querySelectorAll('[data-lstep]').forEach((btn) => { btn.onclick = () => { const [k, d] = btn.dataset.lstep.split(':'); const sl = $('#sv-' + k + 'Sl'); const v = Math.max(0, Math.min(+sl.max, +sl.value + +d)); if (v === +sl.value) return; sl.value = v; sl.focus(); applyLayers(); }; });
 $('#sv-bgSel').onchange = (e) => { stage.className = e.target.value; };
 $('#sv-resetView').onclick = () => { if (M) fitCamera(); };
 $('#sv-showAll').onclick = () => { hidden.clear(); if (M) { renderBlockList(); scheduleRebuild(); } };
