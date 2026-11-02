@@ -46,7 +46,7 @@ const SchematicViewerPage = () => {
           </p>
         </header>
 
-        <div className="rounded-2xl overflow-hidden border border-border/60 h-[75vh] min-h-[520px] w-full shadow-2xl">
+        <div className="-mx-4 sm:mx-0 sm:rounded-2xl overflow-hidden border-y sm:border border-border/60 h-[70svh] min-h-[420px] sm:h-[75vh] sm:min-h-[520px] w-auto shadow-2xl">
           <iframe key={src} src={src} title="Schematic 3D viewer" className="w-full h-full border-0" allow="fullscreen" />
         </div>
 
