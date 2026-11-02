@@ -19,9 +19,7 @@ const CommunityShowcase = () => {
   const fetchStats = async () => {
     try {
       // Get member count
-      const { count: memberCount } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true });
+      const { data: memberCount } = await supabase.rpc('community_member_count');
 
       // Get submission count
       const { count: submissionCount } = await supabase

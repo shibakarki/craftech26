@@ -1,0 +1,11 @@
+CREATE SCHEMA IF NOT EXISTS profile_privacy;
+REVOKE ALL ON SCHEMA profile_privacy FROM PUBLIC;
+GRANT USAGE ON SCHEMA profile_privacy TO anon,authenticated,service_role;
+ALTER FUNCTION public.public_content_author_name(text,uuid) SET SCHEMA profile_privacy;
+ALTER FUNCTION public.community_member_count() SET SCHEMA profile_privacy;
+CREATE FUNCTION public.public_content_author_name(_kind text,_content_id uuid) RETURNS text LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT profile_privacy.public_content_author_name(_kind,_content_id); $$;
+REVOKE ALL ON FUNCTION public.public_content_author_name(text,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.public_content_author_name(text,uuid) TO anon,authenticated,service_role;
+CREATE FUNCTION public.community_member_count() RETURNS bigint LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT profile_privacy.community_member_count(); $$;
+REVOKE ALL ON FUNCTION public.community_member_count() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.community_member_count() TO anon,authenticated,service_role;

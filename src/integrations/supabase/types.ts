@@ -816,6 +816,24 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        Insert: {
+          build_id?: string | null
+          content?: string | null
+          created_at?: string | null
+          id?: string | null
+          parent_id?: string | null
+          updated_at?: string | null
+          username?: never
+        }
+        Update: {
+          build_id?: string | null
+          content?: string | null
+          created_at?: string | null
+          id?: string | null
+          parent_id?: string | null
+          updated_at?: string | null
+          username?: never
+        }
         Relationships: [
           {
             foreignKeyName: "comments_build_id_fkey"
@@ -850,6 +868,26 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
           username: string | null
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string | null
+          id?: string | null
+          parent_id?: string | null
+          submission_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          username?: never
+        }
+        Update: {
+          content?: string | null
+          created_at?: string | null
+          id?: string | null
+          parent_id?: string | null
+          submission_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          username?: never
         }
         Relationships: [
           {
@@ -908,10 +946,31 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string | null
+          image_url?: string | null
+          status?: string | null
+          title?: string | null
+          updated_at?: string | null
+          username?: never
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string | null
+          image_url?: string | null
+          status?: string | null
+          title?: string | null
+          updated_at?: string | null
+          username?: never
+        }
         Relationships: []
       }
     }
     Functions: {
+      community_member_count: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -924,6 +983,10 @@ export type Database = {
         Returns: undefined
       }
       is_valid_youtube_url: { Args: { url: string }; Returns: boolean }
+      public_content_author_name: {
+        Args: { _content_id: string; _kind: string }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
