@@ -917,7 +917,7 @@ function animUI() {
 }
 function animStep(dt) {
   if (!animMode || !animPlaying || !animInfo) return;
-  const dur = +$('#sv-animDur').value; animN = Math.min(animInfo.total, animN + (animInfo.total / dur) * dt);
+  const rate = +$('#sv-animDur').value || 20; animN = Math.min(animInfo.total, animN + rate * dt);
   applyAnimRange();
   if (animN >= animInfo.total) { animPlaying = false; animUI(); }
 }
@@ -1022,7 +1022,7 @@ function applyLayers() {
   let t = +top.value, b = +bot.value; if (b > t) { if (document.activeElement === bot) { t = b; top.value = t; } else { b = t; bot.value = b; } }
   layerMin = b; layerMax = t;
   $('#sv-topVal').textContent = 'y ' + t; $('#sv-botVal').textContent = 'y ' + b;
-  if (M && M.ready) { exitAnim(true); clearTimeout(layTimer); layTimer = setTimeout(() => rebuild(true), 90); }
+  if (M && M.ready) { exitAnim(true); clearTimeout(layTimer); layTimer = setTimeout(() => { rebuild(true); if (window.__embedPost) window.__embedPost(); }, 90); }
 }
 let layTimer = 0;
 
@@ -1036,6 +1036,7 @@ function populateInfo() {
   if (M.meta.regions) rows.push(['Regions', M.meta.regions]);
   if (M.meta.dataVersion) rows.push(['Data version', M.meta.dataVersion]);
   $('#sv-info').innerHTML = rows.map(([k, v]) => `<span>${k}</span><span>${typeof v === 'string' && v.startsWith('<span') ? v : String(v).replace(/[<>&]/g, '')}</span>`).join('');
+  if (window.__embedPost) window.__embedPost(rows);
 }
 
 function populateBlocks() {
@@ -1302,6 +1303,18 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
   const q = new URLSearchParams(location.search);
   if (q.get('embed') === '1') document.documentElement.classList.add('embed');
   if (q.get('embed') === '1') {
+    let lastRows = [];
+    window.__embedPost = (rows) => {
+      if (rows) lastRows = rows.map(([k, v]) => [k, String(v).replace(/<[^>]+>/g, '')]);
+      if (!M) return;
+      const { entries, blocks } = collectMaterials();
+      const items = entries.map((e) => ({ id: e.key, name: (MC.byKey.get(e.key) || {}).name || e.key, qty: e.qty, stack: MC.stackSize(MC.byKey.get(e.key)) }));
+      parent.postMessage({ type: 'mc-toolkit:model', info: lastRows, items, blocks, name: M.meta.name || '' }, location.origin);
+    };
+    addEventListener('message', (ev) => {
+      if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'mc-toolkit:open' || !(ev.data.file instanceof File)) return;
+      openFile(ev.data.file);
+    });
     // The site shows its own material list below the viewer, so the in-viewer send button is hidden.
     const send = document.querySelector('#v-schem .ssend'); if (send) send.style.display = 'none';
     // Small frames: start with panels tucked away so the build is visible; "Show panels" brings them back.
