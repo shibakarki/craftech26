@@ -40,9 +40,6 @@
       <label class="stog"><span>Show glass &amp; water</span><input type="checkbox" id="sv-tTrans" checked></label>
       <div style="margin-top:10px"><select class="field" id="sv-bgSel"><option value="">Sky</option><option value="night">Night</option><option value="studio">Studio</option><option value="black">Black</option></select></div>
       </div></div>
-<div class="dock sv-bottom" id="sv-layerDock" hidden><div class="dock-h"><span class="dock-t">Layers</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="ssl"><label><span>Top layer</span><b id="sv-topVal"></b></label><input type="range" id="sv-topSl" min="0" max="0" value="0"></div>
-      <div class="ssl"><label><span>Bottom layer</span><b id="sv-botVal"></b></label><input type="range" id="sv-botSl" min="0" max="0" value="0"></div>
-      <div class="srow" style="margin-top:10px"><button class="btn small" id="sv-resetView">Reset view</button><button class="btn small" id="sv-shot">Save PNG</button></div></div></div>
 <div class="dock sv-bottom" id="sv-animDock" hidden><div class="dock-h"><span class="dock-t">Build animation</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b">
         
         <div class="srow"><button class="btn primary" id="sv-animBtn">▶ Build animation</button><button class="btn small" id="sv-animStop" hidden>Stop</button></div>
@@ -51,6 +48,9 @@
       </div></div>
 </div>
 <div class="sv-col sv-colR">
+<div class="dock sv-bottom" id="sv-layerDock" hidden><div class="dock-h"><span class="dock-t">Layers</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="ssl"><label><span>Top layer</span><b id="sv-topVal"></b></label><div class="srow" style="align-items:center;gap:6px;flex-wrap:nowrap"><button class="btn small" type="button" data-lstep="top:-1" title="Top layer down">▼</button><input type="range" id="sv-topSl" min="0" max="0" value="0" style="flex:1;min-width:0"><button class="btn small" type="button" data-lstep="top:1" title="Top layer up">▲</button></div></div>
+      <div class="ssl"><label><span>Bottom layer</span><b id="sv-botVal"></b></label><div class="srow" style="align-items:center;gap:6px;flex-wrap:nowrap"><button class="btn small" type="button" data-lstep="bot:-1" title="Bottom layer down">▼</button><input type="range" id="sv-botSl" min="0" max="0" value="0" style="flex:1;min-width:0"><button class="btn small" type="button" data-lstep="bot:1" title="Bottom layer up">▲</button></div></div>
+      <div class="srow" style="margin-top:10px"><button class="btn small" id="sv-resetView">Reset view</button><button class="btn small" id="sv-shot">Save PNG</button></div></div></div>
 <div class="dock " id="sv-infoSec" hidden><div class="dock-h"><span class="dock-t">Build</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="skv" id="sv-info"></div></div></div>
 <div class="dock sv-grow" id="sv-blocksSec" hidden><div class="dock-h"><span class="dock-t">Blocks <span id="sv-blkTotal" class="dock-sub"></span></span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b">
       <input class="field" type="search" id="sv-blkSearch" placeholder="Search blocks…">
