@@ -15,3 +15,4 @@ html.embed nav.shell { display: none !important; }
 html.embed body { padding-top: 0 !important; }
 html.embed { --shell-h: 0px !important; }
 html.embed #sv-fileDock, html.embed #sv-infoSec, html.embed #sv-blocksSec, html.embed #sv-drop .srow { display: none !important; }
+html.embed .view.mc > .app > header.top { display: none !important; }
