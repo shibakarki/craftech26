@@ -33,20 +33,20 @@ const SchematicViewerPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 pt-20 pb-12 sm:pt-24">
-        <header className="mb-5 max-w-3xl">
+      <main className="container mx-auto px-4 pt-20 pb-12 sm:pt-24 overflow-x-hidden">
+        <header className="mb-3 sm:mb-5 max-w-3xl">
           <Badge variant="secondary" className="mb-3 gap-1.5 rounded-full border border-primary/20 bg-primary/10 text-primary text-[10px] uppercase tracking-wider">
             <Sparkles className="h-3 w-3" /> 3D Viewer
           </Badge>
-          <h1 className="text-3xl sm:text-4xl font-bold font-minecraft text-primary tracking-wide">
+          <h1 className="text-2xl sm:text-4xl font-bold font-minecraft text-primary tracking-wide">
             Minecraft Schematic 3D Viewer
           </h1>
-          <p className="text-muted-foreground mt-1.5 text-sm">
+          <p className="text-muted-foreground mt-1.5 text-xs sm:text-sm">
             Open or drop a .schem, .litematic, .nbt, .schematic or .mcstructure file and explore it in 3D.
           </p>
         </header>
 
-        <div className="rounded-2xl overflow-hidden border border-border/60 h-[75vh] min-h-[520px] w-full shadow-2xl">
+        <div className="-mx-4 sm:mx-0 sm:rounded-2xl overflow-hidden border-y sm:border border-border/60 h-[70svh] min-h-[420px] sm:h-[75vh] sm:min-h-[520px] w-auto shadow-2xl">
           <iframe key={src} src={src} title="Schematic 3D viewer" className="w-full h-full border-0" allow="fullscreen" />
         </div>
 

@@ -1301,6 +1301,15 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
 (function () {
   const q = new URLSearchParams(location.search);
   if (q.get('embed') === '1') document.documentElement.classList.add('embed');
+  if (q.get('embed') === '1') {
+    // The site shows its own material list below the viewer, so the in-viewer send button is hidden.
+    const send = document.querySelector('#v-schem .ssend'); if (send) send.style.display = 'none';
+    // Small frames: start with panels tucked away so the build is visible; "Show panels" brings them back.
+    if (q.get('file') && innerWidth < 900) {
+      document.querySelectorAll('#v-schem .dock').forEach((d) => d.classList.add('collapsed'));
+      if (innerWidth < 640) { $('#v-schem').classList.add('sv-ui-off'); $('#sv-uiToggle').textContent = 'Show panels'; }
+    }
+  }
   const url = q.get('file');
   if (!url) return;
   (async () => {
