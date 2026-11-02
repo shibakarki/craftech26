@@ -1114,7 +1114,10 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     const ev = pickPending; const h = pick(ev); const tip = $('#sv-tip');
     if (!h) { hideTip(); return; }
     const e2 = M.palette[h.pi]; const props = Object.entries(e2.p).map(([k, v]) => `${k}=${v}`).join(', ');
-    tip.style.display = 'block'; tip.innerHTML = `<b>${pretty(e2.n)}</b><small>${h.c.join(', ')}${props ? ' · ' + props : ''}</small>`;
+    tip.style.display = 'block';
+    { const b = document.createElement('b'); b.textContent = pretty(e2.n);
+      const sm = document.createElement('small'); sm.textContent = `${h.c.join(', ')}${props ? ' · ' + props : ''}`;
+      tip.replaceChildren(b, sm); }
     sel.visible = true; sel.position.set(h.c[0] + 0.5, h.c[1] + 0.5, h.c[2] + 0.5);
   });
 });
