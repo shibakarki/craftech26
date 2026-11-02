@@ -41,7 +41,7 @@ const AdminMaterialListEditor = () => {
   const [iconSearchTerm, setIconSearchTerm] = useState('');
   const [iconSearchResults, setIconSearchResults] = useState<Array<{ block_id: string; name: string; image_url: string | null }>>([]);
   const [justSaved, setJustSaved] = useState<string | null>(null);
-  const searchTimeoutRef = useRef<NodeJS.Timeout>();
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const hasChanges = JSON.stringify(materials.filter(m => m._status !== 'removing').map(({ _status, ...rest }) => rest)) !== 
                      JSON.stringify(originalMaterials);

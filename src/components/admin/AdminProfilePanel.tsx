@@ -310,7 +310,8 @@ const AdminProfilePanel = () => {
           const bucket = fileReplaceType === 'schematic' ? 'schematic-files' : 'world-files';
           const url = await uploadFile({ bucket, path: `${Date.now()}-${replacementFile.name}`, file: replacementFile });
           const updateCol = fileReplaceType === 'schematic' ? 'schematic_file_url' : 'world_file_url';
-          const { error } = await supabase.from('builds').update({ [updateCol]: url }).eq('id', fileReplaceBuild.id);
+          const patch = updateCol === 'schematic_file_url' ? { schematic_file_url: url } : { world_file_url: url };
+          const { error } = await supabase.from('builds').update(patch).eq('id', fileReplaceBuild.id);
           if (error) throw error;
           await logActivity('replace_file', 'build', fileReplaceBuild.id, { title: fileReplaceBuild.title, file_type: fileReplaceType, new_file: replacementFile.name });
           toast({ title: 'File Replaced', description: `${fileReplaceType} file updated.` });
