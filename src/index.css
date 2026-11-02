@@ -318,3 +318,9 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
+
+/* Minecraft chest GUI (materials on the 3D viewer page) — fixed in-game colours in both themes */
+:root { --mc-gui: 0 0% 78%; --mc-slot: 0 0% 55%; --mc-slot-lo: 0 0% 22%; --mc-slot-hi: 0 0% 100%; }
+.mc-chest { background: hsl(var(--mc-gui)); box-shadow: inset 2px 2px 0 hsl(var(--mc-slot-hi)), inset -2px -2px 0 hsl(var(--mc-slot-lo)); }
+.mc-slot { background: hsl(var(--mc-slot)); box-shadow: inset 2px 2px 0 hsl(var(--mc-slot-lo)), inset -2px -2px 0 hsl(var(--mc-slot-hi)); }
+.mc-count { font-family: 'VT323', 'Courier New', monospace; color: hsl(var(--mc-slot-hi)); text-shadow: 2px 2px 0 hsl(var(--mc-slot-lo)); }
