@@ -1,0 +1,6 @@
+#v-mobs .mb-list { display: flex; flex-direction: column; gap: 4px; }
+#v-mobs .mb-item { text-align: left; justify-content: flex-start; }
+#v-mobs .mb-item[aria-pressed="true"] { outline: 2px solid var(--accent, #6fbf5a); }
+#v-mobs .vbar select { font: inherit; }
+#v-mobs .mb-item.mb-pending { opacity: .5; }
+#v-mobs .mb-item.mb-pending[aria-pressed="true"] { opacity: 1; }

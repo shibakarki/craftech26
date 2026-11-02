@@ -1,0 +1,15 @@
+/* ================= App shell ================= */
+:root { --shell-h: 58px; }
+.shell { position: sticky; top: 0; z-index: 40; height: var(--shell-h); display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #101114; border-bottom: 2px solid #000; box-shadow: 0 2px 0 #2a2d33; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-pixel); font-size: 30px; line-height: 1; letter-spacing: .03em; white-space: nowrap; }
+.brand-ico { width: 22px; height: 22px; background: #4b8f2d; box-shadow: inset 3px 3px 0 #86cf62, inset -3px -3px 0 #2d5a19; border: 2px solid #000; }
+.main-tabs { display: flex; gap: 8px; margin-left: auto; }
+.main-tabs .btn { font-size: 21px; padding: 7px 14px; }
+@media (min-width: 700px) { .main-tabs { margin-left: 8px; } }
+@media (max-width: 520px) { .shell { gap: 10px; padding: 0 10px; } .brand-name { display: none; } .main-tabs { margin-left: 0; gap: 6px; } .main-tabs .btn { padding: 6px 8px; font-size: 18px; } }
+.view.mc { padding: 20px 16px 48px; }
+body.clean .shell, body.zen .shell { display: none; }
+body.clean, body.zen { --shell-h: 0px; }
+/* CrafTech embed mode */
+html.embed nav.shell { display: none !important; }
+html.embed body { padding-top: 0 !important; }
