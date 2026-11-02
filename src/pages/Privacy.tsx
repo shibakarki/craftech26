@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 
@@ -5,6 +6,7 @@ const Privacy = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
+      <Seo title="Privacy Policy — Craft & Build" description="How Craft & Build collects, uses and protects your data." path="/privacy" />
       <main className="flex-1 container mx-auto px-4 py-8 pt-24 max-w-4xl">
         <div className="prose prose-lg max-w-none">
           <h1 className="text-4xl font-bold font-minecraft mb-8">Privacy Policy</h1>

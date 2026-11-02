@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 
@@ -5,6 +6,7 @@ const Terms = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navigation />
+      <Seo title="Terms of Service — Craft & Build" description="The rules for using Craft & Build, its downloads and community features." path="/terms" />
       <main className="flex-1 container mx-auto px-4 py-8 pt-24 max-w-4xl">
         <div className="prose prose-lg max-w-none">
           <h1 className="text-4xl font-bold font-minecraft mb-8">Terms of Service</h1>
