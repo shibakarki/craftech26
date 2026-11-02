@@ -24,6 +24,8 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const BuildDetails = lazy(() => import("./components/BuildDetails"));
 const AdminMaterialListEditor = lazy(() => import("./pages/AdminMaterialListEditor"));
 const SchematicViewer = lazy(() => import("./pages/SchematicViewer"));
+const MobViewer = lazy(() => import("./pages/MobViewer"));
+const AdminMaterialBuilder = lazy(() => import("./pages/AdminMaterialBuilder"));
 const BlockRenderTest = lazy(() => import("./pages/BlockRenderTest"));
 const McAssetsDemo = lazy(() => import("./pages/McAssetsDemo"));
 const Assets = lazy(() => import("./pages/Assets"));
