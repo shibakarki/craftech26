@@ -1,4 +1,4 @@
 # Rendering rules
 - Resolve Minecraft block models from vanilla model data, preserving authored face UV rotations and deriving omitted UVs from element bounds, because default box UVs stretch or misorient textures.
 - Classify full cubes from resolved geometry rather than names, because containers and utility blocks are not necessarily cubes.
-- Keep full profiles owner/admin-only; public invoker wrappers call content-scoped username and aggregate-count helpers in the non-exposed profile_privacy schema, because public views must not expose complete account records.
+- Keep full profiles owner/admin-only; public invoker wrappers call content-scoped username and aggregate-count helpers in the non-exposed profile_privacy schema, because public views must not expose complete account records.- The uploaded MC Toolkit (public/mc-toolkit, build scripts in scripts/mc-toolkit) is the source of truth for 3D schematic rendering (embedded via iframe on /3d-view with ?embed=1&file=) and item icons (src/lib/mcToolkit.ts + ToolkitIcon); port future toolkit features from it rather than re-implementing, because it already matches in-game rendering.
