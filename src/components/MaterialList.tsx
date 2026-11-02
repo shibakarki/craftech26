@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Search, Package, AlertCircle, Loader2, Download, ChevronDown, ChevronUp, Box, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSchematicParser } from '@/hooks/useSchematicParser';
-import IsometricBlockIcon from './IsometricBlockIcon';
+import ToolkitIcon from './ToolkitIcon';
 
 interface MaterialListProps {
   schematicUrl: string | null | undefined;
@@ -330,7 +330,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
 
                   {/* Block icon - Minecraft inventory style */}
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    <IsometricBlockIcon blockId={item.blockId} size={48} />
+                    <ToolkitIcon blockId={item.blockId} size={48} />
                   </div>
 
 

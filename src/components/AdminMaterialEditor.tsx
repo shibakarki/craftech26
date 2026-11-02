@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/hooks/use-toast';
-import MinecraftIcon from './MinecraftIcon';
+import MinecraftIcon from './ToolkitIcon';
 import { Plus, Trash2, Save, Search, Package, Pencil, X, Loader2 } from 'lucide-react';
 
 interface MaterialEntry {
