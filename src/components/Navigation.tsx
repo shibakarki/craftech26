@@ -1,13 +1,15 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks } from "lucide-react";
+import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks, PawPrint, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
+import { useAdmin } from "@/hooks/useAdmin";
 import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isAdmin } = useAdmin();
 
   const navGroups = [
     {
@@ -22,6 +24,8 @@ const Navigation = () => {
       label: "Tools",
       items: [
         { name: "3D Viewer", href: "/3d-view", icon: Box, desc: "Preview schematics in 3D" },
+        { name: "Mob Viewer", href: "/mobs", icon: PawPrint, desc: "Explore mobs in 3D" },
+        ...(isAdmin ? [{ name: "Material Builder", href: "/admin/material-builder", icon: ClipboardList, desc: "Admin · material lists" }] : []),
         { name: "Litematica Guide", href: "/litematica-guide", icon: BookOpen, desc: "Mods & shaders hub" },
       ],
     },

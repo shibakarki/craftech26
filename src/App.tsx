@@ -57,6 +57,8 @@ const App = () => (
               <Route path="/litematica-guide" element={<LitematicaGuidePage />} />
               <Route path="/build/:id" element={<BuildDetails />} />
               <Route path="/admin/materials/:buildId" element={<AdminMaterialListEditor />} />
+              <Route path="/mobs" element={<MobViewer />} />
+              <Route path="/admin/material-builder" element={<AdminMaterialBuilder />} />
               <Route path="/3d-view" element={<SchematicViewer />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="/block-test" element={<BlockRenderTest />} />
