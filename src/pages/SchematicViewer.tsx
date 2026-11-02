@@ -1,3 +1,4 @@
+import { Seo } from "@/components/Seo";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +60,7 @@ const SchematicViewerPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <Seo title="3D Minecraft Schematic Viewer — Craft & Build" description="Open .litematic, .schem, .schematic and .nbt files in your browser, view them in 3D layer by layer and get a full material list." path="/3d-view" />
       <main className="container mx-auto px-4 pt-20 pb-12 sm:pt-24 overflow-x-hidden">
         <header className="mb-3 sm:mb-5 flex flex-col lg:flex-row lg:items-end gap-3">
           <div className="max-w-3xl">

@@ -17,5 +17,6 @@ Disallow: /block-test
 Disallow: /mc-demo
 Disallow: /profile
 Disallow: /auth
+Disallow: /build-requests
 
 Sitemap: https://craftech26.lovable.app/sitemap.xml

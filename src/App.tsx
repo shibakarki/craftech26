@@ -9,6 +9,7 @@ import { AdminModeProvider } from "@/contexts/AdminModeContext";
 import Index from "./pages/Index";
 import CustomCursor from "./components/CustomCursor";
 import ScrollToTop from "./components/ScrollToTop";
+import { PrivateRouteNoindex } from "./components/Seo";
 
 // Route-level code splitting: keep landing page eager, defer the rest.
 const Builds = lazy(() => import("./pages/Builds"));
@@ -44,6 +45,7 @@ const App = () => (
           <BrowserRouter>
             <ScrollToTop />
             <Suspense fallback={null}>
+            <PrivateRouteNoindex />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
