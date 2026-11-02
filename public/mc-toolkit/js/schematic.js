@@ -1248,7 +1248,6 @@ window.SchemView = { startAnim, get anim() { return { animMode, animN, animInfo 
   $('#sv-sendBtn').addEventListener('click', sendToMaterials);
 
 Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } });
-})();
 
 /* ---- CrafTech embed: ?embed=1 hides the tool nav, ?file=<url> opens a schematic by URL */
 (function () {
@@ -1268,4 +1267,6 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
       try { parent.postMessage({ type: 'mc-toolkit:loaded', name }, location.origin); } catch (e) { /* not embedded */ }
     } catch (e) { console.error(e); idle(); toast(e.message || String(e)); }
   })();
+})();
+
 })();
