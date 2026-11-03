@@ -16,3 +16,23 @@ html.embed body { padding-top: 0 !important; }
 html.embed { --shell-h: 0px !important; }
 html.embed #sv-fileDock, html.embed #sv-infoSec, html.embed #sv-blocksSec, html.embed #sv-drop .srow { display: none !important; }
 html.embed .view.mc > .app > header.top { display: none !important; }
+/* CrafTech embed retouch: site colors, pill controls, softer panels */
+html.embed body { font-family: var(--font-body); }
+html.embed .btn { border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); box-shadow: none; text-shadow: none; padding: 7px 14px; }
+html.embed .btn:hover:not(:disabled) { background: var(--line); box-shadow: none; }
+html.embed .btn.primary, html.embed .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; box-shadow: none; }
+html.embed .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); box-shadow: none; }
+html.embed select, html.embed input[type="search"], html.embed input[type="text"], html.embed input[type="number"] { border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+html.embed input[type="range"] { accent-color: var(--accent); }
+html.embed .dock, html.embed .panel, html.embed .card, html.embed [class*="dock"] { border-radius: 16px; }
+html.embed .view.mc { padding: 12px 12px 24px; }
+@media (max-width: 640px) {
+  html.embed .btn { min-height: 40px; }
+  html.embed .view.mc { padding: 8px 8px 16px; }
+}
+/* Mob Viewer on phones: compact horizontal picker so the mob stays in view */
+@media (max-width: 760px) {
+  html.embed #v-mobs .mb-list { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  html.embed #v-mobs .mb-item { flex: 0 0 auto; scroll-snap-align: start; }
+  html.embed #v-mobs .browser [class*="chips"], html.embed #v-mobs .browser .filters { flex-wrap: nowrap; overflow-x: auto; }
+}
