@@ -6,14 +6,14 @@ window.Hub = (function () {
   const views = {};
   let cur = null;
   function register(name, def) { views[name] = Object.assign({ inited: false }, def); }
-  function setHash(h) { try { if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); } catch (e) { /* sandboxed */ } }
+  function setHash(h) { if (window.MCT_SITE) return; try { if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); } catch (e) { /* sandboxed */ } }
   function show(name, arg, opts) {
     const v = views[name];
     if (!v) return;
     opts = opts || {};
     cur = name;
-    NAMES.forEach((n) => { const node = document.getElementById('v-' + n); if (node) node.hidden = n !== name; });
-    document.body.classList.toggle('v-schem', name === 'schem');
+    if (!window.MCT_SITE) NAMES.forEach((n) => { const node = document.getElementById('v-' + n); if (node) node.hidden = n !== name; });
+    if (!window.MCT_SITE) document.body.classList.toggle('v-schem', name === 'schem');
     document.querySelectorAll('.shell [data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'));
     if (!v.inited) { v.inited = true; if (v.init) v.init(arg); }
     if (v.show) v.show(arg);

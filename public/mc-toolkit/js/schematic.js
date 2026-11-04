@@ -822,7 +822,7 @@ function resize() { const w = stage.clientWidth, h = stage.clientHeight; rendere
 new ResizeObserver(resize).observe(stage); resize();
 
 const keys = new Set();
-addEventListener('keydown', (e) => { if (Hub.current() !== 'schem' || /input|select|textarea/i.test(e.target.tagName)) return; keys.add(e.code); });
+addEventListener('keydown', (e) => { if (Hub.current() !== 'schem' || $('#v-schem').hidden || /input|select|textarea/i.test(e.target.tagName)) return; keys.add(e.code); });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const clock = new THREE.Clock();
@@ -1302,34 +1302,25 @@ window.SchemView = { startAnim, get anim() { return { animMode, animN, animInfo 
 
 Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } });
 
-/* ---- CrafTech embed: ?embed=1 hides the tool nav, ?file=<url> opens a schematic by URL */
+/* ---- CrafTech site mode: the tool lives inside the site page (window.MCT_SITE), not its own page. */
 (function () {
-  const q = new URLSearchParams(location.search);
-  if (q.get('embed') === '1') document.documentElement.classList.add('embed');
-  if (q.get('embed') === '1') {
-    let lastRows = [];
-    window.__embedPost = (rows) => {
-      if (rows) lastRows = rows.map(([k, v]) => [k, String(v).replace(/<[^>]+>/g, '')]);
-      if (!M) return;
-      const { entries, blocks } = collectMaterials();
-      const items = entries.map((e) => ({ id: e.key, name: (MC.byKey.get(e.key) || {}).name || e.key, qty: e.qty, stack: MC.stackSize(MC.byKey.get(e.key)) }));
-      parent.postMessage({ type: 'mc-toolkit:model', info: lastRows, items, blocks, name: M.meta.name || '' }, location.origin);
-    };
-    addEventListener('message', (ev) => {
-      if (ev.origin !== location.origin || !ev.data || ev.data.type !== 'mc-toolkit:open' || !(ev.data.file instanceof File)) return;
-      openFile(ev.data.file);
-    });
-    // The site shows its own material list below the viewer, so the in-viewer send button is hidden.
-    const send = document.querySelector('#v-schem .ssend'); if (send) send.style.display = 'none';
-    // Small frames: start with panels tucked away so the build is visible; "Show panels" brings them back.
-    if (q.get('file') && innerWidth < 900) {
-      document.querySelectorAll('#v-schem .dock').forEach((d) => d.classList.add('collapsed'));
-      if (innerWidth < 640) { $('#v-schem').classList.add('sv-ui-off'); $('#sv-uiToggle').textContent = 'Show panels'; }
-    }
+  if (!window.MCT_SITE) return;
+  let lastRows = [];
+  window.__embedPost = (rows) => {
+    if (rows) lastRows = rows.map(([k, v]) => [k, String(v).replace(/<[^>]+>/g, '')]);
+    if (!M) return;
+    const { entries, blocks } = collectMaterials();
+    const items = entries.map((e) => ({ id: e.key, name: (MC.byKey.get(e.key) || {}).name || e.key, qty: e.qty, stack: MC.stackSize(MC.byKey.get(e.key)) }));
+    window.dispatchEvent(new CustomEvent('mct:model', { detail: { info: lastRows, items, blocks, name: M.meta.name || '' } }));
+  };
+  // The site shows its own material list below the viewer, so the in-viewer send button is hidden.
+  const send = document.querySelector('#v-schem .ssend'); if (send) send.style.display = 'none';
+  // Small screens: start with panels tucked away so the build is visible; "Show panels" brings them back.
+  if (innerWidth < 900) {
+    document.querySelectorAll('#v-schem .dock').forEach((d) => d.classList.add('collapsed'));
+    if (innerWidth < 640) { $('#v-schem').classList.add('sv-ui-off'); $('#sv-uiToggle').textContent = 'Show panels'; }
   }
-  const url = q.get('file');
-  if (!url) return;
-  (async () => {
+  async function openUrl(url) {
     try {
       busy('Downloading…', 0.01); await nextFrame();
       const r = await fetch(url);
@@ -1338,8 +1329,8 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
       let name = 'schematic';
       try { name = decodeURIComponent(new URL(url, location.href).pathname.split('/').pop() || name).replace(/^\d{10,}-/, ''); } catch (e) { /* keep default */ }
       await openFile(new File([blob], name));
-      try { parent.postMessage({ type: 'mc-toolkit:loaded', name }, location.origin); } catch (e) { /* not embedded */ }
     } catch (e) { console.error(e); idle(); toast(e.message || String(e)); }
-  })();
+  }
+  window.SchemView.openUrl = openUrl;
 })();
 })();

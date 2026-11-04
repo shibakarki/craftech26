@@ -1,28 +1,41 @@
-import { forwardRef, useImperativeHandle, useRef, useState, type ReactNode } from "react";
-import { Maximize2, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Loader2, Maximize2, X } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import { Button } from "@/components/ui/button";
-import { useToolkitTheme } from "@/hooks/useToolkitTheme";
+import { attachTool, type ToolkitTool } from "@/lib/toolkit/runtime";
+import { cn } from "@/lib/utils";
 
 type Props = {
-  tool: "materials" | "mobs" | "items" | "schematic";
+  tool: ToolkitTool;
   title: string;
   subtitle: string;
-  src?: string;
   actions?: ReactNode;
   hint?: string;
   children?: ReactNode;
+  /** Fixed-height stage (3D viewer); other tools flow with the page. */
+  stage?: boolean;
+  onReady?: () => void;
 };
 
-// Embeds one MC Toolkit tool (public/mc-toolkit) with the shared page header, site theme and fullscreen.
-const ToolkitFrame = forwardRef<HTMLIFrameElement | null, Props>(({ tool, title, subtitle, src, actions, hint, children }, ref) => {
-  const frameRef = useRef<HTMLIFrameElement>(null);
+// Shows one MC Toolkit tool inside the site page, with the shared page header and fullscreen.
+const ToolkitFrame = ({ tool, title, subtitle, actions, hint, children, stage, onReady }: Props) => {
+  const hostRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  useImperativeHandle(ref, () => frameRef.current as HTMLIFrameElement);
-  useToolkitTheme(frameRef);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const hintKey = `toolkit-hint-${tool}`;
   const [showHint, setShowHint] = useState(() => !!hint && !localStorage.getItem(hintKey));
-  const url = src ?? `/mc-toolkit/index.html?embed=1#${tool}`;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
+
+  useEffect(() => {
+    let detach: (() => void) | undefined;
+    let alive = true;
+    attachTool(tool, hostRef.current!)
+      .then((d) => { if (!alive) { d(); return; } detach = d; setLoading(false); readyRef.current?.(); })
+      .catch((e) => alive && setError((e as Error).message));
+    return () => { alive = false; detach?.(); };
+  }, [tool]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,14 +48,29 @@ const ToolkitFrame = forwardRef<HTMLIFrameElement | null, Props>(({ tool, title,
           </div>
           <div className="flex flex-wrap gap-2 sm:ml-auto">
             {actions}
-            <Button variant="outline" className="rounded-full gap-1.5" onClick={() => boxRef.current?.requestFullscreen?.()}>
-              <Maximize2 className="h-4 w-4" /> <span className="hidden sm:inline">Fullscreen</span>
-            </Button>
+            {stage && (
+              <Button variant="outline" className="rounded-full gap-1.5" onClick={() => boxRef.current?.requestFullscreen?.()}>
+                <Maximize2 className="h-4 w-4" /> <span className="hidden sm:inline">Fullscreen</span>
+              </Button>
+            )}
           </div>
         </header>
-        <div ref={boxRef} className="relative -mx-4 sm:mx-0 h-[calc(100svh-11rem)] min-h-[420px] sm:h-[calc(100svh-12rem)] sm:min-h-[520px] sm:rounded-2xl overflow-hidden border-y sm:border border-border bg-card shadow-lg">
-          <iframe ref={frameRef} key={url} src={url} title={title} className="w-full h-full border-0" allow="fullscreen" />
-          {showHint && (
+        <div
+          ref={boxRef}
+          className={cn(
+            "relative",
+            stage
+              ? "-mx-4 sm:mx-0 h-[calc(100svh-11rem)] min-h-[420px] sm:h-[calc(100svh-12rem)] sm:min-h-[520px] sm:rounded-2xl overflow-hidden border-y sm:border border-border bg-card shadow-lg"
+              : "min-h-[420px]",
+          )}
+        >
+          <div ref={hostRef} className={cn("mct", stage && "h-full")} />
+          {(loading || error) && (
+            <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground gap-2">
+              {error ? error : <><Loader2 className="h-4 w-4 animate-spin" /> Loading…</>}
+            </div>
+          )}
+          {showHint && !loading && (
             <button
               type="button"
               onClick={() => { localStorage.setItem(hintKey, "1"); setShowHint(false); }}
@@ -56,7 +84,6 @@ const ToolkitFrame = forwardRef<HTMLIFrameElement | null, Props>(({ tool, title,
       </main>
     </div>
   );
-});
-ToolkitFrame.displayName = "ToolkitFrame";
+};
 
 export default ToolkitFrame;
