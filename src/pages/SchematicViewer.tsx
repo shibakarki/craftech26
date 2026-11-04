@@ -67,7 +67,6 @@ const SchematicViewerPage = () => {
         onReady={() => setReady(true)}
         title="Schematic 3D Viewer"
         subtitle=".schem · .litematic · .nbt · .schematic · .mcstructure — open a file or drop it on the viewer."
-        hint="Drag to rotate · scroll or pinch to zoom"
         actions={<>
           <Button className="rounded-full gap-1.5" onClick={() => inputRef.current?.click()}>
             <Upload className="h-4 w-4" /> Open file
