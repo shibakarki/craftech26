@@ -8,34 +8,38 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import ViewerMaterials, { type ViewerItem } from "@/components/ViewerMaterials";
 
-// 3D rendering is done by the MC Toolkit schematic viewer (public/mc-toolkit), embedded here.
-// The viewer posts build info + materials back; file controls, details and materials live on this page.
+// 3D rendering is the MC Toolkit schematic viewer running in this page (see src/lib/toolkit/runtime.ts).
+// It reports build info + materials via the `mct:model` event; file controls, details and materials live on this page.
 const SchematicViewerPage = () => {
   const [params, setParams] = useSearchParams();
   const presetFileUrl = params.get("file");
-  const frameRef = useRef<HTMLIFrameElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [info, setInfo] = useState<[string, string][]>([]);
   const [items, setItems] = useState<ViewerItem[]>([]);
   const [blocks, setBlocks] = useState(0);
   const [picking, setPicking] = useState(false);
 
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    const onMsg = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.data?.type !== "mc-toolkit:model") return;
-      if (Array.isArray(e.data.info) && e.data.info.length) setInfo(e.data.info);
-      setItems(e.data.items || []);
-      setBlocks(e.data.blocks || 0);
+    const onModel = (e: Event) => {
+      const d = (e as CustomEvent).detail || {};
+      if (Array.isArray(d.info) && d.info.length) setInfo(d.info);
+      setItems(d.items || []);
+      setBlocks(d.blocks || 0);
     };
-    window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
+    window.addEventListener("mct:model", onModel);
+    return () => window.removeEventListener("mct:model", onModel);
   }, []);
 
-  useEffect(() => { setInfo([]); setItems([]); setBlocks(0); }, [presetFileUrl]);
+  useEffect(() => {
+    setInfo([]); setItems([]); setBlocks(0);
+    if (ready && presetFileUrl) window.SchemView?.openUrl(presetFileUrl);
+  }, [presetFileUrl, ready]);
 
   const openLocal = (file: File) => {
     setInfo([]); setItems([]); setBlocks(0);
-    frameRef.current?.contentWindow?.postMessage({ type: "mc-toolkit:open", file }, window.location.origin);
+    window.SchemView?.openFile(file);
   };
 
   // Random public build that has a 3D schematic file.
@@ -54,15 +58,13 @@ const SchematicViewerPage = () => {
     } finally { setPicking(false); }
   };
 
-  const src = `/mc-toolkit/index.html?embed=1${presetFileUrl ? `&file=${encodeURIComponent(presetFileUrl)}` : ""}#schematic`;
-
   return (
     <>
       <Seo title="3D Minecraft Schematic Viewer — Craft & Build" description="Open .litematic, .schem, .schematic and .nbt files in your browser, view them in 3D layer by layer and get a full material list." path="/3d-view" />
       <ToolkitFrame
-        ref={frameRef}
-        tool="schematic"
-        src={src}
+        tool="schem"
+        stage
+        onReady={() => setReady(true)}
         title="Schematic 3D Viewer"
         subtitle=".schem · .litematic · .nbt · .schematic · .mcstructure — open a file or drop it on the viewer."
         hint="Drag to rotate · scroll or pinch to zoom"
