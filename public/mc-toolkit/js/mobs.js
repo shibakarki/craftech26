@@ -1248,7 +1248,7 @@ document.querySelectorAll('#v-mobs [data-cat]').forEach((b) => b.addEventListene
   renderList();
 }));
 document.addEventListener('keydown', (e) => {
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') || Hub.current() !== 'mobs') return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') || Hub.current() !== 'mobs' || $('#v-mobs').hidden) return;
   if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
   else if (e.key === ' ') { e.preventDefault(); prefs.orbit = !prefs.orbit; applyPrefs(); savePrefs(); }
 });
