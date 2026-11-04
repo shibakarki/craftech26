@@ -822,7 +822,7 @@ function resize() { const w = stage.clientWidth, h = stage.clientHeight; rendere
 new ResizeObserver(resize).observe(stage); resize();
 
 const keys = new Set();
-addEventListener('keydown', (e) => { if (Hub.current() !== 'schem' || /input|select|textarea/i.test(e.target.tagName)) return; keys.add(e.code); });
+addEventListener('keydown', (e) => { if (Hub.current() !== 'schem' || $('#v-schem').hidden || /input|select|textarea/i.test(e.target.tagName)) return; keys.add(e.code); });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const clock = new THREE.Clock();
