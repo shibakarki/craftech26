@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Camera } from "lucide-react";
+import ToolkitStage, { type ToolkitStageHandle } from "@/components/ToolkitStage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +24,7 @@ export interface EditableAsset {
   length: number | null;
   total_blocks: number;
   thumbnail_url: string | null;
+  schematic_file_url?: string | null;
   is_public: boolean;
 }
 
@@ -39,6 +42,19 @@ const AssetEditDialog = ({ asset, open, onOpenChange, onSaved }: Props) => {
   const [form, setForm] = useState<EditableAsset | null>(asset);
   const [tags, setTags] = useState("");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
+  const [show3d, setShow3d] = useState(false);
+  const [loaded3d, setLoaded3d] = useState(false);
+  const [thumbPreview, setThumbPreview] = useState<string | null>(null);
+  const stageRef = useRef<ToolkitStageHandle>(null);
+  useEffect(() => { setShow3d(false); setLoaded3d(false); setThumbPreview(null); }, [asset?.id]);
+  useEffect(() => () => { if (thumbPreview) URL.revokeObjectURL(thumbPreview); }, [thumbPreview]);
+  const captureAngle = async () => {
+    const blob = await stageRef.current?.capture();
+    if (!blob) { toast({ title: "Nothing to capture yet", variant: "destructive" }); return; }
+    setThumbFile(new File([blob], `${Date.now()}-render.png`, { type: "image/png" }));
+    setThumbPreview(URL.createObjectURL(blob));
+    toast({ title: "Thumbnail set", description: "Save changes to apply it." });
+  };
 
   useEffect(() => {
     setForm(asset);

@@ -24,7 +24,7 @@ export const AssetManager = () => {
   const fetchAssets = useCallback(async () => {
     const { data, error } = await supabase
       .from("assets")
-      .select("id, name, description, category, tags, mc_version, width, height, length, thumbnail_url, total_blocks, download_count, is_public, created_at")
+      .select("id, name, description, category, tags, mc_version, width, height, length, thumbnail_url, schematic_file_url, total_blocks, download_count, is_public, created_at")
       .order("created_at", { ascending: false });
     if (error) console.error(error);
     setAssets((data as AdminAsset[]) || []);
