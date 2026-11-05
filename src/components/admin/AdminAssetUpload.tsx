@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Plus, Send } from "lucide-react";
 import UploadProgressBar from "@/components/UploadProgressBar";
 import { ASSET_CATEGORIES } from "@/pages/Assets";
-import SchematicViewer3D, { type SchematicViewer3DHandle } from "@/components/schematic-viewer/SchematicViewer3D";
+import ToolkitStage, { type ToolkitStageHandle } from "@/components/ToolkitStage";
 import { detectFormat, parseSchematic, type VoxelGrid } from "@/lib/schematic/parser";
 
 const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
@@ -35,7 +35,7 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [complete, setComplete] = useState(false);
-  const viewerRef = useRef<SchematicViewer3DHandle>(null);
+  const viewerRef = useRef<ToolkitStageHandle>(null);
 
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
@@ -100,7 +100,7 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
       let thumbUrl = "";
       let thumbFile: File | null = thumbnail;
       if (!thumbFile && grid && viewerRef.current) {
-        const blob = await viewerRef.current.capturePNGBlob();
+        const blob = await viewerRef.current.capture();
         if (blob) thumbFile = new File([blob], `${Date.now()}-render.png`, { type: "image/png" });
       }
       if (thumbFile) {
@@ -251,9 +251,8 @@ const AdminAssetUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
           {grid && (
             <div className="space-y-1">
               <Label className="text-xs">3D preview {!thumbnail && "(used as thumbnail)"}</Label>
-              <div className="h-56 rounded-xl overflow-hidden border border-border">
-                <SchematicViewer3D ref={viewerRef} grid={grid} interactive hideBadge />
-              </div>
+              <ToolkitStage ref={viewerRef} file={schematic} className="h-80" />
+              <p className="text-[10px] text-muted-foreground">Set the angle you want — it's saved as a transparent picture.</p>
             </div>
           )}
 

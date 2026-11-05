@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Camera } from "lucide-react";
+import ToolkitStage, { type ToolkitStageHandle } from "@/components/ToolkitStage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +24,7 @@ export interface EditableAsset {
   length: number | null;
   total_blocks: number;
   thumbnail_url: string | null;
+  schematic_file_url?: string | null;
   is_public: boolean;
 }
 
@@ -39,6 +42,19 @@ const AssetEditDialog = ({ asset, open, onOpenChange, onSaved }: Props) => {
   const [form, setForm] = useState<EditableAsset | null>(asset);
   const [tags, setTags] = useState("");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
+  const [show3d, setShow3d] = useState(false);
+  const [loaded3d, setLoaded3d] = useState(false);
+  const [thumbPreview, setThumbPreview] = useState<string | null>(null);
+  const stageRef = useRef<ToolkitStageHandle>(null);
+  useEffect(() => { setShow3d(false); setLoaded3d(false); setThumbPreview(null); }, [asset?.id]);
+  useEffect(() => () => { if (thumbPreview) URL.revokeObjectURL(thumbPreview); }, [thumbPreview]);
+  const captureAngle = async () => {
+    const blob = await stageRef.current?.capture();
+    if (!blob) { toast({ title: "Nothing to capture yet", variant: "destructive" }); return; }
+    setThumbFile(new File([blob], `${Date.now()}-render.png`, { type: "image/png" }));
+    setThumbPreview(URL.createObjectURL(blob));
+    toast({ title: "Thumbnail set", description: "Save changes to apply it." });
+  };
 
   useEffect(() => {
     setForm(asset);
@@ -165,8 +181,26 @@ const AssetEditDialog = ({ asset, open, onOpenChange, onSaved }: Props) => {
 
           <div className="space-y-1">
             <Label htmlFor="edit-thumb" className="text-xs">Replace thumbnail</Label>
-            <Input id="edit-thumb" type="file" accept="image/*" onChange={(e) => setThumbFile(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
+            <div className="flex gap-2">
+              <Input id="edit-thumb" type="file" accept="image/*" onChange={(e) => { setThumbFile(e.target.files?.[0] || null); setThumbPreview(null); }} className="h-8 text-xs file:text-xs" />
+              {form.schematic_file_url && (
+                <Button type="button" size="sm" variant="outline" className="h-8 flex-shrink-0" onClick={() => setShow3d((v) => !v)}>
+                  <Camera className="h-3.5 w-3.5 mr-1" /> {show3d ? "Hide 3D" : "From 3D view"}
+                </Button>
+              )}
+            </div>
           </div>
+          {show3d && form.schematic_file_url && (
+            <div className="space-y-2">
+              <ToolkitStage ref={stageRef} url={form.schematic_file_url} onLoaded={() => setLoaded3d(true)} className="h-80" />
+              <div className="flex items-center gap-2">
+                <Button type="button" size="sm" onClick={captureAngle} disabled={!loaded3d}>
+                  <Camera className="h-3.5 w-3.5 mr-1" /> Use this angle
+                </Button>
+                {thumbPreview && <img src={thumbPreview} alt="New thumbnail" className="h-12 aspect-video rounded asset-thumb-bg object-contain" />}
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
