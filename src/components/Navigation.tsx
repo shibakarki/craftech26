@@ -5,11 +5,13 @@ import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
 import { useAdmin } from "@/hooks/useAdmin";
+import { useIslandNav } from "@/hooks/useIslandNav";
 import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isAdmin } = useAdmin();
+  const { hidden, navRef } = useIslandNav(isMenuOpen);
 
   const navGroups = [
     {
@@ -32,7 +34,11 @@ const Navigation = () => {
   ];
 
   return (
-    <nav className="fixed top-3 left-0 right-0 z-50">
+    <nav
+      ref={navRef}
+      aria-label="Main navigation"
+      className={`fixed top-3 left-0 right-0 z-50 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? "-translate-y-[115px] opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}
+    >
       <div className="container mx-auto px-4">
         <div className="glass glass-sheen relative rounded-full px-3 md:px-5 flex items-center justify-between h-16">
           {/* Logo */}
