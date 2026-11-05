@@ -181,8 +181,26 @@ const AssetEditDialog = ({ asset, open, onOpenChange, onSaved }: Props) => {
 
           <div className="space-y-1">
             <Label htmlFor="edit-thumb" className="text-xs">Replace thumbnail</Label>
-            <Input id="edit-thumb" type="file" accept="image/*" onChange={(e) => setThumbFile(e.target.files?.[0] || null)} className="h-8 text-xs file:text-xs" />
+            <div className="flex gap-2">
+              <Input id="edit-thumb" type="file" accept="image/*" onChange={(e) => { setThumbFile(e.target.files?.[0] || null); setThumbPreview(null); }} className="h-8 text-xs file:text-xs" />
+              {form.schematic_file_url && (
+                <Button type="button" size="sm" variant="outline" className="h-8 flex-shrink-0" onClick={() => setShow3d((v) => !v)}>
+                  <Camera className="h-3.5 w-3.5 mr-1" /> {show3d ? "Hide 3D" : "From 3D view"}
+                </Button>
+              )}
+            </div>
           </div>
+          {show3d && form.schematic_file_url && (
+            <div className="space-y-2">
+              <ToolkitStage ref={stageRef} url={form.schematic_file_url} onLoaded={() => setLoaded3d(true)} className="h-80" />
+              <div className="flex items-center gap-2">
+                <Button type="button" size="sm" onClick={captureAngle} disabled={!loaded3d}>
+                  <Camera className="h-3.5 w-3.5 mr-1" /> Use this angle
+                </Button>
+                {thumbPreview && <img src={thumbPreview} alt="New thumbnail" className="h-12 aspect-video rounded asset-thumb-bg object-contain" />}
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
