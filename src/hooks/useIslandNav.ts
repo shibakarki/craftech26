@@ -22,8 +22,7 @@ export function useIslandNav(locked: boolean) {
     const busy = () =>
       lockedRef.current ||
       Date.now() < pinnedUntil ||
-      !!navRef.current?.matches(":hover") ||
-      !!navRef.current?.contains(document.activeElement) && document.activeElement !== document.body;
+      !!navRef.current?.matches(":hover");
 
     const setH = (v: boolean) => { isHidden = v; setHidden(v); };
     const hide = () => { if (!busy() && window.scrollY > 100) setH(true); };
@@ -68,6 +67,8 @@ export function useIslandNav(locked: boolean) {
     const nav = navRef.current;
     nav?.addEventListener("mouseenter", onEnter);
     nav?.addEventListener("mouseleave", onLeave);
+    nav?.addEventListener("focusin", onEnter);
+    nav?.addEventListener("focusin", () => show());
     resetStill();
     return () => {
       clearTimeout(hideTimer); clearTimeout(stillTimer);
