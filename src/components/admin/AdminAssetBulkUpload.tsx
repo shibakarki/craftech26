@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Camera, Check, ImageIcon, Layers, Loader2, X } from "lucide-react";
 import { ASSET_CATEGORIES } from "@/pages/Assets";
-import SchematicViewer3D, { type SchematicViewer3DHandle } from "@/components/schematic-viewer/SchematicViewer3D";
+import ToolkitStage, { type ToolkitStageHandle } from "@/components/ToolkitStage";
 import { detectFormat, parseSchematic, type VoxelGrid } from "@/lib/schematic/parser";
 
 type RowStatus = "pending" | "working" | "ready" | "done" | "error";
@@ -50,7 +50,7 @@ const AdminAssetBulkUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
   const [previewGrid, setPreviewGrid] = useState<VoxelGrid | null>(null);
   const [cur, setCur] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const viewerRef = useRef<SchematicViewer3DHandle>(null);
+  const viewerRef = useRef<ToolkitStageHandle>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { user } = useAuth();
@@ -126,7 +126,7 @@ const AdminAssetBulkUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
 
   const captureAndNext = async () => {
     if (cur === null) return;
-    const blob = await viewerRef.current?.capturePNGBlob();
+    const blob = await viewerRef.current?.capture();
     if (blob) setThumb(cur, blob);
     next();
   };
@@ -263,11 +263,7 @@ const AdminAssetBulkUpload = ({ onUploaded }: { onUploaded?: () => void }) => {
                     : <><Loader2 className="h-3 w-3 animate-spin" /> Loading textures…</>}
                 </span>
               </div>
-              <div className="h-72 rounded-lg overflow-hidden border border-border bg-muted">
-                {previewGrid && (
-                  <SchematicViewer3D key={current.key} ref={viewerRef} grid={previewGrid} interactive hideBadge onLoaded={() => setLoaded(true)} />
-                )}
-              </div>
+              <ToolkitStage ref={viewerRef} file={previewGrid ? current.file : null} onLoaded={() => setLoaded(true)} className="h-80" />
               <p className="text-[10px] text-muted-foreground">Drag to rotate, scroll to zoom, then capture — or choose your own image.</p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={captureAndNext} disabled={!loaded || current.status !== "ready"} className="flex-1">
