@@ -1332,5 +1332,28 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
     } catch (e) { console.error(e); idle(); toast(e.message || String(e)); }
   }
   window.SchemView.openUrl = openUrl;
+  // Transparent thumbnail from the current camera angle: hides grid/box helpers, crops to the build,
+  // and centres it on a 16:9 transparent canvas so cards can paint a theme background behind it.
+  window.SchemView.captureThumbnail = (outW = 1280, outH = 720, pad = 0.08) => new Promise((resolve) => {
+    if (!M) return resolve(null);
+    const hv = helpers.visible; helpers.visible = false;
+    const prevAlpha = renderer.getClearAlpha(); renderer.setClearAlpha(0);
+    renderer.render(scene, camera);
+    const src = renderer.domElement, w = src.width, h = src.height;
+    const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
+    const tc = tmp.getContext('2d'); tc.drawImage(src, 0, 0);
+    helpers.visible = hv; renderer.setClearAlpha(prevAlpha);
+    const px = tc.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return resolve(null);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    const s = Math.min((outW * (1 - 2 * pad)) / cw, (outH * (1 - 2 * pad)) / ch);
+    const out = document.createElement('canvas'); out.width = outW; out.height = outH;
+    const oc = out.getContext('2d'); oc.imageSmoothingEnabled = true; oc.imageSmoothingQuality = 'high';
+    const dw = cw * s, dh = ch * s;
+    oc.drawImage(tmp, x0, y0, cw, ch, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
+    out.toBlob((b) => resolve(b), 'image/png');
+  });
 })();
 })();
