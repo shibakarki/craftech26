@@ -5,7 +5,7 @@ import "@/styles/mc-toolkit.generated.css";
 import { TOOLKIT_VIEWS } from "./views.generated";
 import { loadToolkit } from "@/lib/mcToolkit";
 
-export type ToolkitTool = "schem" | "materials" | "items" | "mobs";
+export type ToolkitTool = "schem" | "materials" | "items" | "mobs" | "armor" | "trims";
 
 declare global {
   interface Window {
@@ -21,7 +21,7 @@ const SCRIPTS = [
   "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
   `${BASE}/hub.js`, `${BASE}/materials.js`, `${BASE}/data/world.js`, `${BASE}/items.js`,
   `${BASE}/data/mob-list.js`, `${BASE}/data/mob-geo.js`, `${BASE}/data/mob-anim.js`, `${BASE}/mobs.js`,
-  `${BASE}/schematic.js`,
+  `${BASE}/schematic.js`, `${BASE}/data/armor-data.js`, `${BASE}/armor.js`, `${BASE}/trims.js`,
 ];
 
 let parking: HTMLDivElement | null = null;
