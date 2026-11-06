@@ -26,7 +26,7 @@ writeFileSync(
     `export const TOOLKIT_VIEWS: Record<string, string> = ${JSON.stringify(views, null, 0)};\n`,
 );
 
-const FILES = ["base", "materials", "icons", "materials-list", "items", "shell", "schematic", "mobs"];
+const FILES = ["base", "materials", "icons", "materials-list", "items", "shell", "schematic", "mobs", "armor", "trims"];
 const scope = (sel) => {
   sel = sel.trim();
   if (/^body\.v-schem\b/.test(sel)) return null; // would lock site scrolling
