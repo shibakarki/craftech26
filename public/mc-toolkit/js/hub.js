@@ -1,8 +1,8 @@
 /* ---------- Hub: tabs, routing, cross-tool calls ---------- */
 window.Hub = (function () {
   'use strict';
-  const NAMES = ['schem', 'materials', 'items', 'mobs'];
-  const SLUG = { schem: 'schematic', materials: 'materials', items: 'items', mobs: 'mobs' };
+  const NAMES = ['schem', 'materials', 'items', 'mobs', 'armor', 'trims'];
+  const SLUG = { schem: 'schematic', materials: 'materials', items: 'items', mobs: 'mobs', armor: 'armor', trims: 'trims' };
   const views = {};
   let cur = null;
   function register(name, def) { views[name] = Object.assign({ inited: false }, def); }
@@ -14,6 +14,7 @@ window.Hub = (function () {
     cur = name;
     if (!window.MCT_SITE) NAMES.forEach((n) => { const node = document.getElementById('v-' + n); if (node) node.hidden = n !== name; });
     if (!window.MCT_SITE) document.body.classList.toggle('v-schem', name === 'schem');
+    if (!window.MCT_SITE) document.body.classList.toggle('v-trims', name === 'trims');
     document.querySelectorAll('.shell [data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'));
     if (!v.inited) { v.inited = true; if (v.init) v.init(arg); }
     if (v.show) v.show(arg);
@@ -30,6 +31,8 @@ window.Hub = (function () {
     if (a === 'materials') return show('materials', undefined, { noHash: true });
     if (a === 'items') return show('items', b, { noHash: true });
     if (a === 'mobs') return show('mobs', b, { noHash: true });
+    if (a === 'armor') return show('armor', b, { noHash: true });
+    if (a === 'trims') return show('trims', b, { noHash: true });
     if (a && window.MC && window.MC.byKey.has(a)) return show('items', a, { noHash: true });   // old item_viewer.html#id links
     let saved = null;
     try { saved = localStorage.getItem('mc-toolkit:view'); } catch (e) { /* storage unavailable */ }

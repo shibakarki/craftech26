@@ -26,6 +26,8 @@ const BuildDetails = lazy(() => import("./components/BuildDetails"));
 const AdminMaterialListEditor = lazy(() => import("./pages/AdminMaterialListEditor"));
 const SchematicViewer = lazy(() => import("./pages/SchematicViewer"));
 const MobViewer = lazy(() => import("./pages/MobViewer"));
+const ArmorViewer = lazy(() => import("./pages/ArmorViewer"));
+const TrimViewer = lazy(() => import("./pages/TrimViewer"));
 const AdminMaterialBuilder = lazy(() => import("./pages/AdminMaterialBuilder"));
 const BlockRenderTest = lazy(() => import("./pages/BlockRenderTest"));
 const McAssetsDemo = lazy(() => import("./pages/McAssetsDemo"));
@@ -62,6 +64,8 @@ const App = () => (
               <Route path="/build/:id" element={<BuildDetails />} />
               <Route path="/admin/materials/:buildId" element={<AdminMaterialListEditor />} />
               <Route path="/mobs" element={<MobViewer />} />
+              <Route path="/armor" element={<ArmorViewer />} />
+              <Route path="/trims" element={<TrimViewer />} />
               <Route path="/admin/material-builder" element={<AdminMaterialBuilder />} />
               <Route path="/3d-view" element={<SchematicViewer />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

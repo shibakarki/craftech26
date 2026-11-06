@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks, PawPrint, ClipboardList } from "lucide-react";
+import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks, PawPrint, ClipboardList, Shield, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthButton from "./AuthButton";
@@ -27,6 +27,8 @@ const Navigation = () => {
       items: [
         { name: "3D Viewer", href: "/3d-view", icon: Box, desc: "Preview schematics in 3D" },
         { name: "Mob Viewer", href: "/mobs", icon: PawPrint, desc: "Explore mobs in 3D" },
+        { name: "Armor & Enchants", href: "/armor", icon: Shield, desc: "Stats and best enchantments" },
+        { name: "Armor Trims", href: "/trims", icon: Sparkles, desc: "Preview trims in 3D" },
         ...(isAdmin ? [{ name: "Material Builder", href: "/admin/material-builder", icon: ClipboardList, desc: "Admin · material lists" }] : []),
         { name: "Litematica Guide", href: "/litematica-guide", icon: BookOpen, desc: "Mods & shaders hub" },
       ],

@@ -52,3 +52,9 @@
 body.zen .top, body.zen .browser, body.zen .show-head, body.zen .inv, body.zen .vbar, body.zen .nav, body.zen .hintline { display: none; }
 body.zen .viewer { grid-template-columns: minmax(0, 1fr); }
 body.zen .stagebox { height: min(88vh, 900px); }
+
+/* Stage overlay controls follow the stage background, not the page theme */
+.stagebox[data-bg="dark"] .vbar .btn, .stagebox[data-bg="green"] .vbar .btn { background: rgba(14,16,20,.62); color: #f1f4f8; border-color: rgba(255,255,255,.22); }
+.stagebox[data-bg="light"] .vbar .btn { background: rgba(255,255,255,.78); color: #1b1d22; border-color: rgba(0,0,0,.18); }
+.stagebox .vbar .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; }
+.stagebox[data-bg="light"] .vbar .spd { background: rgba(255,255,255,.78); color: #1b1d22; }
