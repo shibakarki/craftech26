@@ -110,7 +110,7 @@ function renderList() {
 }
 function select(a, noHash) {
   current = a; renderOne(a); renderList();
-  if (!noHash && Hub.current() === 'armor') { try { history.replaceState(null, '', '#armor/' + a.id); } catch (e) { /* sandboxed */ } }
+  if (!noHash && !window.MCT_SITE && Hub.current() === 'armor') { try { history.replaceState(null, '', '#armor/' + a.id); } catch (e) { /* sandboxed */ } }
 }
 document.querySelectorAll('#ar-tabs [data-slot]').forEach((b) => b.addEventListener('click', () => {
   slot = b.dataset.slot;
