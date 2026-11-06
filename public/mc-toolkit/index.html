@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/schematic.css">
 <link rel="stylesheet" href="css/mobs.css">
+<link rel="stylesheet" href="css/armor.css">
+<link rel="stylesheet" href="css/trims.css">
 
 </head>
 <body>
@@ -311,6 +313,91 @@
 </div>
 </div>
 
+<div class="view mc" id="v-armor" hidden>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Armor &amp; Enchantments</h1>
+      <p class="sub">Every armor piece, its stats and every enchantment it can get: max level, how to obtain it, what it conflicts with, and a best build.</p>
+    </div>
+  </header>
+  <main class="viewer">
+    <section class="browser panel" aria-label="Browse armor">
+      <div>
+        <label class="lbl" for="ar-search">Search</label>
+        <input id="ar-search" class="field" type="search" placeholder="iron, boots, elytra" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="tabs" id="ar-tabs" role="group" aria-label="Filter">
+        <button class="btn small" type="button" data-slot="all" aria-pressed="true">All</button>
+        <button class="btn small" type="button" data-slot="head" aria-pressed="false">Helmets</button>
+        <button class="btn small" type="button" data-slot="chest" aria-pressed="false">Chest</button>
+        <button class="btn small" type="button" data-slot="legs" aria-pressed="false">Legs</button>
+        <button class="btn small" type="button" data-slot="feet" aria-pressed="false">Boots</button>
+        <button class="btn small" type="button" data-slot="matrix" aria-pressed="false">Matrix</button>
+      </div>
+      <div class="results-head"><span id="ar-count"></span></div>
+      <div class="results ar-list" id="ar-results"></div>
+    </section>
+    <div class="show" id="ar-show"></div>
+  </main>
+</div>
+</div>
+
+<div class="view mc" id="v-trims" hidden>
+<div class="tr-app">
+  <aside class="tr-left panel" aria-label="Trim patterns">
+    <div>
+      <label class="lbl" for="tr-search">Search pattern</label>
+      <input id="tr-search" class="field" type="search" placeholder="sentry, ward, flow" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="results-head"><span id="tr-count"></span></div>
+    <div class="results tr-list" id="tr-results"></div>
+  </aside>
+  <section class="tr-center">
+    <div class="show-head">
+      <div><h2 class="show-name" id="tr-name">Pattern</h2><div class="show-id" id="tr-where"></div></div>
+      <div class="badges" id="tr-badges"></div>
+    </div>
+    <div class="stagebox" id="tr-stage" data-bg="dark">
+      <canvas id="tr-cv" aria-label="3D armor"></canvas>
+      <div class="loading spinner" id="tr-spin" hidden></div>
+      <div class="hintline" id="tr-hint">Drag to orbit, scroll to zoom</div>
+      <div class="vbar">
+        <button class="btn small" id="tr-orbit" type="button" aria-pressed="true">Auto-orbit</button>
+        <button class="btn small" id="tr-walk" type="button" aria-pressed="false">Animate</button>
+        <button class="btn small" id="tr-trimOn" type="button" aria-pressed="true">Trim on</button>
+        <button class="btn small" id="tr-reset" type="button">Reset</button>
+        <span class="sp"></span>
+        <button class="btn small" id="tr-bg" type="button">Background: Dark</button>
+        <button class="btn small" id="tr-png" type="button">Save PNG</button>
+      </div>
+    </div>
+  </section>
+  <aside class="tr-right panel tr-ctl" aria-label="Armor controls">
+    <div class="tr-row"><span class="tr-lbl">Pieces</span><div class="tr-pieces" id="tr-pieces"></div></div>
+    <div class="tr-row"><span class="tr-lbl">Changing</span><div class="tr-chips" id="tr-edit"></div></div>
+    <div class="tr-row"><span class="tr-lbl">Armor</span><div class="tr-chips" id="tr-armor"></div></div>
+    <div class="tr-row"><span class="tr-lbl">Trim material</span><div class="tr-chips" id="tr-mat"></div></div>
+    <p class="tr-note">Pick a piece (or "All pieces"), then choose its armor, trim material and, from the list on the left, its pattern.</p>
+    <p class="tr-note" id="tr-smith"></p>
+  </aside>
+</div>
+</div>
+
+<div id="sv-toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/data/catalog.js"></script>
+<script src="js/core.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/data/world.js"></script>
+<script src="js/items.js"></script>
+<script src="js/data/mob-list.js"></script>
+<script src="js/data/mob-geo.js"></script>
+<script src="js/data/mob-anim.js"></script>
+<script src="js/mobs.js"></script>
 <div id="sv-toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -327,5 +414,8 @@
 <script src="js/mobs.js"></script>
 <script src="js/schematic.js"></script>
 <script src="js/main.js"></script>
+<script src="js/data/armor-data.js"></script>
+<script src="js/armor.js"></script>
+<script src="js/trims.js"></script>
 </body>
 </html>

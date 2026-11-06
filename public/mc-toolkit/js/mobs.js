@@ -641,9 +641,12 @@ function boxGeometry(b, tw, th) {
    View
    =================================================================================== */
 const stage = $('#mb-stage'), canvas = $('#mb-cv');
-const BGS = [['dark', 'Dark'], ['light', 'Light'], ['green', 'Green screen']];
-const LS = 'mc-mob-viewer:v1';
-const prefs = { bg: 'dark', orbit: true, speed: 2, walk: false };
+const BGS = [['auto', 'Match theme'], ['dark', 'Dark'], ['light', 'Light'], ['green', 'Green screen']];
+const LS = 'mc-mob-viewer:v2';
+// 'auto' follows the page theme (site light/dark mode).
+const siteDark = () => !window.MCT_SITE || document.documentElement.classList.contains('dark');
+const stageBg = () => (prefs.bg === 'auto' ? (siteDark() ? 'dark' : 'light') : prefs.bg);
+const prefs = { bg: 'auto', orbit: true, speed: 2, walk: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) { /* ignore */ }
 const savePrefs = () => { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (e) { /* ignore */ } };
 
@@ -1216,10 +1219,11 @@ function applyPrefs() {
   $('#mb-orbitBtn').setAttribute('aria-pressed', prefs.orbit ? 'true' : 'false');
   $('#mb-walkBtn').setAttribute('aria-pressed', prefs.walk ? 'true' : 'false');
   $('#mb-speed').value = prefs.speed;
-  stage.dataset.bg = prefs.bg;
+  stage.dataset.bg = stageBg();
   $('#mb-bgBtn').textContent = 'Background: ' + (BGS.find((b) => b[0] === prefs.bg) || BGS[0])[1];
   if (rig) { const s = rig.getObjectByName('shadow'); if (s) s.visible = prefs.bg !== 'green'; }
 }
+new MutationObserver(() => { if (prefs.bg === 'auto') applyPrefs(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 $('#mb-orbitBtn').addEventListener('click', () => { prefs.orbit = !prefs.orbit; applyPrefs(); savePrefs(); });
 $('#mb-walkBtn').addEventListener('click', () => { prefs.walk = !prefs.walk; applyPrefs(); savePrefs(); });
 $('#mb-speed').addEventListener('input', (e) => { prefs.speed = parseFloat(e.target.value); savePrefs(); });
