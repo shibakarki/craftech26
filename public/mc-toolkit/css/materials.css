@@ -2,11 +2,8 @@
 .layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .stage { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
 @media (min-width: 900px) {
-  .layout { grid-template-columns: 360px minmax(0, 1fr); }
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .adder { position: sticky; top: calc(var(--shell-h) + 12px); }
-}
-@media (min-width: 1280px) {
-  .stage { grid-template-columns: minmax(0, 580px) minmax(300px, 1fr); }
 }
 
 /* ---------- Adder ---------- */
