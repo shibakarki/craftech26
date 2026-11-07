@@ -34,3 +34,18 @@
 #v-armor .yes { color: #7ccf5b; font-family: var(--font-pixel); font-size: 22px; }
 #v-armor .no { color: #444; }
 @media (max-width: 560px) { #v-armor .ar-hero { flex-direction: column; align-items: flex-start; } }
+/* ---- phones: sideways armor picker, compact stats, scrollable tables ---- */
+@media (max-width: 640px) {
+  #v-armor .ar-list { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  #v-armor .ar-item { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; }
+  #v-armor .ar-tabs, #v-armor .tabs { flex-wrap: nowrap; overflow-x: auto; }
+  #v-armor .ar-hero { padding: 12px; gap: 12px; }
+  #v-armor .ar-big { width: 72px; height: 72px; }
+  #v-armor .ar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v-armor .ar-st span { font-size: 20px; }
+  #v-armor .ar-st b { font-size: 14px; }
+  #v-armor h3.ar-h { font-size: 22px; }
+  #v-armor table.ar-t { min-width: 520px; }
+  #v-armor .ar-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #v-armor .ar-build span { font-size: 18px; }
+}
