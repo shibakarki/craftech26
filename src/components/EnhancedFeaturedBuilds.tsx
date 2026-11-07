@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -119,7 +120,7 @@ export const EnhancedFeaturedBuilds = () => {
     return (
       <section id="builds" className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          <div className="text-center text-muted-foreground">Loading builds...</div>
+          <CardGridSkeleton count={3} />
         </div>
       </section>
     );

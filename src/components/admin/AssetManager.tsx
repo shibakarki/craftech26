@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export const AssetManager = () => {
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="text-muted-foreground text-sm py-6">Loading assets…</p>
+          <ListSkeleton rows={5} className="py-6" />
         ) : assets.length === 0 ? (
           <p className="text-muted-foreground text-sm py-6">No assets uploaded yet.</p>
         ) : (

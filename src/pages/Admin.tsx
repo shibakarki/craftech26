@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -30,7 +31,7 @@ const Admin = () => {
         <div className="container mx-auto px-4 py-8">
           <Card>
             <CardContent className="p-6 text-center">
-              <div className="text-muted-foreground">Loading...</div>
+              <ListSkeleton rows={5} />
             </CardContent>
           </Card>
         </div>

@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -211,8 +212,7 @@ const AdminMaterialListEditor = () => {
       <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-8 pt-24 text-center">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
-          <p className="text-muted-foreground mt-2">Loading...</p>
+          <ListSkeleton rows={8} avatar />
         </div>
       </div>
     );

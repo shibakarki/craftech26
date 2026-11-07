@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -376,7 +377,7 @@ export const BuildManager = () => {
   };
 
   if (loading && builds.length === 0) {
-    return <Card><CardContent className="p-6"><div className="text-center text-muted-foreground">Loading builds...</div></CardContent></Card>;
+    return <Card><CardContent className="p-6"><ListSkeleton rows={5} /></CardContent></Card>;
   }
 
   return (

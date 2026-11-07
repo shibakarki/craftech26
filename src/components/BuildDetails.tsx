@@ -1,3 +1,4 @@
+import { DetailsSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -131,9 +132,7 @@ const BuildDetails = () => {
       <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-8 pt-24">
-          <div className="text-center py-16">
-            <div className="text-muted-foreground">Loading build details...</div>
-          </div>
+          <DetailsSkeleton />
         </div>
       </div>
     );

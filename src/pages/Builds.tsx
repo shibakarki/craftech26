@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
@@ -316,7 +317,7 @@ const Builds = () => {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="text-muted-foreground">Loading builds...</div>
+            <CardGridSkeleton />
           </div>
         ) : filteredBuilds.length === 0 ? (
           <div className="text-center py-12">

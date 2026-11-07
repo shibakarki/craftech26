@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/Skeletons";
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -46,7 +47,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />
-            <Suspense fallback={null}>
+            <Suspense fallback={<PageSkeleton />}>
             <PrivateRouteNoindex />
             <Routes>
               <Route path="/" element={<Index />} />

@@ -1,3 +1,4 @@
+import { DetailsSkeleton } from "@/components/Skeletons";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useParams } from "react-router-dom";
@@ -61,7 +62,7 @@ const AssetDetails = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <main className="container mx-auto px-4 pt-24 pb-16 text-muted-foreground">Loading asset…</main>
+        <main className="container mx-auto px-4 pt-24 pb-16 "><DetailsSkeleton /></main>
         <Footer />
       </div>
     );
