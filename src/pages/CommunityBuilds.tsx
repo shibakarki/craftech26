@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/Skeletons";
 import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
@@ -277,7 +278,7 @@ const CommunityBuilds = () => {
             )}
 
             {loading ? (
-              <div className="py-20 text-center text-muted-foreground">Loading builds…</div>
+              <CardGridSkeleton />
             ) : filteredSorted.length === 0 ? (
               <div className="py-20 text-center text-muted-foreground">
                 {submissions.length === 0

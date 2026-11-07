@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -430,7 +431,7 @@ const AdminProfilePanel = () => {
         {/* === Notifications Tab === */}
         <TabsContent value="notifications" className="space-y-6">
           {loadingData ? (
-            <Card><CardContent className="p-6 text-center text-muted-foreground">Loading...</CardContent></Card>
+            <Card><CardContent className="p-6 "><ListSkeleton rows={4} /></CardContent></Card>
           ) : totalNotifications === 0 ? (
             <Card><CardContent className="p-8 text-center">
               <div className="text-5xl mb-4">✅</div>
@@ -537,7 +538,7 @@ const AdminProfilePanel = () => {
         {/* === Community Submissions Tab === */}
         <TabsContent value="submissions" className="space-y-4">
           {loadingData ? (
-            <Card><CardContent className="p-6 text-center text-muted-foreground">Loading...</CardContent></Card>
+            <Card><CardContent className="p-6 "><ListSkeleton rows={4} /></CardContent></Card>
           ) : submissions.length === 0 ? (
             <Card><CardContent className="p-6 text-center text-muted-foreground">No submissions found.</CardContent></Card>
           ) : (
@@ -593,7 +594,7 @@ const AdminProfilePanel = () => {
             </Select>
           </div>
           {loadingData ? (
-            <Card><CardContent className="p-6 text-center text-muted-foreground">Loading...</CardContent></Card>
+            <Card><CardContent className="p-6 "><ListSkeleton rows={4} /></CardContent></Card>
           ) : displayedBuilds.length === 0 ? (
             <Card><CardContent className="p-6 text-center text-muted-foreground">No builds found.</CardContent></Card>
           ) : (
@@ -662,7 +663,7 @@ const AdminProfilePanel = () => {
         {/* === Activity Log Tab === */}
         <TabsContent value="activity" className="space-y-4">
           {activitiesLoading ? (
-            <Card><CardContent className="p-6 text-center text-muted-foreground">Loading activity...</CardContent></Card>
+            <Card><CardContent className="p-6 "><ListSkeleton rows={4} /></CardContent></Card>
           ) : activities.length === 0 ? (
             <Card><CardContent className="p-6 text-center text-muted-foreground">No admin activity recorded yet.</CardContent></Card>
           ) : (
@@ -708,7 +709,7 @@ const AdminProfilePanel = () => {
             <div>
               <h4 className="text-sm font-medium mb-2 flex items-center gap-2"><ImageIcon className="h-4 w-4" /> Submitted Images</h4>
               {loadingImages ? (
-                <p className="text-sm text-muted-foreground">Loading images...</p>
+                <ListSkeleton rows={2} />
               ) : submissionImages.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No images found.</p>
               ) : (

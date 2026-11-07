@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -31,10 +32,7 @@ const AuthButton = () => {
 
   if (loading) {
     return (
-      <Button variant="ghost" disabled>
-        <User className="h-4 w-4 mr-2" />
-        Loading...
-      </Button>
+      <Skeleton className="h-9 w-24 rounded-full" />
     );
   }
 

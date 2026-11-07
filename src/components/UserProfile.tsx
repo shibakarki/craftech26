@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -93,7 +94,7 @@ const UserProfile = () => {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <Card><CardContent className="p-8 text-center text-muted-foreground">Loading profile...</CardContent></Card>
+          <Card><CardContent className="p-8 text-center "><ListSkeleton rows={4} avatar /></CardContent></Card>
         </div>
       </div>
     );

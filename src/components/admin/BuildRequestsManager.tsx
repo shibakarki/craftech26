@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,7 +80,7 @@ const BuildRequestsManager = () => {
     return (
       <Card>
         <CardContent className="p-6 text-center">
-          <div className="text-muted-foreground">Loading build requests...</div>
+          <ListSkeleton rows={5} />
         </CardContent>
       </Card>
     );

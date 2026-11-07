@@ -1,3 +1,4 @@
+import { StageSkeleton } from "@/components/Skeletons";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { attachTool } from "@/lib/toolkit/runtime";
@@ -46,9 +47,7 @@ const ToolkitStage = forwardRef<ToolkitStageHandle, Props>(({ file, url, onLoade
     <div className={cn("relative rounded-lg overflow-hidden border border-border bg-card", className)}>
       <div ref={hostRef} className="mct h-full" />
       {!ready && (
-        <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground gap-2">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading viewer…
-        </div>
+        <StageSkeleton />
       )}
     </div>
   );

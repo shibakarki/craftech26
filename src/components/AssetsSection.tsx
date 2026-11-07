@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/Skeletons";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,7 @@ export const AssetsSection = () => {
     return (
       <section id="assets" className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          <div className="text-center text-muted-foreground">Loading assets...</div>
+          <CardGridSkeleton count={3} />
         </div>
       </section>
     );

@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -135,9 +136,7 @@ const CommentsSection = ({ buildId }: CommentsSectionProps) => {
 
       <div className="space-y-4">
         {loading ? (
-          <div className="text-center text-muted-foreground">
-            Loading comments...
-          </div>
+          <ListSkeleton rows={3} avatar />
         ) : comments.length === 0 ? (
           <div className="text-center text-muted-foreground">
             No comments yet. Be the first to share your thoughts!

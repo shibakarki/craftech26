@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -380,9 +381,7 @@ const CommentSystem = ({ buildId }: CommentSystemProps) => {
 
         {/* Comments List */}
         {loading ? (
-          <div className="text-center py-6 text-muted-foreground text-sm">
-            Loading comments...
-          </div>
+          <ListSkeleton rows={3} avatar className="py-4" />
         ) : comments.length === 0 ? (
           <div className="text-center py-6 text-muted-foreground">
             <MessageCircle className="w-10 h-10 mx-auto mb-3 opacity-50" />

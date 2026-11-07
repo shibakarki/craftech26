@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/Skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -175,7 +176,7 @@ const Assets = () => {
         </div>
 
         {loading ? (
-          <p className="text-center py-12 text-muted-foreground">Loading assets...</p>
+          <CardGridSkeleton />
         ) : filtered.length === 0 ? (
           <p className="text-center py-12 text-muted-foreground">No assets found yet.</p>
         ) : (

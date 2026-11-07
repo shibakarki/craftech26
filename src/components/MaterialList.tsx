@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -154,10 +155,7 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
   if (isLoading) {
     return (
       <div className="bg-muted/50 rounded-lg sm:rounded-xl p-4 sm:p-6">
-        <div className="flex items-center gap-3">
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm text-muted-foreground">Loading materials...</span>
-        </div>
+        <ListSkeleton rows={6} avatar />
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { CardGridSkeleton } from "@/components/Skeletons";
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -90,7 +91,7 @@ const CommunitySubmissions = () => {
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center">
-            <p className="text-muted-foreground">Loading community builds...</p>
+            <CardGridSkeleton />
           </div>
         </div>
       </section>

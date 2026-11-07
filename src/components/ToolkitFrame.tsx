@@ -1,3 +1,4 @@
+import { StageSkeleton } from "@/components/Skeletons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2, Maximize2, X } from "lucide-react";
 import Navigation from "@/components/Navigation";
@@ -66,9 +67,9 @@ const ToolkitFrame = ({ tool, title, subtitle, actions, hint, children, stage, o
         >
           <div ref={hostRef} className={cn("mct", stage && "h-full")} />
           {(loading || error) && (
-            <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground gap-2">
-              {error ? error : <><Loader2 className="h-4 w-4 animate-spin" /> Loading…</>}
-            </div>
+            error ? (
+            <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">{error}</div>
+            ) : <StageSkeleton />
           )}
           {showHint && !loading && (
             <button
