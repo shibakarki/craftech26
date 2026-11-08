@@ -61,7 +61,7 @@ export function DetailsSkeleton() {
 /** Whole-page fallback while a page's code loads. */
 export function PageSkeleton() {
   return (
-    <div className="min-h-screen bg-background">
+    <div role="status" aria-label="Loading page" className="min-h-screen bg-background">
       <div className="container mx-auto px-4 pt-24 pb-12 space-y-6">
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-4 w-96 max-w-full" />
@@ -73,5 +73,5 @@ export function PageSkeleton() {
 
 /** Fills a 3D viewer area while it boots. */
 export function StageSkeleton({ className }: { className?: string }) {
-  return <Skeleton className={cn("absolute inset-0 rounded-none", className)} />;
+  return <div role="status" aria-label="Loading viewer" className={cn("absolute inset-0", className)}><Skeleton className="h-full w-full rounded-none" /></div>;
 }

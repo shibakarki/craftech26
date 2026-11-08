@@ -32,7 +32,11 @@ const ToolkitFrame = ({ tool, title, subtitle, actions, hint, children, stage, o
   useEffect(() => {
     let detach: (() => void) | undefined;
     let alive = true;
-    attachTool(tool, hostRef.current!)
+    const host = hostRef.current;
+    if (!host) return;
+    setLoading(true);
+    setError(null);
+    attachTool(tool, host)
       .then((d) => { if (!alive) { d(); return; } detach = d; setLoading(false); readyRef.current?.(); })
       .catch((e) => alive && setError((e as Error).message));
     return () => { alive = false; detach?.(); };

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Box, Layers, Dices } from "lucide-react";
 
 interface RandomPick {
@@ -18,6 +19,7 @@ interface RandomPick {
  */
 const HeroRandomCard = ({ className = "" }: { className?: string }) => {
   const [pick, setPick] = useState<RandomPick | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +65,8 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
         setPick(candidates[Math.floor(Math.random() * candidates.length)]);
       } catch {
         /* hero decoration only — the fallback backdrop stays visible */
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
 
@@ -111,13 +115,16 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
             )}
           </div>
         </Link>
-      ) : (
-        /* Loading / no-data state: keep the decorative hero image visible */
-        <div className="w-full h-full flex items-end justify-between rounded-2xl glass-subtle px-3.5 py-2 text-xs m-3 w-auto">
-          <span className="flex items-center gap-2 font-medium">
-            <Layers className="h-3.5 w-3.5 text-accent" /> Picking something for you…
-          </span>
+      ) : loading ? (
+        <div role="status" aria-label="Loading random pick" className="relative w-full h-full">
+          <Skeleton className="absolute inset-0 rounded-2xl" />
+          <div className="absolute bottom-4 left-4 right-4 space-y-2">
+            <Skeleton className="h-4 w-1/3 bg-background/60" />
+            <Skeleton className="h-6 w-3/4 bg-background/60" />
+          </div>
         </div>
+      ) : (
+        <div className="h-full w-full flex items-center justify-center bg-muted/40"><Box className="h-10 w-10 text-muted-foreground" /></div>
       )}
     </div>
   );

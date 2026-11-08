@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ListSkeleton } from '@/components/Skeletons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -79,7 +80,7 @@ export const CommunityManager = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-muted-foreground">Loading submissions...</div>
+          <ListSkeleton rows={5} />
         </CardContent>
       </Card>
     );

@@ -58,3 +58,4 @@ body.zen .stagebox { height: min(88vh, 900px); }
 .stagebox[data-bg="light"] .vbar .btn { background: rgba(255,255,255,.78); color: #1b1d22; border-color: rgba(0,0,0,.18); }
 .stagebox .vbar .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; }
 .stagebox[data-bg="light"] .vbar .spd { background: rgba(255,255,255,.78); color: #1b1d22; }
+.stagebox .vbar .tool-switch { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding-inline: 10px; }

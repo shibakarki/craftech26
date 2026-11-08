@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ListSkeleton } from '@/components/Skeletons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -112,7 +113,7 @@ const SubmissionComments = ({ submissionId, onCountChange }: SubmissionCommentsP
 
       <div className="space-y-3">
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading comments…</p>
+          <ListSkeleton rows={3} avatar />
         ) : comments.length === 0 ? (
           <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>
         ) : (

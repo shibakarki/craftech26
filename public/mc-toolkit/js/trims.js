@@ -250,8 +250,16 @@ async function renderPieces() {
     const top = el('div', 'tr-top'); top.append(pxCanvas(ic, 'tr-ic'));
     card.append(el('div', 'tr-cn', NM[pc]), top, el('div', 'tr-cs', ok ? `${A.name} · ${P_(P.pattern).name} · ${M_(P.mat).name}` : 'Not available'));
     const row = el('div', 'tr-cb');
-    const w = chip(P.on ? 'Worn' : 'Off', P.on, (e) => { e.stopPropagation(); P.on = !P.on; refresh(true); }); const t = chip('Trim', P.trim, (e) => { e.stopPropagation(); P.trim = !P.trim; refresh(true); });
-    if (!ok) { w.disabled = true; t.disabled = true; }
+    const setting = (text, key) => {
+      const label = el('label', 'tool-switch');
+      const input = el('input'); input.type = 'checkbox'; input.setAttribute('role', 'switch');
+      input.setAttribute('aria-label', `${NM[pc]} ${text.toLowerCase()}`); input.checked = P[key]; input.disabled = !ok;
+      label.append(el('span', '', text), input);
+      label.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('change', () => { P[key] = input.checked; refresh(true); });
+      return label;
+    };
+    const w = setting('Worn', 'on'), t = setting('Trim', 'trim');
     row.append(w, t); card.append(row);
     card.addEventListener('click', () => { st.edit = pc; refresh(true); });
     out.push(card);
@@ -295,11 +303,11 @@ async function renderSmith() {
     : 'Pieces use different trims. Pick "All pieces" to give them the same one.';
 }
 let rt = 0;
-function refresh(keepList) { head(); renderControls(); if (!keepList) renderList(); else renderList(); renderPieces(); renderSmith(); build(); }
+function refresh(keepList) { $('#tr-trimOn').checked = PCS.every((p) => st.pieces[p].trim); head(); renderControls(); if (!keepList) renderList(); else renderList(); renderPieces(); renderSmith(); build(); }
 
-$('#tr-orbit').addEventListener('click', (e) => { st.orbit = !st.orbit; e.currentTarget.setAttribute('aria-pressed', String(st.orbit)); });
-$('#tr-walk').addEventListener('click', (e) => { st.walk = !st.walk; e.currentTarget.setAttribute('aria-pressed', String(st.walk)); });
-$('#tr-trimOn').addEventListener('click', (e) => { const on = !PCS.every((p) => st.pieces[p].trim); PCS.forEach((p) => { st.pieces[p].trim = on; }); e.currentTarget.setAttribute('aria-pressed', String(on)); refresh(true); });
+$('#tr-orbit').addEventListener('change', (e) => { st.orbit = e.target.checked; });
+$('#tr-walk').addEventListener('change', (e) => { st.walk = e.target.checked; });
+$('#tr-trimOn').addEventListener('change', (e) => { PCS.forEach((p) => { st.pieces[p].trim = e.target.checked; }); refresh(true); });
 $('#tr-reset').addEventListener('click', resetView);
 $('#tr-bg').addEventListener('click', () => { const i = BGS.findIndex((b) => b[0] === st.bg); st.bg = BGS[(i + 1) % BGS.length][0]; stage.dataset.bg = st.bg; $('#tr-bg').textContent = 'Background: ' + BGS.find((b) => b[0] === st.bg)[1]; });
 $('#tr-png').addEventListener('click', () => { if (!renderer) return; renderer.render(scene, camera); canvas.toBlob((bl) => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'armor-trims.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }); });

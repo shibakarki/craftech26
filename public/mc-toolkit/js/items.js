@@ -515,14 +515,14 @@
   // ---------- Controls ----------
   function applyPrefs() {
     biomeSel.value = BIOMES.some(b => b[0] === prefs.biome) ? prefs.biome : 'Default';
-    $('#iv-orbitBtn').setAttribute('aria-pressed', prefs.orbit ? 'true' : 'false');
+    $('#iv-orbitBtn').checked = prefs.orbit;
     $('#iv-speed').value = prefs.speed;
     stage.dataset.bg = prefs.bg;
     const nm = (BGS.find(b => b[0] === prefs.bg) || BGS[0])[1];
     $('#iv-bgBtn').textContent = 'Background: ' + nm;
     if (group) { const s = group.getObjectByName('shadow'); if (s) s.visible = prefs.bg !== 'green'; }
   }
-  $('#iv-orbitBtn').addEventListener('click', () => { prefs.orbit = !prefs.orbit; applyPrefs(); savePrefs(); });
+  $('#iv-orbitBtn').addEventListener('change', (e) => { prefs.orbit = e.target.checked; applyPrefs(); savePrefs(); });
   $('#iv-speed').addEventListener('input', (e) => { prefs.speed = parseFloat(e.target.value); savePrefs(); });
   $('#iv-resetBtn').addEventListener('click', resetView);
   $('#iv-bgBtn').addEventListener('click', () => {

@@ -36,10 +36,10 @@
 <button class="btn small" id="sv-uiToggle" type="button" title="Hide or show all panels">Hide panels</button>
 <div class="sv-col sv-colL">
 <div class="dock" id="sv-fileDock"><div class="dock-h"><div class="logo">▦</div><div class="dock-ht"><h1>Schematic Viewer</h1><p>3D world from any build file</p></div><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="srow"><button class="btn primary" id="sv-openBtn">Open file…</button><button class="btn" id="sv-sampleBtn">Sample build</button></div><div class="sfmt">.schem · .litematic · .nbt · .schematic · .mcstructure</div><input type="file" id="sv-file" hidden></div></div>
-<div class="dock " id="sv-viewDock" hidden><div class="dock-h"><span class="dock-t">View</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><label class="stog"><span>Auto-rotate</span><input type="checkbox" id="sv-tRotate"></label>
-      <label class="stog"><span>Ground grid</span><input type="checkbox" id="sv-tGrid" checked></label>
-      <label class="stog"><span>Bounding box</span><input type="checkbox" id="sv-tBox"></label>
-      <label class="stog"><span>Show glass &amp; water</span><input type="checkbox" id="sv-tTrans" checked></label>
+<div class="dock " id="sv-viewDock" hidden><div class="dock-h"><span class="dock-t">View</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><label class="stog"><span>Auto-rotate</span><input type="checkbox" role="switch" id="sv-tRotate"></label>
+      <label class="stog"><span>Ground grid</span><input type="checkbox" role="switch" id="sv-tGrid" checked></label>
+      <label class="stog"><span>Bounding box</span><input type="checkbox" role="switch" id="sv-tBox"></label>
+      <label class="stog"><span>Show glass &amp; water</span><input type="checkbox" role="switch" id="sv-tTrans" checked></label>
       <div style="margin-top:10px"><select class="field" id="sv-bgSel"><option value="">Sky</option><option value="night">Night</option><option value="studio">Studio</option><option value="black">Black</option></select></div>
       </div></div>
 <div class="dock sv-bottom" id="sv-animDock" hidden><div class="dock-h"><span class="dock-t">Build animation</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b">
@@ -160,7 +160,7 @@
         <div class="stage-controls">
           <button class="btn small" id="ml-saveItemImg" type="button" disabled>Save image</button>
           
-          <label class="check"><input type="checkbox" id="ml-realStacks" checked> Real stack sizes (64 / 16 / 1)</label>
+          <label class="tool-switch"><input type="checkbox" role="switch" id="ml-realStacks" checked> Real stack sizes (64 / 16 / 1)</label>
         </div>
         <div class="chests" id="ml-chests"></div>
         <div class="overflow-note" id="ml-overflow"></div>
@@ -232,7 +232,7 @@
         <button class="btn nav prev" id="iv-prevBtn" type="button" aria-label="Previous item">&lt;</button>
         <button class="btn nav next" id="iv-nextBtn" type="button" aria-label="Next item">&gt;</button>
         <div class="vbar" id="iv-vbar">
-          <button class="btn small" id="iv-orbitBtn" type="button" aria-pressed="true">Auto-orbit</button>
+          <label class="tool-switch"><span>Auto-orbit</span><input type="checkbox" role="switch" id="iv-orbitBtn" checked></label>
           <span class="spd">Speed <input id="iv-speed" type="range" min="0.5" max="8" step="0.5" value="2" aria-label="Orbit speed"></span>
           <span class="spd" id="iv-biomeWrap" hidden>Biome <select id="iv-biome" class="field" style="width:auto;padding:2px 6px" aria-label="Biome tint"></select></span>
           <span class="spd" id="iv-openWrap" hidden>Open <input id="iv-open" type="range" min="0" max="1" step="0.01" value="0" aria-label="Open the lid"></span>
@@ -297,8 +297,8 @@
         <button class="btn nav prev" id="mb-prevBtn" type="button" aria-label="Previous mob">&lt;</button>
         <button class="btn nav next" id="mb-nextBtn" type="button" aria-label="Next mob">&gt;</button>
         <div class="vbar">
-          <button class="btn small" id="mb-orbitBtn" type="button" aria-pressed="true">Auto-orbit</button>
-          <button class="btn small" id="mb-walkBtn" type="button" aria-pressed="false">Animate</button>
+          <label class="tool-switch"><span>Auto-orbit</span><input type="checkbox" role="switch" id="mb-orbitBtn" checked></label>
+          <label class="tool-switch"><span>Animate</span><input type="checkbox" role="switch" id="mb-walkBtn"></label>
           <span class="spd">Speed <input id="mb-speed" type="range" min="0.5" max="8" step="0.5" value="2" aria-label="Orbit speed"></span>
           <button class="btn small" id="mb-resetBtn" type="button">Reset view</button>
           <span class="spd" id="mb-variantLbl" hidden>Skin <select id="mb-variant" class="field" style="width:auto;padding:2px 6px" hidden></select></span>
@@ -363,9 +363,9 @@
       <div class="loading spinner" id="tr-spin" hidden></div>
       <div class="hintline" id="tr-hint">Drag to orbit, scroll to zoom</div>
       <div class="vbar">
-        <button class="btn small" id="tr-orbit" type="button" aria-pressed="true">Auto-orbit</button>
-        <button class="btn small" id="tr-walk" type="button" aria-pressed="false">Animate</button>
-        <button class="btn small" id="tr-trimOn" type="button" aria-pressed="true">Trim on</button>
+        <label class="tool-switch"><span>Auto-orbit</span><input type="checkbox" role="switch" id="tr-orbit" checked></label>
+        <label class="tool-switch"><span>Animate</span><input type="checkbox" role="switch" id="tr-walk"></label>
+        <label class="tool-switch"><span>Show trims</span><input type="checkbox" role="switch" id="tr-trimOn" checked></label>
         <button class="btn small" id="tr-reset" type="button">Reset</button>
         <span class="sp"></span>
         <button class="btn small" id="tr-bg" type="button">Background: Dark</button>

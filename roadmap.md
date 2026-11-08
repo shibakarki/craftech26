@@ -7,3 +7,9 @@
 
 # Cleanup
 - [x] Remove dead code: unused components, unused shadcn UI parts, unused libraries, unused demo images, redundant lockfiles.
+
+# Loading and controls
+- [x] Finish consistent skeleton loading across public pages, admin lists, and tool views.
+- [x] Replace binary on/off buttons with accessible sliding switches; preserve multi-choice selectors and heart-shaped favorites.
+- [x] Verify public loading transitions and viewer switches on desktop and phone screens, both themes, and a real schematic.
+- [ ] Verify authenticated admin lists and visibility switches end-to-end. Blocked: external Supabase has no managed browser session; source material-tool switch verified separately.

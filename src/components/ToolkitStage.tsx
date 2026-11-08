@@ -27,7 +27,9 @@ const ToolkitStage = forwardRef<ToolkitStageHandle, Props>(({ file, url, onLoade
   useEffect(() => {
     let detach: (() => void) | undefined;
     let alive = true;
-    attachTool("schem", hostRef.current!).then((d) => {
+    const host = hostRef.current;
+    if (!host) return;
+    attachTool("schem", host).then((d) => {
       if (!alive) { d(); return; }
       detach = d;
       setReady(true);

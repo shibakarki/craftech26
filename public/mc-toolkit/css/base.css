@@ -79,3 +79,13 @@ h2 { margin: 0; font-family: var(--font-pixel); font-weight: 400; font-size: 30p
 .lbl { display: block; margin-bottom: 6px; font-family: var(--font-pixel); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
 .panel { background: var(--panel); border: 1px solid var(--line); padding: 16px; min-width: 0; }
+
+/* Shared binary settings, including controls above 3D stages. */
+.tool-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px; color: var(--text); font-family: var(--font-body); font-size: 13px; cursor: pointer; }
+.tool-switch input { appearance: none; flex-shrink: 0; width: 44px; height: 24px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel-2); position: relative; cursor: pointer; margin: 0; transition: background .18s, border-color .18s; }
+.tool-switch input::after { content: ""; position: absolute; width: 18px; height: 18px; top: 1px; left: 1px; border-radius: 50%; background: var(--text); transition: transform .18s; }
+.tool-switch input:checked { background: var(--accent); border-color: var(--accent); }
+.tool-switch input:checked::after { transform: translateX(20px); background: var(--panel); }
+.tool-switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tool-switch input:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .tool-switch input, .tool-switch input::after { transition: none; } }
