@@ -7,3 +7,8 @@
 
 # Cleanup
 - [x] Remove dead code: unused components, unused shadcn UI parts, unused libraries, unused demo images, redundant lockfiles.
+
+# Loading and controls
+- [ ] Finish consistent skeleton loading across public pages, admin lists, and tool views.
+- [ ] Replace binary on/off buttons with accessible sliding switches; preserve multi-choice selectors.
+- [ ] Verify loading transitions and switches on desktop and phone screens.
