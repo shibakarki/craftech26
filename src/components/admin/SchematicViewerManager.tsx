@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ListSkeleton } from "@/components/Skeletons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Box, Download, Trash2, Loader2 } from "lucide-react";
@@ -100,9 +101,7 @@ export const SchematicViewerManager = () => {
       </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="py-12 flex items-center justify-center text-muted-foreground gap-2">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-          </div>
+          <ListSkeleton rows={5} className="py-6" />
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground py-8 text-center">
             No schematic files uploaded yet.

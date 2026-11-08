@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ListSkeleton } from '@/components/Skeletons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Trash2, ExternalLink } from 'lucide-react';
@@ -96,7 +97,7 @@ export const CommentsManager = () => {
     return (
       <Card>
         <CardContent className="p-6">
-          <div className="text-center text-muted-foreground">Loading comments...</div>
+          <ListSkeleton rows={5} avatar />
         </CardContent>
       </Card>
     );
