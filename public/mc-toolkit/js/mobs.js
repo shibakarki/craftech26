@@ -1216,16 +1216,16 @@ function step(d) {
 
 /* ---- controls ------------------------------------------------------------------ */
 function applyPrefs() {
-  $('#mb-orbitBtn').setAttribute('aria-pressed', prefs.orbit ? 'true' : 'false');
-  $('#mb-walkBtn').setAttribute('aria-pressed', prefs.walk ? 'true' : 'false');
+  $('#mb-orbitBtn').checked = prefs.orbit;
+  $('#mb-walkBtn').checked = prefs.walk;
   $('#mb-speed').value = prefs.speed;
   stage.dataset.bg = stageBg();
   $('#mb-bgBtn').textContent = 'Background: ' + (BGS.find((b) => b[0] === prefs.bg) || BGS[0])[1];
   if (rig) { const s = rig.getObjectByName('shadow'); if (s) s.visible = prefs.bg !== 'green'; }
 }
 new MutationObserver(() => { if (prefs.bg === 'auto') applyPrefs(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-$('#mb-orbitBtn').addEventListener('click', () => { prefs.orbit = !prefs.orbit; applyPrefs(); savePrefs(); });
-$('#mb-walkBtn').addEventListener('click', () => { prefs.walk = !prefs.walk; applyPrefs(); savePrefs(); });
+$('#mb-orbitBtn').addEventListener('change', (e) => { prefs.orbit = e.target.checked; applyPrefs(); savePrefs(); });
+$('#mb-walkBtn').addEventListener('change', (e) => { prefs.walk = e.target.checked; applyPrefs(); savePrefs(); });
 $('#mb-speed').addEventListener('input', (e) => { prefs.speed = parseFloat(e.target.value); savePrefs(); });
 $('#mb-resetBtn').addEventListener('click', resetView);
 $('#mb-bgBtn').addEventListener('click', () => { const i = BGS.findIndex((b) => b[0] === prefs.bg); prefs.bg = BGS[(i + 1) % BGS.length][0]; applyPrefs(); savePrefs(); });
