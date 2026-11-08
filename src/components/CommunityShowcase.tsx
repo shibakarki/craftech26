@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 import CommunitySubmissionForm from './CommunitySubmissionForm';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Users, Upload, MessageCircle, Shield } from "lucide-react";
 
 const CommunityShowcase = () => {
+  const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     members: 0,
     submissions: 0,
@@ -38,6 +40,8 @@ const CommunityShowcase = () => {
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -68,21 +72,21 @@ const CommunityShowcase = () => {
             <div className="bg-accent/10 rounded-block p-4 mb-3 inline-block">
               <Users className="h-8 w-8 text-accent mx-auto" />
             </div>
-            <h3 className="text-2xl font-bold text-primary">{stats.members.toLocaleString()}</h3>
+            {loading ? <Skeleton className="h-8 w-16 mx-auto" /> : <h3 className="text-2xl font-bold text-primary">{stats.members.toLocaleString()}</h3>}
             <p className="text-muted-foreground">Community Members</p>
           </div>
           <div className="text-center">
             <div className="bg-primary/10 rounded-block p-4 mb-3 inline-block">
               <Upload className="h-8 w-8 text-primary mx-auto" />
             </div>
-            <h3 className="text-2xl font-bold text-primary">{stats.submissions.toLocaleString()}</h3>
+            {loading ? <Skeleton className="h-8 w-16 mx-auto" /> : <h3 className="text-2xl font-bold text-primary">{stats.submissions.toLocaleString()}</h3>}
             <p className="text-muted-foreground">Submissions</p>
           </div>
           <div className="text-center">
             <div className="bg-accent/10 rounded-block p-4 mb-3 inline-block">
               <MessageCircle className="h-8 w-8 text-accent mx-auto" />
             </div>
-            <h3 className="text-2xl font-bold text-primary">{stats.comments.toLocaleString()}</h3>
+            {loading ? <Skeleton className="h-8 w-16 mx-auto" /> : <h3 className="text-2xl font-bold text-primary">{stats.comments.toLocaleString()}</h3>}
             <p className="text-muted-foreground">Comments</p>
           </div>
           <div className="text-center">

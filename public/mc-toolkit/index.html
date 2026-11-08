@@ -36,10 +36,10 @@
 <button class="btn small" id="sv-uiToggle" type="button" title="Hide or show all panels">Hide panels</button>
 <div class="sv-col sv-colL">
 <div class="dock" id="sv-fileDock"><div class="dock-h"><div class="logo">▦</div><div class="dock-ht"><h1>Schematic Viewer</h1><p>3D world from any build file</p></div><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><div class="srow"><button class="btn primary" id="sv-openBtn">Open file…</button><button class="btn" id="sv-sampleBtn">Sample build</button></div><div class="sfmt">.schem · .litematic · .nbt · .schematic · .mcstructure</div><input type="file" id="sv-file" hidden></div></div>
-<div class="dock " id="sv-viewDock" hidden><div class="dock-h"><span class="dock-t">View</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><label class="stog"><span>Auto-rotate</span><input type="checkbox" id="sv-tRotate"></label>
-      <label class="stog"><span>Ground grid</span><input type="checkbox" id="sv-tGrid" checked></label>
-      <label class="stog"><span>Bounding box</span><input type="checkbox" id="sv-tBox"></label>
-      <label class="stog"><span>Show glass &amp; water</span><input type="checkbox" id="sv-tTrans" checked></label>
+<div class="dock " id="sv-viewDock" hidden><div class="dock-h"><span class="dock-t">View</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b"><label class="stog"><span>Auto-rotate</span><input type="checkbox" role="switch" id="sv-tRotate"></label>
+      <label class="stog"><span>Ground grid</span><input type="checkbox" role="switch" id="sv-tGrid" checked></label>
+      <label class="stog"><span>Bounding box</span><input type="checkbox" role="switch" id="sv-tBox"></label>
+      <label class="stog"><span>Show glass &amp; water</span><input type="checkbox" role="switch" id="sv-tTrans" checked></label>
       <div style="margin-top:10px"><select class="field" id="sv-bgSel"><option value="">Sky</option><option value="night">Night</option><option value="studio">Studio</option><option value="black">Black</option></select></div>
       </div></div>
 <div class="dock sv-bottom" id="sv-animDock" hidden><div class="dock-h"><span class="dock-t">Build animation</span><span class="dock-x" aria-hidden="true">▾</span></div><div class="dock-b">

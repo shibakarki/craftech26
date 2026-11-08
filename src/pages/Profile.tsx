@@ -2,9 +2,12 @@ import Navigation from "@/components/Navigation";
 import UserProfile from "@/components/UserProfile";
 import AdminProfilePanel from "@/components/admin/AdminProfilePanel";
 import { useAdminMode } from "@/contexts/AdminModeContext";
+import { PageSkeleton } from "@/components/Skeletons";
 
 const Profile = () => {
-  const { isAdmin } = useAdminMode();
+  const { isAdmin, adminLoading } = useAdminMode();
+
+  if (adminLoading) return <PageSkeleton />;
 
   return (
     <div className="min-h-screen bg-background">
