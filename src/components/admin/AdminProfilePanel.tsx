@@ -615,9 +615,10 @@ const AdminProfilePanel = () => {
                         <div className="flex flex-wrap gap-1">{build.categories.map((cat, i) => <Badge key={i} variant="secondary" className="text-xs">{cat}</Badge>)}</div>
                       )}
                       <div className="flex gap-2 pt-2 flex-wrap">
-                        <Button size="sm" variant="outline" onClick={() => handleToggleBuildVisibility(build)}>
-                          {build.is_public ? <><EyeOff className="h-4 w-4 mr-1" /> Hide</> : <><Eye className="h-4 w-4 mr-1" /> Make Public</>}
-                        </Button>
+                        <label className="flex items-center gap-2 text-sm font-medium">
+                          <Switch checked={!!build.is_public} aria-label={`Public visibility for ${build.title}`} onCheckedChange={() => handleToggleBuildVisibility(build)} />
+                          Public
+                        </label>
                         <Button size="sm" variant="outline" onClick={() => openEditBuild(build)}><Edit className="h-4 w-4 mr-1" /> Edit Details</Button>
                         {build.schematic_file_url ? (
                           <Button size="sm" variant="outline" className="border-primary/30 bg-primary/5" onClick={() => openFileReplace(build, 'schematic')}><FileText className="h-4 w-4 mr-1 text-primary" /> Replace Schematic</Button>

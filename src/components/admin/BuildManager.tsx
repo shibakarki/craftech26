@@ -2,6 +2,7 @@ import { ListSkeleton } from "@/components/Skeletons";
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -244,10 +245,8 @@ export const BuildManager = () => {
               {build.channel_name && <p className="text-xs text-muted-foreground">By {build.channel_name}</p>}
               {build.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{build.description}</p>}
             </div>
-            <div className="flex gap-1.5 shrink-0">
-              <Button size="sm" variant="ghost" onClick={() => handleTogglePublic(build)} title={build.is_public ? 'Hide' : 'Publish'} className="h-8 w-8 p-0">
-                {build.is_public ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </Button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Switch checked={build.is_public} aria-label={`Public visibility for ${build.title}`} onCheckedChange={() => handleTogglePublic(build)} />
               <Button size="sm" variant="outline" onClick={() => handleEdit(build)} className="h-8 w-8 p-0"><Edit className="h-4 w-4" /></Button>
               <Button size="sm" variant="outline" onClick={() => handleDelete(build.id)} className="text-destructive hover:text-destructive h-8 w-8 p-0"><Trash2 className="h-4 w-4" /></Button>
             </div>

@@ -2,6 +2,7 @@ import { ListSkeleton } from "@/components/Skeletons";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,14 +95,7 @@ export const AssetManager = () => {
                       <Button variant="ghost" size="icon" aria-label="Edit asset" onClick={() => setEditing(asset)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={asset.is_public ? "Hide asset" : "Publish asset"}
-                        onClick={() => toggleVisibility(asset)}
-                      >
-                        {asset.is_public ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                      </Button>
+                      <Switch checked={asset.is_public} aria-label={`Public visibility for ${asset.name}`} onCheckedChange={() => toggleVisibility(asset)} />
                       <Button variant="ghost" size="icon" aria-label="Delete asset" onClick={() => remove(asset)}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
