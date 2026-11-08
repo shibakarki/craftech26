@@ -19,6 +19,7 @@ interface RandomPick {
  */
 const HeroRandomCard = ({ className = "" }: { className?: string }) => {
   const [pick, setPick] = useState<RandomPick | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +65,8 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
         setPick(candidates[Math.floor(Math.random() * candidates.length)]);
       } catch {
         /* hero decoration only — the fallback backdrop stays visible */
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
 
@@ -112,7 +115,7 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
             )}
           </div>
         </Link>
-      ) : (
+      ) : loading ? (
         <div role="status" aria-label="Loading random pick" className="relative w-full h-full">
           <Skeleton className="absolute inset-0 rounded-2xl" />
           <div className="absolute bottom-4 left-4 right-4 space-y-2">
@@ -120,6 +123,8 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
             <Skeleton className="h-6 w-3/4 bg-background/60" />
           </div>
         </div>
+      ) : (
+        <div className="h-full w-full flex items-center justify-center bg-muted/40"><Box className="h-10 w-10 text-muted-foreground" /></div>
       )}
     </div>
   );
