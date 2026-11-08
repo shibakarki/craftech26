@@ -31,6 +31,8 @@
 #v-trims canvas.tr-ic { width: 80px; height: 80px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 40%, #343944, #1b1d22 75%); border: 2px solid var(--line); }
 #v-trims .tr-cs { font-size: 12px; color: var(--muted); min-height: 32px; }
 #v-trims .tr-cb { display: flex; gap: 6px; margin-top: 6px; }
+#v-trims .tr-cb { flex-wrap: wrap; }
+#v-trims .tr-cb .tool-switch { padding: 0; gap: 4px; font-size: 12px; }
 #v-trims .tr-g img { width: 48px; height: 48px; image-rendering: pixelated; display: block; margin: 0 auto; }
 /* ---- fixed three-column layout: patterns | model | controls; the page itself never scrolls ---- */
 body.v-trims { overflow: hidden; }

@@ -250,8 +250,16 @@ async function renderPieces() {
     const top = el('div', 'tr-top'); top.append(pxCanvas(ic, 'tr-ic'));
     card.append(el('div', 'tr-cn', NM[pc]), top, el('div', 'tr-cs', ok ? `${A.name} · ${P_(P.pattern).name} · ${M_(P.mat).name}` : 'Not available'));
     const row = el('div', 'tr-cb');
-    const w = chip(P.on ? 'Worn' : 'Off', P.on, (e) => { e.stopPropagation(); P.on = !P.on; refresh(true); }); const t = chip('Trim', P.trim, (e) => { e.stopPropagation(); P.trim = !P.trim; refresh(true); });
-    if (!ok) { w.disabled = true; t.disabled = true; }
+    const setting = (text, key) => {
+      const label = el('label', 'tool-switch');
+      const input = el('input'); input.type = 'checkbox'; input.setAttribute('role', 'switch');
+      input.setAttribute('aria-label', `${NM[pc]} ${text.toLowerCase()}`); input.checked = P[key]; input.disabled = !ok;
+      label.append(el('span', '', text), input);
+      label.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('change', () => { P[key] = input.checked; refresh(true); });
+      return label;
+    };
+    const w = setting('Worn', 'on'), t = setting('Trim', 'trim');
     row.append(w, t); card.append(row);
     card.addEventListener('click', () => { st.edit = pc; refresh(true); });
     out.push(card);
