@@ -22,6 +22,66 @@
   color-scheme: dark;
 }
 
+.mct[data-theme="light"] {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel-2: #eef3fb;
+  --line: #d7deea;
+  --text: #171a1f;
+  --muted: #5d677a;
+  --accent: #3d8b3a;
+  --warn: #b86f00;
+  --danger: #d64d42;
+  --gui: #d6d6d6;
+  --gui-hi: #ffffff;
+  --gui-lo: #9f9f9f;
+  --slot: #d6d6d6;
+  --slot-lo: #a2a2a2;
+  --gui-text: #2d3748;
+  color-scheme: light;
+}
+
+.mct[data-theme="light"] .btn,
+.mct[data-theme="light"] .tabs button,
+.mct[data-theme="light"] .tab,
+.mct[data-theme="light"] .tile,
+.mct[data-theme="light"] .pick,
+.mct[data-theme="light"] .field,
+.mct[data-theme="light"] .panel,
+.mct[data-theme="light"] .tool-switch input {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.mct[data-theme="light"] .tabs button[aria-pressed="true"],
+.mct[data-theme="light"] .tile[aria-pressed="true"],
+.mct[data-theme="light"] .btn.primary,
+.mct[data-theme="light"] .tool-switch input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.mct[data-theme="light"] .pick-name,
+.mct[data-theme="light"] .tile-name,
+.mct[data-theme="light"] .lbl,
+.mct[data-theme="light"] .gui-title,
+.mct[data-theme="light"] .tool-switch {
+  color: var(--text);
+}
+
+.mct[data-theme="light"] .pick-meta,
+.mct[data-theme="light"] .hint,
+.mct[data-theme="light"] .status,
+.mct[data-theme="light"] .count,
+.mct[data-theme="light"] .mct .sub,
+.mct[data-theme="light"] .mct .muted,
+.mct[data-theme="light"] .muted,
+.mct[data-theme="light"] .mct .sub {
+  color: var(--muted);
+}
+
 .mct * { box-sizing: border-box; }
 .mct [hidden] { display: none !important; }
 .mct { background: var(--bg); }
@@ -384,6 +444,34 @@ body.clean .mct, body.zen .mct { --shell-h: 0px; }
 .mct .sv-colR { right: 12px; width: 288px; }
 .mct .dock { pointer-events: auto; background: rgba(31,33,37,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 2px solid #000;
   box-shadow: inset 2px 2px 0 #4a4e57, inset -2px -2px 0 #15171a; display: flex; flex-direction: column; min-height: 0; flex: none; transition: opacity .2s; }
+.mct[data-theme="light"] .dock {
+  background: rgba(255,255,255,.82);
+  border-color: var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 8px 24px rgba(15,23,42,.08);
+}
+.mct[data-theme="light"] .dock-t,
+.mct[data-theme="light"] .dock-sub,
+.mct[data-theme="light"] .dock-h,
+.mct[data-theme="light"] .stog,
+.mct[data-theme="light"] .skv span,
+.mct[data-theme="light"] .dock-ht p,
+.mct[data-theme="light"] .dock .logo,
+.mct[data-theme="light"] .dock .dock-x {
+  color: var(--text);
+}
+.mct[data-theme="light"] .dock-sub,
+.mct[data-theme="light"] .dock-ht p,
+.mct[data-theme="light"] .skv span:nth-child(odd),
+.mct[data-theme="light"] .sfmt,
+.mct[data-theme="light"] .dock .dock-x {
+  color: var(--muted);
+}
+.mct[data-theme="light"] .stog input,
+.mct[data-theme="light"] .stog input::after,
+.mct[data-theme="light"] .mct .dock .btn,
+.mct[data-theme="light"] .mct .dock .field {
+  border-color: var(--line);
+}
 .mct .dock[hidden] { display: none; }
 .mct .dock.sv-bottom { margin-top: auto; }
 .mct .sv-colR .dock.sv-grow + .dock.sv-bottom { margin-top: 0; }

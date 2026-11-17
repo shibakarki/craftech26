@@ -92,7 +92,11 @@ const MaterialList = ({ schematicUrl, buildTitle, buildId, hideView3D, scrollHei
 
   const toggleGathered = (blockId: string) => {
     const next = new Set(gathered);
-    next.has(blockId) ? next.delete(blockId) : next.add(blockId);
+    if (next.has(blockId)) {
+      next.delete(blockId);
+    } else {
+      next.add(blockId);
+    }
     persist(next);
   };
 

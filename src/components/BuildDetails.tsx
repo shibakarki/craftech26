@@ -118,13 +118,29 @@ const BuildDetails = () => {
   };
 
   const getYoutubeEmbedUrl = (url: string) => {
-    const videoId = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/)?.[1];
-    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : null;
+    try {
+      const parsed = new URL(url);
+      const videoId =
+        parsed.hostname === 'youtu.be'
+          ? parsed.pathname.split('/').filter(Boolean)[0] ?? null
+          : parsed.searchParams.get('v') || parsed.pathname.match(/\/embed\/([^/?]+)/)?.[1] || null;
+      return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : null;
+    } catch {
+      return null;
+    }
   };
 
   const getYoutubeThumbnail = (url: string) => {
-    const videoId = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/)?.[1];
-    return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
+    try {
+      const parsed = new URL(url);
+      const videoId =
+        parsed.hostname === 'youtu.be'
+          ? parsed.pathname.split('/').filter(Boolean)[0] ?? null
+          : parsed.searchParams.get('v') || parsed.pathname.match(/\/embed\/([^/?]+)/)?.[1] || null;
+      return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
+    } catch {
+      return null;
+    }
   };
 
   if (loading) {

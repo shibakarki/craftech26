@@ -27,6 +27,13 @@ const SCRIPTS = [
 let parking: HTMLDivElement | null = null;
 let ready: Promise<void> | null = null;
 
+function syncToolkitTheme(node?: HTMLElement) {
+  const dark = document.documentElement.classList.contains("dark");
+  const theme = dark ? "dark" : "light";
+  const targets = node ? [node] : Array.from(document.querySelectorAll<HTMLElement>(".mct"));
+  for (const target of targets) target.setAttribute("data-theme", theme);
+}
+
 function addScript(src: string) {
   return new Promise<void>((resolve, reject) => {
     const s = document.createElement("script");
@@ -54,6 +61,9 @@ function boot() {
   // The toast is fixed-position and shared by every tool; keep it visible.
   const toast = parking.querySelector("#sv-toast");
   if (toast) { const holder = document.createElement("div"); holder.className = "mct"; holder.appendChild(toast); document.body.appendChild(holder); }
+  syncToolkitTheme();
+  const observer = new MutationObserver(() => syncToolkitTheme());
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   return loadToolkit().then(() => SCRIPTS.reduce((p, src) => p.then(() => addScript(src)), Promise.resolve()));
 }
 
@@ -68,6 +78,7 @@ export async function attachTool(tool: ToolkitTool, host: HTMLElement) {
   const node = document.getElementById(`v-${tool}`);
   if (!node || !parking) throw new Error(`Toolkit view ${tool} missing`);
   host.appendChild(node);
+  syncToolkitTheme(node);
   node.hidden = false;
   window.Hub?.show(tool, undefined, { noHash: true });
   window.dispatchEvent(new Event("resize"));

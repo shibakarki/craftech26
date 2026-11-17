@@ -29,7 +29,7 @@ const AIR_BLOCKS = new Set([
 ]);
 
 function stripProperties(blockId: string): string {
-  return blockId.replace(/[\[{].*/g, "");
+  return blockId.replace(/[[{].*/g, "");
 }
 
 /** Preserve a normalized "name[k=v,...]" form when properties exist. */

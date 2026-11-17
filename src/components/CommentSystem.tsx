@@ -57,8 +57,8 @@ const CommentSystem = ({ buildId }: CommentSystemProps) => {
 
       const commentIds = commentsData?.map(c => c.id) || [];
       
-      let likeCounts: Record<string, number> = {};
-      let userLikes: Set<string> = new Set();
+      const likeCounts: Record<string, number> = {};
+      const userLikes: Set<string> = new Set();
 
       if (commentIds.length > 0) {
         const { data: likesData } = await supabase

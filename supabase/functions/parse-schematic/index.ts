@@ -11,7 +11,7 @@ const corsHeaders = {
 
 function cleanDisplayName(blockId: string): string {
   // minecraft:oak_log → Oak Log
-  const name = blockId.replace(/^minecraft:/, "").replace(/[\[{].*/g, "");
+  const name = blockId.replace(/^minecraft:/, "").replace(/[[{].*/g, "");
   return name
     .split("_")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -20,7 +20,7 @@ function cleanDisplayName(blockId: string): string {
 
 function stripProperties(blockId: string): string {
   // minecraft:oak_stairs[facing=north,...] → minecraft:oak_stairs
-  return blockId.replace(/[\[{].*/g, "");
+  return blockId.replace(/[[{].*/g, "");
 }
 
 const AIR_BLOCKS = new Set([
