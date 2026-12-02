@@ -15,14 +15,15 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Craft &amp; Build — Minecraft builds, schematics &amp; tutorials</title>
+        <title>Craft &amp; Build — Minecraft Builds &amp; Tools</title>
         <meta name="description" content="Browse Minecraft builds, download schematics and worlds, and follow Litematica tutorials on Craft &amp; Build." />
         <link rel="canonical" href="https://craftech26.lovable.app/" />
-        <meta property="og:title" content="Craft & Build — Minecraft builds, schematics & tutorials" />
+        <meta property="og:title" content="Craft & Build — Minecraft Builds & Tools" />
         <meta property="og:description" content="Browse Minecraft builds, download schematics and worlds, and follow Litematica tutorials." />
         <meta property="og:url" content="https://craftech26.lovable.app/" />
       </Helmet>
       <Navigation />
+      <main id="page-content">
       <Hero />
       <HowItWorks />
       <FeatureHighlights />
@@ -32,6 +33,7 @@ const Index = () => {
       <CommunityShowcase />
       <LitematicaGuide />
       <SecondaryCTA />
+      </main>
       <Footer />
     </div>
   );

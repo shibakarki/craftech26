@@ -190,7 +190,7 @@ const LitematicaGuidePage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Litematica Guide — Install, Load Schematics &amp; FAQ | Craft &amp; Build</title>
+        <title>Litematica Guide &amp; Minecraft Mods — Craft &amp; Build</title>
         <meta name="description" content="Install Litematica, load schematics, learn keybinds, troubleshoot common issues, and explore mods, shaders, and modpacks for Minecraft." />
         <link rel="canonical" href="https://craftech26.lovable.app/litematica-guide" />
         <meta property="og:title" content="Litematica Guide — Craft & Build" />

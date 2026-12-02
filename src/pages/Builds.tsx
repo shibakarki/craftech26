@@ -315,6 +315,7 @@ const Builds = () => {
 
         <AdBanner />
 
+        <h2 className="sr-only">Explore all builds</h2>
         {loading ? (
           <div className="text-center py-12">
             <CardGridSkeleton />

@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown, Box, LayoutGrid, Users, BookOpen, Blocks, PawPrint, ClipboardList, Shield, Sparkles } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { isActiveRoute } from "@/lib/siteRoutes";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -10,8 +12,17 @@ import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  useEffect(() => { setIsMenuOpen(false); setOpenGroup(null); }, [pathname]);
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { setIsMenuOpen(false); document.getElementById("mobile-menu-trigger")?.focus(); } };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [isMenuOpen]);
   const { isAdmin } = useAdmin();
-  const { hidden, navRef } = useIslandNav(isMenuOpen);
+  const { hidden, navRef } = useIslandNav(isMenuOpen || openGroup !== null);
 
   const navGroups = [
     {
@@ -36,6 +47,8 @@ const Navigation = () => {
   ];
 
   return (
+    <>
+    <a href="#page-content" className="skip-link" onClick={event => { event.preventDefault(); const target = document.querySelector<HTMLElement>("main") ?? document.querySelector<HTMLElement>("h1"); if (target) { target.id = "page-content"; target.tabIndex = -1; target.focus(); target.scrollIntoView({ behavior: "instant" }); } }}>Skip to content</a>
     <nav
       ref={navRef}
       aria-label="Main navigation"
@@ -60,31 +73,23 @@ const Navigation = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-2">
             {navGroups.map((group) => (
-              <div key={group.label} className="relative group">
-                <button className="flex items-center gap-1 px-3 py-2 rounded-md text-foreground hover:text-primary hover:bg-accent/50 transition-colors font-medium text-sm">
-                  {group.label}
-                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
-                </button>
-                <div className="absolute left-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                  <div className="w-64 bg-popover border border-border rounded-xl shadow-lg p-2">
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.name}
-                        to={item.href}
-                        className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent/60 transition-colors"
-                      >
-                        <div className="shrink-0 w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                          <item.icon className="h-4 w-4 text-primary" />
-                        </div>
-                        <div>
-                          <div className="font-medium text-sm text-foreground">{item.name}</div>
-                          <div className="text-xs text-muted-foreground">{item.desc}</div>
-                        </div>
+              <DropdownMenu key={group.label} open={openGroup === group.label} onOpenChange={open => setOpenGroup(open ? group.label : null)}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="rounded-full gap-1" data-active={group.items.some(item => isActiveRoute(pathname, item.href))}>
+                    {group.label}<ChevronDown className="h-3.5 w-3.5 transition-transform duration-200" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" sideOffset={12} className="w-64 p-2 rounded-lg">
+                  {group.items.map(item => (
+                    <DropdownMenuItem key={item.href} asChild className="p-3 rounded-md">
+                      <Link to={item.href} aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}>
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        <span className="min-w-0"><span className="block font-medium">{item.name}</span><span className="block text-xs text-muted-foreground">{item.desc}</span></span>
                       </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             ))}
             <div className="ml-4 flex items-center gap-3">
             <ThemeToggle />
@@ -99,7 +104,9 @@ const Navigation = () => {
               variant="ghost"
               size="sm"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2"
+              id="mobile-menu-trigger"
+              aria-controls="mobile-navigation"
+              className="p-2 min-h-11 min-w-11"
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
             >
@@ -110,7 +117,7 @@ const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden mt-2 p-4 rounded-[1.5rem] glass-strong glass-sheen animate-fade-in-up">
+          <div id="mobile-navigation" className="md:hidden max-h-[calc(100dvh-6rem)] overflow-y-auto mt-2 p-4 rounded-[1.5rem] border border-border bg-popover text-popover-foreground elevated-shadow animate-fade-in-up">
             <div className="flex flex-col space-y-3">
               {navGroups.map((group) => (
                 <div key={group.label} className="space-y-1">
@@ -121,8 +128,9 @@ const Navigation = () => {
                     <Link
                       key={item.name}
                       to={item.href}
+                      aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
                       onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center gap-3 p-2 rounded-lg text-foreground hover:bg-accent/60 transition-colors font-medium"
+                      className="flex items-center gap-3 p-3 min-h-11 rounded-lg text-foreground hover:bg-accent/60 transition-colors font-medium"
                     >
                       <item.icon className="h-4 w-4 text-primary" />
                       {item.name}
@@ -136,6 +144,7 @@ const Navigation = () => {
         )}
       </div>
     </nav>
+    </>
   );
 };
 

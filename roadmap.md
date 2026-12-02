@@ -18,3 +18,8 @@
 - [x] Complete theme-aware transparent thumbnails with image loading and failure states.
 - [x] Add enlarged asset galleries and share links.
 - [x] Check public asset browsing on desktop and phone in both themes.
+
+# Smooth navigation and search
+- [x] Add restrained page, section, and control motion with reduced-motion support.
+- [x] Improve keyboard/mobile menus, active links, scroll restoration, and missing-page navigation.
+- [x] Repair search titles and sitemap coverage; verify public navigation on phone and desktop.

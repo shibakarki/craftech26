@@ -69,7 +69,7 @@ const Auth = () => {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Blocks className="h-8 w-8 text-accent" />
-            <h1 className="text-3xl font-bold font-minecraft text-foreground">CRAFT & BUILD</h1>
+            <h1 className="text-3xl font-bold font-minecraft text-foreground">Sign in to Craft & Build</h1>
           </div>
           <p className="text-muted-foreground">Join the community of Minecraft builders</p>
         </div>

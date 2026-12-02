@@ -22,7 +22,7 @@ export function useIslandNav(locked: boolean) {
     const busy = () =>
       lockedRef.current ||
       Date.now() < pinnedUntil ||
-      !!navRef.current?.matches(":hover");
+      !!navRef.current?.matches(":hover, :focus-within");
 
     const setH = (v: boolean) => { isHidden = v; setHidden(v); };
     const hide = () => { if (!busy() && window.scrollY > 100) setH(true); };
@@ -61,14 +61,17 @@ export function useIslandNav(locked: boolean) {
     const onLeave = () => { if (!isHidden) { hideTimer = setTimeout(hide, HIDE_AFTER_MS); resetStill(); } };
     const onEnter = () => { clearTimeout(hideTimer); clearTimeout(stillTimer); };
 
+    const onFocus = () => { onEnter(); show(); };
+    const onBlur = () => resetStill();
+
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("click", onClick);
     const nav = navRef.current;
     nav?.addEventListener("mouseenter", onEnter);
     nav?.addEventListener("mouseleave", onLeave);
-    nav?.addEventListener("focusin", onEnter);
-    nav?.addEventListener("focusin", () => show());
+    nav?.addEventListener("focusin", onFocus);
+    nav?.addEventListener("focusout", onBlur);
     resetStill();
     return () => {
       clearTimeout(hideTimer); clearTimeout(stillTimer);
@@ -77,6 +80,8 @@ export function useIslandNav(locked: boolean) {
       document.removeEventListener("click", onClick);
       nav?.removeEventListener("mouseenter", onEnter);
       nav?.removeEventListener("mouseleave", onLeave);
+      nav?.removeEventListener("focusin", onFocus);
+      nav?.removeEventListener("focusout", onBlur);
     };
   }, []);
 

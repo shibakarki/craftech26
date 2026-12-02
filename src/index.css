@@ -324,3 +324,22 @@ All colors MUST be HSL. Clean, minimal, Pinterest/YouTube inspired.
 .mc-chest { background: hsl(var(--mc-gui)); box-shadow: inset 2px 2px 0 hsl(var(--mc-slot-hi)), inset -2px -2px 0 hsl(var(--mc-slot-lo)); }
 .mc-slot { background: hsl(var(--mc-slot)); box-shadow: inset 2px 2px 0 hsl(var(--mc-slot-lo)), inset -2px -2px 0 hsl(var(--mc-slot-hi)); }
 .mc-count { font-family: 'VT323', 'Courier New', monospace; color: hsl(var(--mc-slot-hi)); text-shadow: 2px 2px 0 hsl(var(--mc-slot-lo)); }
+
+/* Restrained motion; content never depends on an animation to become visible. */
+:root { --motion-fast: 160ms; --motion-page: 360ms; --motion-ease: cubic-bezier(.2,.8,.2,1); }
+html { scroll-padding-top: 6rem; }
+.page-arrive { animation: page-arrive var(--motion-page) var(--motion-ease); }
+.section-arrive { animation: section-arrive 480ms var(--motion-ease); }
+.motion-control { transition: color var(--motion-fast), background-color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast) var(--motion-ease); }
+.motion-control:active:not(:disabled) { transform: scale(.97); }
+nav [aria-current="page"], nav [data-active="true"] { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+[role="menuitem"][aria-current="page"] { background: hsl(var(--secondary)); }
+nav [data-state="open"] > svg { transform: rotate(180deg); }
+.skip-link { position: fixed; top: 1rem; left: 1rem; z-index: 100; transform: translateY(-200%); padding: .75rem 1rem; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-radius: var(--radius); }
+.skip-link:focus { transform: translateY(0); }
+@keyframes page-arrive { from { opacity: .6; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes section-arrive { from { opacity: .7; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .motion-control:active:not(:disabled), .hover-lift:hover, .glass-hover:hover { transform: none; }
+}

@@ -1,8 +1,9 @@
 // Runs before `vite dev` and `vite build` (predev/prebuild hooks); writes public/sitemap.xml.
-// Includes every static public route plus one entry per public build (/build/:id).
+// Includes public static routes and visible build/asset detail pages.
 
 import { writeFileSync, readFileSync, existsSync } from "fs";
 import { resolve } from "path";
+import { staticEntries, fetchPublicEntries } from "./sitemap-data";
 
 const BASE_URL = "https://craftech26.lovable.app";
 
@@ -12,17 +13,6 @@ interface SitemapEntry {
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
 }
-
-const staticEntries: SitemapEntry[] = [
-  { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/builds", changefreq: "daily", priority: "0.9" },
-  { path: "/community-builds", changefreq: "weekly", priority: "0.8" },
-  { path: "/litematica-guide", changefreq: "monthly", priority: "0.8" },
-  { path: "/3d-view", changefreq: "monthly", priority: "0.7" },
-  { path: "/build-requests", changefreq: "weekly", priority: "0.5" },
-  { path: "/privacy", changefreq: "yearly", priority: "0.3" },
-  { path: "/terms", changefreq: "yearly", priority: "0.3" },
-];
 
 function readEnv(): Record<string, string> {
   const env: Record<string, string> = { ...process.env } as Record<string, string>;
@@ -46,23 +36,7 @@ async function fetchBuildEntries(): Promise<SitemapEntry[]> {
   }
 
   try {
-    // Mirrors the /builds loader: public builds only.
-    const response = await fetch(
-      `${url}/rest/v1/builds?select=id,updated_at&is_public=eq.true&order=updated_at.desc`,
-      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
-    );
-    if (!response.ok) {
-      console.warn(`sitemap: builds fetch failed [${response.status}] — static routes only`);
-      return [];
-    }
-    const rows = (await response.json()) as Array<{ id: string; updated_at: string | null }>;
-    return rows.map((row) => ({
-      path: `/build/${row.id}`,
-      // Authoritative per-row timestamp of the last content change.
-      lastmod: row.updated_at ? new Date(row.updated_at).toISOString().slice(0, 10) : undefined,
-      changefreq: "monthly" as const,
-      priority: "0.7",
-    }));
+    return await fetchPublicEntries(url, key);
   } catch (error) {
     console.warn("sitemap: builds fetch errored — static routes only", error);
     return [];

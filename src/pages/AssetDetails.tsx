@@ -94,6 +94,7 @@ const AssetDetails = () => {
       <div className="min-h-screen bg-background">
         <Navigation />
         <main className="container mx-auto px-4 pt-24 pb-16 text-center">
+          <Helmet><title>Asset not found — Craft &amp; Build</title><meta name="robots" content="noindex, nofollow" /></Helmet>
           <h1 className="text-2xl font-bold mb-4">Asset not found</h1>
           <Button asChild variant="outline">
             <Link to="/assets">Back to assets</Link>
@@ -121,6 +122,10 @@ const AssetDetails = () => {
         />
         <link rel="canonical" href={`https://craftech26.lovable.app/assets/${asset.id}`} />
         <meta property="og:title" content={`${asset.name} — Minecraft Asset`} />
+        <meta property="og:description" content={(asset.description || `Download the ${asset.name} Minecraft asset and preview it in 3D.`).slice(0, 155)} />
+        <meta property="og:url" content={`https://craftech26.lovable.app/assets/${asset.id}`} />
+        <meta name="twitter:title" content={`${asset.name} — Minecraft Asset`} />
+        <meta name="twitter:description" content={(asset.description || `Download the ${asset.name} Minecraft asset and preview it in 3D.`).slice(0, 155)} />
         <meta property="og:type" content="article" />
         <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json">
@@ -147,7 +152,7 @@ const AssetDetails = () => {
 
             <Card className="glass border-0">
               <CardHeader>
-                <CardTitle className="text-lg">{asset.name}</CardTitle>
+                <h1 className="text-lg font-semibold leading-none">{asset.name}</h1>
               </CardHeader>
               <CardContent className="space-y-3">
                 {asset.description && <p className="text-muted-foreground">{asset.description}</p>}

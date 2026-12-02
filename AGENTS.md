@@ -5,3 +5,7 @@
 - Reuse Skeletons for asynchronous content and Radix Switch for React binary settings; toolkit switches use native checkbox state and shared source CSS so keyboard interaction and generated site views stay consistent.
 - Use AssetThumbnail for asset previews and AssetGallery for detail galleries so transparent renders share theme backgrounds, loading placeholders, and failure states without changing the uploaded image.
 - Fetch public asset details through fetchPublicAsset so the visibility filter remains explicit and regression-tested.
+
+- Keep public static routes and route matching in siteRoutes; the sitemap generator shares this list and paginates visible builds and assets to avoid omissions or private URLs.
+- Keep route motion and history scroll restoration in ScrollToTop without keyed page wrappers so toolkit canvases stay mounted; respect reduced motion and cancel restoration on user scrolling.
+- Use Radix dropdowns for desktop navigation and keep the island visible while menus or keyboard focus are active so navigation remains accessible.
