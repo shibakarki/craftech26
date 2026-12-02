@@ -11,3 +11,5 @@
 - Use Radix dropdowns for desktop navigation and keep the island visible while menus or keyboard focus are active so navigation remains accessible.
 
 - SEO CI validates public route metadata owners (shared Seo or Helmet) rather than every page filename; Lighthouse reports remain private CI artifacts so audits do not leak to public report storage.
+
+- Storage object listings for published content are restricted to admins (and community-image owners); public bucket URLs remain readable, so do not describe download countdowns as server-enforced access control.

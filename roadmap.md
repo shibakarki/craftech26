@@ -28,3 +28,9 @@
 - [x] Repair SEO checks to recognize shared metadata and actual public routes.
 - [x] Audit key public pages, preserve thresholds, and retain reports privately on failures.
 - [ ] Verify a production Lighthouse run and require the CI status for merges. Blocked: no local production bundle; repository Actions secrets and branch protection require repository-owner setup.
+
+# Security and website-quality guide
+- [x] Patch production dependency advisories and verify public storage-list restrictions.
+- [x] Deliver a downloadable, visually checked guide covering security, SEO, metadata, Lighthouse, routing and UX.
+- [ ] Complete deep security review. Blocked: background security scan is still running.
+- [ ] Enable leaked-password protection. Blocked: external Supabase authentication setting requires owner access; no supported setting tool is available here.
