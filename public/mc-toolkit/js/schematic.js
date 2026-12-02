@@ -1206,6 +1206,8 @@ function makeSample() {
 
 /* ---- file loading */
 async function openFile(file) {
+  // Cancelling a file picker or an empty bridge call should not start the pipeline.
+  if (!file || typeof file.arrayBuffer !== 'function') return;
   try {
     busy('Reading ' + file.name + '…', 0.02); await nextFrame();
     const buf = await file.arrayBuffer();

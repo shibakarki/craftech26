@@ -42,3 +42,7 @@
 - [ ] Require a different admin to approve an admin's submission. Blocked: awaiting confirmation of this moderation policy change.
 - [x] Verify regressions, hostile metadata, public downloads, repeat counting denial and private-link denial (20 tests pass).
 - [ ] Verify authenticated admin revocation and verified-user receipts end-to-end. Blocked: this external Supabase project cannot supply a managed sign-in session.
+
+# Viewer loading follow-up
+- [x] Make empty or cancelled file selections harmless and add regression tests.
+- [x] Verify real file loading and material display on desktop and phone without the test harness invoking an empty file call.
