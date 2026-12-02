@@ -24,6 +24,7 @@ export type Database = {
           target_id: string
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           admin_user_id: string
@@ -51,6 +52,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           created_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           id: string
           image_url: string
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           created_at?: string
@@ -125,6 +128,7 @@ export type Database = {
           updated_at: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -173,6 +177,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           build_id: string
           created_at?: string
@@ -206,6 +211,7 @@ export type Database = {
           image_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           build_id: string
           created_at?: string
@@ -232,13 +238,14 @@ export type Database = {
           id: string
           item_name: string | null
           manually_edited: boolean | null
-          materials: Json
+          materials: NonNullable<Json>
           minecraft_item_id: string | null
           quantity: number | null
           sort_order: number | null
           total_blocks: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           block_id?: string | null
           build_id: string
@@ -246,7 +253,7 @@ export type Database = {
           id?: string
           item_name?: string | null
           manually_edited?: boolean | null
-          materials?: Json
+          materials?: NonNullable<Json>
           minecraft_item_id?: string | null
           quantity?: number | null
           sort_order?: number | null
@@ -260,7 +267,7 @@ export type Database = {
           id?: string
           item_name?: string | null
           manually_edited?: boolean | null
-          materials?: Json
+          materials?: NonNullable<Json>
           minecraft_item_id?: string | null
           quantity?: number | null
           sort_order?: number | null
@@ -284,6 +291,7 @@ export type Database = {
           id: string
           viewer_id: string | null
         }
+        ComputedFields: never
         Insert: {
           build_id: string
           created_at?: string
@@ -326,6 +334,7 @@ export type Database = {
           yt_id: string | null
           yt_published_at: string | null
         }
+        ComputedFields: never
         Insert: {
           categories?: string[] | null
           channel_name?: string | null
@@ -373,6 +382,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -412,6 +422,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           build_id: string
           content: string
@@ -464,6 +475,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -529,6 +541,7 @@ export type Database = {
           submission_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -576,6 +589,7 @@ export type Database = {
           submission_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -623,6 +637,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -654,6 +669,7 @@ export type Database = {
           image_url: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           block_id: string
           category?: string | null
@@ -681,6 +697,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -710,6 +727,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -739,6 +757,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           build_id: string
           created_at?: string
@@ -768,6 +787,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -789,6 +809,7 @@ export type Database = {
           comment_id: string | null
           like_count: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "comment_likes_comment_id_fkey"
@@ -816,6 +837,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           build_id?: string | null
           content?: string | null
@@ -869,6 +891,7 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string | null
@@ -933,6 +956,7 @@ export type Database = {
           like_count: number | null
           submission_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       community_submissions_public: {
@@ -946,6 +970,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -970,7 +995,10 @@ export type Database = {
       }
     }
     Functions: {
-      community_member_count: { Args: never; Returns: number }
+      community_member_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
