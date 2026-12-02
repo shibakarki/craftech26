@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Box, Download, Layers } from "lucide-react";
+import AssetThumbnail from "./AssetThumbnail";
 
 export interface AssetRow {
   id: string;
@@ -27,18 +28,7 @@ const AssetCard = ({ asset }: { asset: AssetRow }) => {
   return (
     <article className="glass glass-sheen rounded-2xl overflow-hidden flex flex-col group">
       <Link to={`/assets/${asset.id}`} className="block relative aspect-video overflow-hidden bg-muted/40">
-        {asset.thumbnail_url ? (
-          <img
-            src={asset.thumbnail_url}
-            alt={`${asset.name} Minecraft asset thumbnail`}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            <Box className="h-8 w-8" />
-          </div>
-        )}
+        <AssetThumbnail src={asset.thumbnail_url} alt={`${asset.name} Minecraft asset thumbnail`} imageClassName="motion-safe:transition-transform duration-500 motion-safe:group-hover:scale-105" />
         <Badge variant="secondary" className="absolute top-2 left-2 capitalize">
           {asset.category}
         </Badge>

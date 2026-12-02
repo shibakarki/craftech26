@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { ASSET_CATEGORIES } from "@/pages/Assets";
+import AssetThumbnail from "@/components/assets/AssetThumbnail";
 
 export interface EditableAsset {
   id: string;
@@ -197,7 +198,7 @@ const AssetEditDialog = ({ asset, open, onOpenChange, onSaved }: Props) => {
                 <Button type="button" size="sm" onClick={captureAngle} disabled={!loaded3d}>
                   <Camera className="h-3.5 w-3.5 mr-1" /> Use this angle
                 </Button>
-                {thumbPreview && <img src={thumbPreview} alt="New thumbnail" className="h-12 aspect-video rounded asset-thumb-bg object-contain" />}
+                {thumbPreview && <AssetThumbnail src={thumbPreview} alt="New thumbnail" eager className="h-12 w-auto aspect-video rounded" />}
               </div>
             </div>
           )}

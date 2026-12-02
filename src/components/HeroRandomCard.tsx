@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Box, Layers, Dices } from "lucide-react";
+import AssetThumbnail from "@/components/assets/AssetThumbnail";
 
 interface RandomPick {
   href: string;
@@ -84,7 +85,9 @@ const HeroRandomCard = ({ className = "" }: { className?: string }) => {
           className="block w-full h-full relative overflow-hidden"
           aria-label={`Open random ${pick.kind.toLowerCase()}: ${pick.title}`}
         >
-          {pick.image ? (
+          {pick.kind === "Asset" ? (
+            <AssetThumbnail src={pick.image} alt={pick.title} eager imageClassName="motion-safe:transition-transform duration-700 motion-safe:group-hover:scale-105" />
+          ) : pick.image ? (
             <img
               src={pick.image}
               alt=""

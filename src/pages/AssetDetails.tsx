@@ -11,9 +11,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { AdGatedDownload } from "@/components/ads";
-import { Box, Download, ArrowLeft, Layers } from "lucide-react";
+import { Box, Download, ArrowLeft, Layers, Share2 } from "lucide-react";
 import type { AssetRow } from "@/components/assets/AssetCard";
 import MaterialList from "@/components/MaterialList";
+import AssetGallery from "@/components/assets/AssetGallery";
+import { fetchPublicAsset } from "@/lib/publicAsset";
 
 
 interface AssetImage {
@@ -27,24 +29,43 @@ const AssetDetails = () => {
   const { user } = useAuth();
   const [asset, setAsset] = useState<(AssetRow & { mc_version: string | null }) | null>(null);
   const [images, setImages] = useState<AssetImage[]>([]);
-  const [active, setActive] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [downloadOpen, setDownloadOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
+    let cancelled = false;
+    setLoading(true);
+    setDownloadOpen(false);
     (async () => {
       const [{ data: a }, { data: imgs }] = await Promise.all([
-        supabase.from("assets").select("*").eq("id", id).maybeSingle(),
+        fetchPublicAsset(id),
         supabase.from("asset_images").select("*").eq("asset_id", id).order("display_order"),
       ]);
+      if (cancelled) return;
       const row = a as unknown as (AssetRow & { mc_version: string | null }) | null;
       setAsset(row);
       setImages((imgs as AssetImage[]) || []);
-      setActive(row?.thumbnail_url || (imgs?.[0] as AssetImage | undefined)?.image_url || null);
       setLoading(false);
     })();
+    return () => { cancelled = true; };
   }, [id]);
+
+  const handleShare = async () => {
+    if (!asset) return;
+    const url = `https://craftech26.lovable.app/assets/${asset.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: asset.name, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast({ title: "Link copied" });
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      toast({ title: "Could not share", description: "You can copy this page's address instead.", variant: "destructive" });
+    }
+  };
 
   const handleDownload = async () => {
     if (!asset?.schematic_file_url) return;
@@ -121,30 +142,8 @@ const AssetDetails = () => {
         </Button>
 
         <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
-            <div className="glass rounded-2xl overflow-hidden aspect-video bg-muted/40">
-              {active ? (
-                <img src={active} alt={`${asset.name} preview`} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <Box className="h-10 w-10" />
-                </div>
-              )}
-            </div>
-            {gallery.length > 1 && (
-              <div className="flex gap-2 flex-wrap">
-                {gallery.map((url) => (
-                  <button
-                    key={url}
-                    onClick={() => setActive(url)}
-                    className={`h-16 w-24 rounded-lg overflow-hidden border ${active === url ? "border-primary" : "border-border"}`}
-                    aria-label="Show image"
-                  >
-                    <img src={url} alt="" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="lg:col-span-2 min-w-0 space-y-4">
+            <AssetGallery key={asset.id} images={gallery} name={asset.name} />
 
             <Card className="glass border-0">
               <CardHeader>
@@ -171,6 +170,9 @@ const AssetDetails = () => {
 
 
           <aside className="space-y-4">
+            <Button variant="outline" className="w-full rounded-full" onClick={handleShare}>
+              <Share2 className="h-4 w-4" /> Share asset
+            </Button>
             <Card className="glass border-0">
               <CardHeader>
                 <CardTitle className="text-base">Details</CardTitle>
