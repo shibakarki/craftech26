@@ -32,5 +32,13 @@
 # Security and website-quality guide
 - [x] Patch production dependency advisories and verify public storage-list restrictions.
 - [x] Deliver a downloadable, visually checked guide covering security, SEO, metadata, Lighthouse, routing and UX.
-- [ ] Complete deep security review. Blocked: background security scan is still running.
+- [x] Complete deep security review and load its findings.
 - [ ] Enable leaked-password protection. Blocked: external Supabase authentication setting requires owner access; no supported setting tool is available here.
+
+# Selected security findings
+- [x] Restrict role lookups and direct download-counter changes.
+- [x] Replace admin-generated private bearer links with authenticated file reads.
+- [x] Render schematic metadata as plain text.
+- [ ] Require a different admin to approve an admin's submission. Blocked: awaiting confirmation of this moderation policy change.
+- [x] Verify regressions, hostile metadata, public downloads, repeat counting denial and private-link denial (20 tests pass).
+- [ ] Verify authenticated admin revocation and verified-user receipts end-to-end. Blocked: this external Supabase project cannot supply a managed sign-in session.

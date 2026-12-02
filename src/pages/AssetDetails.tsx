@@ -8,7 +8,6 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { AdGatedDownload } from "@/components/ads";
 import { Box, Download, ArrowLeft, Layers, Share2 } from "lucide-react";
@@ -26,7 +25,6 @@ interface AssetImage {
 
 const AssetDetails = () => {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
   const [asset, setAsset] = useState<(AssetRow & { mc_version: string | null }) | null>(null);
   const [images, setImages] = useState<AssetImage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,13 +68,24 @@ const AssetDetails = () => {
   const handleDownload = async () => {
     if (!asset?.schematic_file_url) return;
     try {
-      await supabase.from("asset_downloads").insert({ asset_id: asset.id, user_id: user?.id ?? null });
-      await supabase.rpc("increment_asset_download", { _asset_id: asset.id });
+      const { data, error } = await supabase.functions.invoke("download-asset", { body: { assetId: asset.id } });
+      if (error) throw error;
+      if (data instanceof Blob) {
+        const url = URL.createObjectURL(data);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = asset.schematic_file_url.split("/").pop()?.split("?")[0] || "asset.schematic";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } else if (data?.url === asset.schematic_file_url) {
+        window.open(data.url, "_blank", "noopener,noreferrer");
+      } else throw new Error("Download unavailable");
+      toast({ title: "Download started", description: asset.name });
     } catch (e) {
-      console.error("download tracking failed", e);
+      toast({ title: "Download failed", description: "Please try again.", variant: "destructive" });
     }
-    window.open(asset.schematic_file_url, "_blank");
-    toast({ title: "Download started", description: asset.name });
   };
 
   if (loading) {

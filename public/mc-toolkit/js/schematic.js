@@ -1030,12 +1030,21 @@ function populateInfo() {
   const rows = [['Format', M.fmt], ['Size', `${M.sx} × ${M.sy} × ${M.sz}`], ['Blocks', fmtN(M.solid)]];
   const names = new Set(M.palette.filter((e, i) => M.counts[i] > 0 && !isAirName(e.n)).map((e) => e.n));
   rows.push(['Block types', names.size]);
-  rows.push(['Faces drawn', '<span id="sv-statQuads">' + fmtN(M.quads) + '</span>']);
+  rows.push(['Faces drawn', fmtN(M.quads)]);
   if (M.meta.name) rows.push(['Name', M.meta.name]);
   if (M.meta.author) rows.push(['Author', M.meta.author]);
   if (M.meta.regions) rows.push(['Regions', M.meta.regions]);
   if (M.meta.dataVersion) rows.push(['Data version', M.meta.dataVersion]);
-  $('#sv-info').innerHTML = rows.map(([k, v]) => `<span>${k}</span><span>${typeof v === 'string' && v.startsWith('<span') ? v : String(v).replace(/[<>&]/g, '')}</span>`).join('');
+  const host = $('#sv-info');
+  host.replaceChildren();
+  for (const [key, value] of rows) {
+    const label = document.createElement('span');
+    label.textContent = String(key);
+    const content = document.createElement('span');
+    content.textContent = String(value);
+    if (key === 'Faces drawn') content.id = 'sv-statQuads';
+    host.append(label, content);
+  }
   if (window.__embedPost) window.__embedPost(rows);
 }
 
@@ -1307,7 +1316,7 @@ Hub.register('schem', { show() { window.dispatchEvent(new Event('resize')); } })
   if (!window.MCT_SITE) return;
   let lastRows = [];
   window.__embedPost = (rows) => {
-    if (rows) lastRows = rows.map(([k, v]) => [k, String(v).replace(/<[^>]+>/g, '')]);
+    if (rows) lastRows = rows.map(([k, v]) => [k, String(v)]);
     if (!M) return;
     const { entries, blocks } = collectMaterials();
     const items = entries.map((e) => ({ id: e.key, name: (MC.byKey.get(e.key) || {}).name || e.key, qty: e.qty, stack: MC.stackSize(MC.byKey.get(e.key)) }));

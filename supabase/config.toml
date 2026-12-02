@@ -8,3 +8,6 @@ verify_jwt = true
 
 [functions.sync-youtube]
 verify_jwt = false
+
+[functions.download-asset]
+verify_jwt = false

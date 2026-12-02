@@ -13,6 +13,7 @@ import ViewerMaterials, { type ViewerItem } from "@/components/ViewerMaterials";
 const SchematicViewerPage = () => {
   const [params, setParams] = useSearchParams();
   const presetFileUrl = params.get("file");
+  const uploadId = params.get("upload");
   const inputRef = useRef<HTMLInputElement>(null);
   const [info, setInfo] = useState<[string, string][]>([]);
   const [items, setItems] = useState<ViewerItem[]>([]);
@@ -34,8 +35,28 @@ const SchematicViewerPage = () => {
 
   useEffect(() => {
     setInfo([]); setItems([]); setBlocks(0);
-    if (ready && presetFileUrl) window.SchemView?.openUrl(presetFileUrl);
-  }, [presetFileUrl, ready]);
+    if (!ready) return;
+    let cancelled = false;
+    if (uploadId) {
+      void (async () => {
+        const { data: row, error } = await supabase.from("schematic_viewer_files")
+          .select("file_name,storage_path").eq("id", uploadId).maybeSingle();
+        if (cancelled) return;
+        if (error || !row) {
+          toast({ title: "File unavailable", description: "Sign in with an account that has access.", variant: "destructive" });
+          return;
+        }
+        const { data: file, error: fileError } = await supabase.storage.from("schematic-viewer").download(row.storage_path);
+        if (cancelled) return;
+        if (fileError || !file) {
+          toast({ title: "File unavailable", description: "You no longer have access to this file.", variant: "destructive" });
+          return;
+        }
+        await window.SchemView?.openFile(new File([file], row.file_name));
+      })();
+    } else if (presetFileUrl) window.SchemView?.openUrl(presetFileUrl);
+    return () => { cancelled = true; };
+  }, [presetFileUrl, uploadId, ready]);
 
   const openLocal = (file: File) => {
     setInfo([]); setItems([]); setBlocks(0);

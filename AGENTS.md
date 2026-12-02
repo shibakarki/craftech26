@@ -13,3 +13,7 @@
 - SEO CI validates public route metadata owners (shared Seo or Helmet) rather than every page filename; Lighthouse reports remain private CI artifacts so audits do not leak to public report storage.
 
 - Storage object listings for published content are restricted to admins (and community-image owners); public bucket URLs remain readable, so do not describe download countdowns as server-enforced access control.
+- Render schematic metadata with textContent, never file-supplied markup, because metadata is untrusted.
+- Open private schematic uploads by record ID and authenticated Storage download, never bearer links, so each read checks current access.
+- Keep asset counters service-only; the public download function serves published files and records daily receipts for verified users, so callers cannot directly edit counts. Anonymous and external downloads remain available but uncounted; never trust network proxy addresses as visitor identity.
+- Bind role lookups to the caller except for service-role operations, so public policy checks cannot enumerate staff roles.

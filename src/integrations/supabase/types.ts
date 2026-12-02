@@ -45,6 +45,42 @@ export type Database = {
         }
         Relationships: []
       }
+      asset_download_receipts: {
+        Row: {
+          asset_id: string
+          created_at: string
+          download_day: string
+          fingerprint: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          created_at?: string
+          download_day?: string
+          fingerprint: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          asset_id?: string
+          created_at?: string
+          download_day?: string
+          fingerprint?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_download_receipts_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       asset_downloads: {
         Row: {
           asset_id: string
@@ -1014,6 +1050,10 @@ export type Database = {
       public_content_author_name: {
         Args: { _content_id: string; _kind: string }
         Returns: string
+      }
+      record_asset_download: {
+        Args: { _asset_id: string; _fingerprint: string }
+        Returns: undefined
       }
     }
     Enums: {

@@ -42,32 +42,22 @@ export const SchematicViewerManager = () => {
 
   useEffect(() => { void load(); }, []);
 
-  const sign = async (path: string) => {
-    const { data, error } = await supabase.storage
-      .from("schematic-viewer")
-      .createSignedUrl(path, 60 * 10);
-    if (error || !data) throw error || new Error("Could not sign URL");
-    return data.signedUrl;
-  };
-
   const view3D = async (row: Row) => {
-    try {
-      const url = await sign(row.storage_path);
-      window.open(`/3d-view?file=${encodeURIComponent(url)}`, "_blank");
-    } catch (err) {
-      toast({ title: "Couldn't open file", description: (err as Error).message, variant: "destructive" });
-    }
+    window.open(`/3d-view?upload=${encodeURIComponent(row.id)}`, "_blank", "noopener,noreferrer");
   };
 
   const download = async (row: Row) => {
     try {
-      const url = await sign(row.storage_path);
+      const { data: file, error } = await supabase.storage.from("schematic-viewer").download(row.storage_path);
+      if (error || !file) throw new Error("You no longer have access to this file.");
+      const url = URL.createObjectURL(file);
       const a = document.createElement("a");
       a.href = url;
       a.download = row.file_name;
       document.body.appendChild(a);
       a.click();
       a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (err) {
       toast({ title: "Download failed", description: (err as Error).message, variant: "destructive" });
     }
