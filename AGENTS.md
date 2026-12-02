@@ -9,3 +9,5 @@
 - Keep public static routes and route matching in siteRoutes; the sitemap generator shares this list and paginates visible builds and assets to avoid omissions or private URLs.
 - Keep route motion and history scroll restoration in ScrollToTop without keyed page wrappers so toolkit canvases stay mounted; respect reduced motion and cancel restoration on user scrolling.
 - Use Radix dropdowns for desktop navigation and keep the island visible while menus or keyboard focus are active so navigation remains accessible.
+
+- SEO CI validates public route metadata owners (shared Seo or Helmet) rather than every page filename; Lighthouse reports remain private CI artifacts so audits do not leak to public report storage.

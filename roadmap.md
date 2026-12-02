@@ -23,3 +23,8 @@
 - [x] Add restrained page, section, and control motion with reduced-motion support.
 - [x] Improve keyboard/mobile menus, active links, scroll restoration, and missing-page navigation.
 - [x] Repair search titles and sitemap coverage; verify public navigation on phone and desktop.
+
+# SEO and Lighthouse quality gate
+- [x] Repair SEO checks to recognize shared metadata and actual public routes.
+- [x] Audit key public pages, preserve thresholds, and retain reports privately on failures.
+- [ ] Verify a production Lighthouse run and require the CI status for merges. Blocked: no local production bundle; repository Actions secrets and branch protection require repository-owner setup.

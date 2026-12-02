@@ -1,37 +1,50 @@
 name: SEO & Lighthouse Quality Gate
 
-# Blocks merges when titles, canonicals, LCP, or contrast regress.
-# Runs on every PR + push to main against a freshly built preview.
-
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality-gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-
+          bun-version: 1.4.4
       - name: Install dependencies
         run: bun install --frozen-lockfile
-
+      - name: Navigation and public visibility regression tests
+        run: bun test scripts/site-navigation.test.ts scripts/public-asset.test.ts
       - name: Build production bundle
         run: bun run build
-
-      - name: SEO lint (titles, descriptions, canonicals)
-        run: bun run scripts/seo-lint.ts
-
-      - name: Lighthouse CI (performance, a11y/contrast, SEO, LCP)
-        run: |
-          npm install -g @lhci/cli@0.14.x
-          lhci autorun --config=./lighthouserc.json
         env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: SEO metadata and public-route gate
+        run: bun run scripts/seo-lint.ts
+      - name: Lighthouse CI
+        run: bunx @lhci/cli@0.14.0 autorun --config=./lighthouserc.json
+      - name: Save Lighthouse reports (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
