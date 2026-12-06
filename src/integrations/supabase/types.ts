@@ -664,32 +664,38 @@ export type Database = {
       }
       community_submissions: {
         Row: {
+          architectural_styles: string[]
           created_at: string
           description: string | null
           id: string
           image_url: string | null
           status: string
+          tags: string[]
           title: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          architectural_styles?: string[]
           created_at?: string
           description?: string | null
           id?: string
           image_url?: string | null
           status?: string
+          tags?: string[]
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          architectural_styles?: string[]
           created_at?: string
           description?: string | null
           id?: string
           image_url?: string | null
           status?: string
+          tags?: string[]
           title?: string
           updated_at?: string
           user_id?: string

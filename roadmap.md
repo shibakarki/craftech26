@@ -46,3 +46,9 @@
 # Viewer loading follow-up
 - [x] Make empty or cancelled file selections harmless and add regression tests.
 - [x] Verify real file loading and material display on desktop and phone without the test harness invoking an empty file call.
+
+# Community screenshot suggestions
+- [x] Add authenticated screenshot analysis with AI Gateway and editable styles, tags, and description.
+- [x] Save chosen metadata with pending submissions without changing moderation rules.
+- [x] Verify the real model on a published build screenshot, signed-out denial, validation tests, and isolated suggestion controls on phone/desktop (21 tests pass).
+- [ ] Verify signed-in screenshot analysis and submission persistence end-to-end. Blocked: external Supabase cannot provide a managed browser session; isolated UI checks and direct model analysis do not verify this flow.
