@@ -7,12 +7,15 @@ import { Check, X, Eye } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import type { Tables } from '@/integrations/supabase/types';
+import { useAuth } from '@/hooks/useAuth';
+import { requiresIndependentApproval } from '@/lib/communityModeration';
 
 type CommunitySubmission = Tables<'community_submissions'>;
 
 export const CommunityManager = () => {
   const [submissions, setSubmissions] = useState<CommunitySubmission[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchSubmissions();
@@ -116,23 +119,35 @@ export const CommunityManager = () => {
                 </div>
                 
                 {submission.status === 'pending' && (
-                  <div className="flex gap-2 ml-4">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => updateSubmissionStatus(submission.id, 'approved')}
-                      className="text-green-600 hover:text-green-700 hover:bg-green-50"
-                    >
-                      <Check className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => updateSubmissionStatus(submission.id, 'rejected')}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+                  <div className="ml-4 flex flex-col items-end gap-2">
+                    {requiresIndependentApproval(submission.user_id, user?.id) && (
+                      <p className="max-w-48 text-right text-xs text-muted-foreground">
+                        Another admin must approve your submission.
+                      </p>
+                    )}
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label="Approve submission"
+                        title={requiresIndependentApproval(submission.user_id, user?.id) ? 'Another admin must approve your submission' : 'Approve submission'}
+                        disabled={requiresIndependentApproval(submission.user_id, user?.id)}
+                        onClick={() => updateSubmissionStatus(submission.id, 'approved')}
+                        className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                      >
+                        <Check className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label="Reject submission"
+                        title="Reject submission"
+                        onClick={() => updateSubmissionStatus(submission.id, 'rejected')}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>

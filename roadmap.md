@@ -39,7 +39,7 @@
 - [x] Restrict role lookups and direct download-counter changes.
 - [x] Replace admin-generated private bearer links with authenticated file reads.
 - [x] Render schematic metadata as plain text.
-- [ ] Require a different admin to approve an admin's submission. Blocked: awaiting confirmation of this moderation policy change.
+- [x] Require a different admin to approve an admin's submission in the database and moderation controls.
 - [x] Verify regressions, hostile metadata, public downloads, repeat counting denial and private-link denial (20 tests pass).
 - [ ] Verify authenticated admin revocation and verified-user receipts end-to-end. Blocked: this external Supabase project cannot supply a managed sign-in session.
 
